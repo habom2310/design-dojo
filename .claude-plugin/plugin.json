@@ -1,0 +1,11 @@
+{
+  "name": "web-design-skills",
+  "version": "0.1.0",
+  "description": "Web design skills for Claude: crafted UI transitions, micro-interactions, colour and visual polish rules, collected from UI/UX posts and turned into copy-paste recipes.",
+  "author": {
+    "name": "habom2310"
+  },
+  "repository": "https://github.com/habom2310/web-design-skills",
+  "license": "MIT",
+  "keywords": ["web-design", "ui", "ux", "css", "animation", "motion", "micro-interactions", "oklch", "design-system"]
+}

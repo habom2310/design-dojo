@@ -1,0 +1,20 @@
+{
+  "name": "web-design-skills",
+  "owner": {
+    "name": "habom2310"
+  },
+  "metadata": {
+    "description": "A growing collection of web design skills for Claude Code.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "web-design-skills",
+      "source": "./",
+      "description": "Crafted UI transitions, micro-interactions, colour and visual polish rules as Claude skills.",
+      "version": "0.1.0",
+      "category": "design",
+      "keywords": ["web-design", "ui", "css", "animation"]
+    }
+  ]
+}

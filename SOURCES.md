@@ -1,0 +1,13 @@
+# Sources
+
+Every post that fed a skill, newest first. Add a row when you add a post.
+
+Confidence key:
+- **seen**: watched or read directly in the post.
+- **caption**: taken from the creator's own caption or description.
+- **auto-summary**: taken from a platform's automatic summary of the post; names checked, details not verified.
+
+| Date added | Post | Creator | Became | Confidence |
+| --- | --- | --- | --- | --- |
+| 2026-12-13 | [10 Niche Design Hacks (In under 50 seconds)](https://www.facebook.com/share/r/1CuFzCVHUr/) (Facebook reel) | Charles Liu | `oklch-color-and-dark-mode` (tips 2, 3, 4, 8), `visual-polish-details` (tips 1, 5, 6, 9, 10), `icon-and-button-feedback` (tip 7) | Tip names 1–8 seen; all rules and CSS from caption |
+| 2026-12-13 | [20 High Craft Transitions AI Won't Do Unless You Ask](https://www.facebook.com/share/r/19kuNJJZxB/) (Facebook reel, inspired by Jakub Antalik) | Charles Liu | `motion-principles`, `icon-and-button-feedback` (#4, 5, 6, 7, 10, 18, 19, 20), `text-and-number-motion` (#2, 3, 11, 13, 14), `hover-depth-effects` (#1, 8, 9, 15), `overlay-and-loading-transitions` (#12, 16, 17) | All 20 names seen; demos for #3, 5, 9, 15, 17, 20 seen; other details from auto-summary |
