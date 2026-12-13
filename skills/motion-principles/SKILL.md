@@ -1,6 +1,6 @@
 ---
 name: motion-principles
-description: Shared timing, easing, blur and reduced-motion tokens for any web animation or transition. Use when adding, tuning or reviewing animation in general, when motion feels cheap, linear or too slow, or when asked about animation duration, easing curves, cubic-bezier, enter/exit timing or prefers-reduced-motion. Load alongside the recipe skills in this plugin, which build on these tokens. Not a recipe for a specific component.
+description: Shared timing, easing, blur and reduced-motion tokens for any web animation or transition, plus smooth frame rate (60 fps, video loops at 24 fps or more) and fading overlapping items as one group. Use when adding, tuning or reviewing animation in general, when motion feels cheap, choppy, linear or too slow, or when asked about animation duration, easing curves, cubic-bezier, enter/exit timing, frame rate or prefers-reduced-motion. Load alongside the recipe skills in this plugin, which build on these tokens. Not a recipe for a specific component.
 ---
 
 # Motion principles for crafted UI
@@ -73,6 +73,52 @@ For staggering, set an index on each child and delay by it:
 document.querySelectorAll('.stagger > *').forEach((el, i) => el.style.setProperty('--i', i));
 ```
 
+## Keep motion smooth: 24 fps is the floor, 60 is the goal
+
+**Looks like:** a hero animation or background loop that glides instead of stepping. Anything below about 24 frames per second reads as choppy, and choppy motion makes a whole page feel unfinished.
+
+**Rule of thumb:** CSS and JS animations should run at the display rate (60 fps or more). Video and GIF-like loops should be exported at 24 fps or higher, ideally 30 or 60.
+
+- Animate only `transform`, `opacity` and `filter`, so the browser can skip layout and paint.
+- Drive JS animation with `requestAnimationFrame` or the Web Animations API, never `setInterval` with a fixed step.
+- Replace animated GIFs with a muted, looping `<video>` (smaller and smoother) and check its frame rate before shipping.
+- Don't use `steps()` timing unless the stepped look is intended (sprites, typewriter).
+
+```html
+<video class="hero-loop" autoplay muted loop playsinline poster="hero.jpg">
+  <source src="hero-60fps.webm" type="video/webm">
+  <source src="hero-60fps.mp4" type="video/mp4">
+</video>
+```
+
+```js
+// Smooth: time-based, synced to the display
+function tick(now) {
+  const t = (now % 4000) / 4000;               // 4s loop
+  el.style.transform = `translateY(${Math.sin(t * 2 * Math.PI) * 6}px)`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+```
+
+Check it in DevTools (Performance panel, or Rendering > Frame Rendering Stats). Under `prefers-reduced-motion: reduce`, pause loops and show the poster frame.
+
+## Fade overlapping things as one group
+
+**Looks like:** a row of overlapping avatars (or stacked cards, or a logo built from shapes) fading in or out as one clean picture. When each item fades on its own, the half-transparent items show through each other and the overlaps appear as darker patches.
+
+**Rule of thumb:** put the opacity on the parent, not the children. Opacity on a parent flattens the group first, then fades the result.
+
+```css
+/* Before: every avatar is see-through, overlaps show */
+.avatars.is-dimmed img { opacity: 0.5; }
+
+/* After: the group fades as one image */
+.avatars.is-dimmed { opacity: 0.5; }
+```
+
+For an enter animation, animate the wrapper (`.avatars { animation: soft-in var(--dur-m) var(--ease-out) both; }`). If items must still stagger in, stagger their `transform` only and keep the opacity change on the wrapper. The same applies to disabled states: dim the whole control, not each piece inside it.
+
 ## Review checklist
 
 - [ ] Every animated property is `transform`, `opacity`, `filter` or `clip-path` (or uses FLIP/layout animation).
@@ -80,8 +126,12 @@ document.querySelectorAll('.stagger > *').forEach((el, i) => el.style.setPropert
 - [ ] Nothing small takes longer than ~250 ms; nothing at all blocks input longer than ~450 ms.
 - [ ] Overshoot is used on at most one or two meaningful moments per screen.
 - [ ] `prefers-reduced-motion: reduce` removes movement and blur.
+- [ ] Animations hold 60 fps in DevTools; video loops are 24 fps or more.
+- [ ] Overlapping items fade through a parent's opacity, not each child's.
 - [ ] Re-triggering works (remove the class, force reflow with `el.offsetWidth`, re-add) or the Web Animations API is used.
 
-## Source
+## Sources and confidence
 
 From the "shared recipe" that ties together Charles Liu's reel *"20 High Craft Transitions AI Won't Do Unless You Ask"* (inspired by Jakub Antalik): https://www.facebook.com/share/r/19kuNJJZxB/. The timing and easing numbers are starting points chosen to match the reel, not values stated in it; tune them by eye.
+
+Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 3 (24 fps or more) and 8 (fade overlaps as a group). Both tip names and their before/after demos (a 10 fps vs 60 fps hero; an avatar row where fading each face reveals the overlaps) were seen in the reel. The build steps and code are this plugin's interpretation.

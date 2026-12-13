@@ -1,6 +1,6 @@
 ---
 name: oklch-color-and-dark-mode
-description: Colour and theming rules - OKLCH palettes where every hue looks equally light, gradients "in oklch" that don't go muddy, see-through (alpha) borders, and a real dark mode (not light mode flipped) where closer layers are lighter - background, cards, then pop-ups and sheets, with Apple-style elevated colours inside dialogs. Use when choosing a palette, design tokens, a theme or dark mode, surface or elevation colours, gradients, or badge and chart colours, or when colours look uneven, muddy or flat. Not for animated colour effects (see hover-depth-effects).
+description: Colour and theming rules - OKLCH palettes where every hue looks equally light, gradients "in oklch" that don't go muddy, eased fades and scrims with no hard line, all greys from one hue, status colours matched to your palette, shadows tinted with the background, alpha borders, and a real dark mode where closer layers are lighter (background, cards, pop-ups, elevated sheets). Use when choosing a palette, tokens, theme or dark mode, surfaces, gradients, scrims, greys, status colours or shadows, or when colours look muddy or off-brand. Not for animated colour effects (see hover-depth-effects).
 ---
 
 # OKLCH colour and dark mode
@@ -164,6 +164,88 @@ For grouped screens like iOS Settings the light theme flips the first two (`syst
 - Text still meets contrast on the lightest surface, not only on the page.
 - Test with the overlay open over a busy screen; if the sheet blends in, raise its step before adding shadow.
 
+## 5. Every grey from one hue
+
+**Looks like:** text, borders, dividers and button fills that feel like one family. A cool slate text colour next to a warm beige divider and a neutral grey button is a common sign of a generated UI.
+
+**Rule of thumb:** pick one hue for all neutrals (usually the brand hue or the background's tint) and give every grey the same H and a small, steady chroma. Only L changes.
+
+```css
+:root {
+  --gray-h: 70;          /* warm; use the brand hue for a branded tint */
+  --gray-c: 0.012;
+  --gray-50:  oklch(97% var(--gray-c) var(--gray-h));
+  --gray-200: oklch(88% var(--gray-c) var(--gray-h));
+  --gray-400: oklch(70% var(--gray-c) var(--gray-h));
+  --gray-600: oklch(50% var(--gray-c) var(--gray-h));
+  --gray-800: oklch(30% var(--gray-c) var(--gray-h));
+  --gray-950: oklch(18% var(--gray-c) var(--gray-h));
+}
+```
+
+Search the stylesheet for stray `#ccc`, `gray`, `slate-*` or `zinc-*` values mixed with `stone-*` and swap them for this scale. On a tinted section, derive the greys from the section's own hue.
+
+## 6. Eased gradients for fades
+
+**Looks like:** a dark scrim behind a hero title (or a fade at the edge of an image) that melts away with no visible edge. A two-stop linear fade leaves a hard line where it stops.
+
+**Rule of thumb:** use several stops that follow an ease curve instead of a straight line from opaque to clear.
+
+```css
+.hero::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: 60%;
+  background: linear-gradient(
+    to bottom,
+    oklch(15% 0.02 60 / 0.75) 0%,
+    oklch(15% 0.02 60 / 0.68) 12%,
+    oklch(15% 0.02 60 / 0.52) 28%,
+    oklch(15% 0.02 60 / 0.33) 45%,
+    oklch(15% 0.02 60 / 0.16) 62%,
+    oklch(15% 0.02 60 / 0.05) 80%,
+    oklch(15% 0.02 60 / 0) 100%
+  );
+}
+```
+
+Keep the scrim colour as a darker version of the image's own tone (not pure black) so the fade doesn't look grey. Check text contrast at its lightest point.
+
+## 7. Semantic colours in your palette
+
+**Looks like:** success and error states that still read as green and red but sit in the same mood as the rest of the screen, instead of bright default `#22c55e` and `#ef4444` pasted on top.
+
+**Rule of thumb:** keep the hue that carries the meaning; match L and C to your own palette.
+
+```css
+:root {
+  --ui-l: 52%; --ui-c: 0.13;                       /* taken from the brand colour */
+  --success: oklch(var(--ui-l) var(--ui-c) 140);
+  --danger:  oklch(var(--ui-l) var(--ui-c) 28);
+  --warning: oklch(calc(var(--ui-l) + 18%) var(--ui-c) 80);
+  --info:    oklch(var(--ui-l) var(--ui-c) 245);
+}
+.toast.success { background: var(--success); }
+.toast.error   { background: var(--danger); }
+```
+
+When the project already has a design system, use its tokens for every colour, including states, rather than adding new hex values. Never rely on colour alone to carry the state: pair it with an icon and words (see `launch-checklist`).
+
+## 8. Tint shadows with the surface colour
+
+**Looks like:** a card on a coloured background whose shadow looks like a deeper shade of that background. A black or grey shadow on a coloured surface looks dirty.
+
+**Rule of thumb:** make the shadow from the background's hue, darker and a little more saturated, at low alpha.
+
+```css
+.section-plum { --bg-h: 330; background: oklch(45% 0.15 var(--bg-h)); }
+.section-plum .card {
+  box-shadow:
+    0 1px 2px  oklch(25% 0.12 var(--bg-h) / 0.35),
+    0 8px 24px oklch(25% 0.12 var(--bg-h) / 0.30);
+}
+```
+
+With relative colour syntax you can derive it from any background token: `oklch(from var(--section-bg) calc(l - 0.25) calc(c + 0.02) h / 0.3)`. On white or very light grey, a neutral shadow is fine.
+
 ---
 
 ## Sources and confidence
@@ -171,3 +253,5 @@ For grouped screens like iOS Settings the light theme flips the first two (`syst
 Charles Liu, *"10 Niche Design Hacks (In under 50 seconds)"*: https://www.facebook.com/share/r/1CuFzCVHUr/ — tips 2 (alpha borders), 3 (OKLCH palettes), 4 (OKLCH gradients) and 8 (dark mode depth). Tip names were seen in the reel's on-screen list and the rules and CSS come from the creator's own caption. The tonal scale, relative-colour states and surface tokens above are this plugin's expansion of those rules.
 
 Charles Liu, *dark mode layers reel* ("is your dark mode just your light mode flipped?", IB: Dan Liu): https://www.facebook.com/share/r/19H14ADfyG/ — the three-layer rule (backgrounds darkest, cards lighter, pop-ups and sheets brighter so they read as closer) and the point that dark mode isn't an inversion. Seen in the reel's demo (an iOS Settings screen switching between Background, Cards and Pop-ups) and on-screen captions; the creator's caption confirms it. The Apple colour values were behind a "comment for the prompt" offer, so they come from Apple's Human Interface Guidelines instead (base and elevated sets: https://developer.apple.com/design/human-interface-guidelines/dark-mode). The light-mode tokens, elevated CSS and checklist are this plugin's expansion.
+
+Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 4 (all shades the same hue), 6 (eased gradients), 10 (use my design system) and 16 (tint shadows on color). Demos for 4, 6 and 10 were seen in the reel (mixed greys on a coffee card; a scrim fade with a hard line; green and red checkout states reshaded to the page's palette). Tip 16 is known only by its name from the on-screen list and the platform's automatic summary; its rule and CSS here are this plugin's reading of that name.

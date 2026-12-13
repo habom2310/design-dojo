@@ -26,13 +26,14 @@ Group by what a developer would be doing when they need it, not by which post it
 
 | If the technique is about… | Put it in |
 | --- | --- |
-| Timing, easing, reduced motion in general | `motion-principles` |
+| Timing, easing, frame rate, reduced motion in general | `motion-principles` |
 | Buttons, icons, toggles, form feedback | `icon-and-button-feedback` |
 | Animating text or numbers | `text-and-number-motion` |
 | Hover, pointer, depth, glow | `hover-depth-effects` |
 | Menus, popovers, toasts, dialogs, loading states | `overlay-and-loading-transitions` |
-| Colour, palettes, gradients, theming, dark mode | `oklch-color-and-dark-mode` |
-| Small layout and visual rules | `visual-polish-details` |
+| Colour, palettes, greys, gradients, shadows, theming, dark mode | `oklch-color-and-dark-mode` |
+| Small layout, alignment and typography rules | `visual-polish-details` |
+| Pre-launch checks: share previews, focus, mobile overflow, colour-only meaning | `launch-checklist` |
 | Something new (page transitions, scroll effects, layouts, typography, a full component…) | a **new skill** |
 
 Create a new skill when the topic would add more than ~3 techniques to an existing skill that don't share its trigger, or when an existing `SKILL.md` would pass ~500 lines (move long examples to `references/` first).

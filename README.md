@@ -29,7 +29,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens that every animation here builds on | "Review the animations on this page so they feel less cheap" |
+| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens that every animation here builds on, smooth frame rates, fading overlapping items as a group | "Review the animations on this page so they feel less cheap" |
 
 ### Interaction feedback
 
@@ -54,13 +54,19 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | OKLCH palettes and gradients, alpha borders, dark mode layers (background, cards, pop-ups) with Apple-style elevated sheets | "Build a colour palette and dark mode for this app", "Make the modal stand out in dark mode" |
+| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | OKLCH palettes and gradients, eased scrims, greys from one hue, on-brand status colours, tinted shadows, alpha borders, dark mode layers (background, cards, pop-ups) with Apple-style elevated sheets | "Build a colour palette and dark mode for this app", "Make the modal stand out in dark mode" |
 
 ### Visual polish
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius, icon stroke weight, masked scroll edges, 100dvh, product shots on white | "Polish this landing page before launch" |
+| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius, icon stroke weight, masked scroll edges, 100svh heroes, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text | "Line up this sidebar and hero so nothing looks off" |
+
+### Before you publish
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [launch-checklist](skills/launch-checklist/SKILL.md) | A 17-point pre-launch pass, plus share previews (meta tags, OG image), visible focus rings, no sideways scroll on phones, urgency in words not only red | "Polish this site before I publish it" |
 
 ### Coming as new posts arrive
 
@@ -71,6 +77,7 @@ Layout patterns, typography, page and route transitions, scroll-driven animation
 - **Reel 1:** Charles Liu, "20 High Craft Transitions AI Won't Do Unless You Ask" (inspired by Jakub Antalik). https://www.facebook.com/share/r/19kuNJJZxB/
 - **Reel 2:** Charles Liu, "10 Niche Design Hacks (In under 50 seconds)". https://www.facebook.com/share/r/1CuFzCVHUr/
 - **Reel 3:** Charles Liu, "is your dark mode just your light mode flipped?" (dark mode layers). https://www.facebook.com/share/r/19H14ADfyG/
+- **Reel 4:** Charles Liu, "17 Design Polish Tips to Give Claude (Before you publish)". https://www.facebook.com/share/r/1A5gPBmDXP/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
