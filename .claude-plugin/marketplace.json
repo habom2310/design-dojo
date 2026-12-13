@@ -1,5 +1,5 @@
 {
-  "name": "web-design-skills",
+  "name": "design-dojo",
   "owner": {
     "name": "habom2310"
   },
@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "web-design-skills",
+      "name": "design-dojo",
       "source": "./",
       "description": "Crafted UI transitions, micro-interactions, colour and visual polish rules as Claude skills.",
       "version": "0.1.0",

@@ -1,6 +1,6 @@
-# Web Design Skills
+# Design Dojo
 
-A Claude Code plugin of web design skills: crafted UI transitions, micro-interactions, colour rules and visual polish details. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste CSS and JS, so Claude can apply it when you build or review a web UI.
+Design Dojo is a Claude Code plugin of web design skills: crafted UI transitions, micro-interactions, colour rules and visual polish details. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste CSS and JS, so Claude can apply it when you build or review a web UI.
 
 The collection grows as new posts are added. See [SOURCES.md](SOURCES.md) for every post and which skill it fed.
 
@@ -9,14 +9,14 @@ The collection grows as new posts are added. See [SOURCES.md](SOURCES.md) for ev
 In Claude Code:
 
 ```
-/plugin marketplace add habom2310/web-design-skills
-/plugin install web-design-skills@web-design-skills
+/plugin marketplace add habom2310/design-dojo
+/plugin install design-dojo@design-dojo
 ```
 
 This repo is private, so Claude Code needs Git access to it (for example a signed-in `gh` CLI or a Git credential helper on that machine). To update later:
 
 ```
-/plugin marketplace update web-design-skills
+/plugin marketplace update design-dojo
 ```
 
 You can also copy any folder under `skills/` into `~/.claude/skills/` (personal) or `.claude/skills/` (one project) to use a single skill without the plugin.
