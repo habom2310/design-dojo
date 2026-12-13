@@ -54,7 +54,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | OKLCH palettes and gradients, alpha borders, dark mode depth with lighter surfaces | "Build a colour palette and dark mode for this app" |
+| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | OKLCH palettes and gradients, alpha borders, dark mode layers (background, cards, pop-ups) with Apple-style elevated sheets | "Build a colour palette and dark mode for this app", "Make the modal stand out in dark mode" |
 
 ### Visual polish
 
@@ -70,6 +70,7 @@ Layout patterns, typography, page and route transitions, scroll-driven animation
 
 - **Reel 1:** Charles Liu, "20 High Craft Transitions AI Won't Do Unless You Ask" (inspired by Jakub Antalik). https://www.facebook.com/share/r/19kuNJJZxB/
 - **Reel 2:** Charles Liu, "10 Niche Design Hacks (In under 50 seconds)". https://www.facebook.com/share/r/1CuFzCVHUr/
+- **Reel 3:** Charles Liu, "is your dark mode just your light mode flipped?" (dark mode layers). https://www.facebook.com/share/r/19H14ADfyG/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
