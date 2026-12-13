@@ -54,7 +54,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | 60-30-10 colour split with one loud accent (two base colours plus a spark, three accent elements max, blur test), greys tinted toward the brand, OKLCH palettes and gradients, eased scrims, greys from one hue, on-brand status colours, tinted shadows, alpha borders, dark mode layers (background, cards, pop-ups) with Apple-style elevated sheets | "Pick an accent colour for this hero so the CTA pops", "Add a third colour to this two-colour brand", "This dashboard looks cheap, fix the colour balance", "Build a colour palette and dark mode for this app", "Make the modal stand out in dark mode" |
+| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | 60-30-10 colour split with one loud accent (two base colours plus a spark, three accent elements max, blur test), five ready-made four-colour app palettes (two light, three dark), greys tinted toward the brand, OKLCH palettes and gradients, eased scrims, greys from one hue, on-brand status colours, tinted shadows, alpha borders, dark mode layers (background, cards, pop-ups) with Apple-style elevated sheets | "Pick an accent colour for this hero so the CTA pops", "Add a third colour to this two-colour brand", "This dashboard looks cheap, fix the colour balance", "Build a colour palette and dark mode for this app", "Make the modal stand out in dark mode", "Give me a ready-made dark palette for this app" |
 
 ### Visual polish
 
@@ -81,6 +81,7 @@ Layout patterns, typography, page and route transitions, scroll-driven animation
 - **Reel 5:** UIUXMaestro (made by quanovaai), "Color tips to enhance your hero Section" (60-30-10 colour rule). https://www.facebook.com/share/r/18x3fjECGz/
 - **Reel 6:** Design Motion, "Two colors that match. Then a third one shows up at the same size…" (ratio, accent count, blur test). https://www.facebook.com/share/r/1D65cSWVgF/
 - **Reel 7:** SmartDuke Technologies, "POV: Two colours look good. The third one makes the design unforgettable" (two base colours plus a spark). https://www.facebook.com/share/r/1JpG25nx9w/
+- **Reel 8:** janm_ux, "Amazing color combos for your next UI" (five four-colour light and dark palettes). https://www.facebook.com/share/r/1ESRWMvmdo/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 

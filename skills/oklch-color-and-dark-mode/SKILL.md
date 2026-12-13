@@ -1,6 +1,6 @@
 ---
 name: oklch-color-and-dark-mode
-description: Colour and theming rules - the 60-30-10 split (two base colours plus one spark accent, accent on three elements max, blur test, never a third colour at equal size), OKLCH palettes and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and dark mode where closer layers are lighter. Use when choosing a palette, accent or third colour, tokens, theme, dark mode, greys or shadows, or when a screen looks cheap, flat, busy, muddy or off-brand. Not for animated colour effects (see hover-depth-effects).
+description: Colour and theming rules - the 60-30-10 split (two base colours plus one spark accent, three accent elements max, blur test), ready-made four-colour light and dark app palettes, OKLCH palettes and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and dark mode where closer layers are lighter. Use when choosing a palette, colour combo, accent or third colour, tokens, theme, dark mode, greys or shadows, or when a screen looks cheap, flat, busy or muddy. Not for animated colour effects (see hover-depth-effects).
 ---
 
 # Colour: OKLCH, proportion and dark mode
@@ -493,6 +493,25 @@ Check contrast before you ship it:
 - **The spark as a headline word:** fine as large display type when the sentence still reads without it. Lemon on bubblegum pink is only about 2:1, so in that hero it works as a loud word next to cherry-red words, not for anything people must read.
 - **The base pair itself:** the post's pairs are tuned for big display type (clay red and bone white about 3.8:1, cherry on pink about 2.8:1). Put body text on a higher-contrast pair, such as the dark base colour on a light panel.
 
+### Four-colour palettes for app UI
+
+Product screens usually need one more colour than 60-30-10 names: a quiet second accent for ambience. A ready-made app palette is four colours in fixed roles:
+
+| Role | Light theme | Dark theme |
+| --- | --- | --- |
+| Background (~60%) | near-white, tinted toward the accent | near-black, tinted toward the accent |
+| Contrast (~30%) | near-black ink for all text and icons | a shade one small step lighter, for cards, chips and tab bar; text is white |
+| Action (~10%) | primary button, active tab, selected chip, key labels | same |
+| Glow (a few touches) | a neighbouring hue for a hero glow, a second data series, one badge | same |
+
+How the good ones are built:
+- **Neutrals share the accent's hue** at very low chroma (about 0.01 to 0.05 in OKLCH), so background, ink and accent read as one family.
+- **The dark card shade is a small step**: about 8 to 11 points of OKLCH lightness above the background, never a second colour.
+- **The two accents are neighbours** 40 to 70 degrees apart on the hue wheel (violet and pink, lime and aqua, amber and ember), or one accent and its muted twin. Contrast comes from accent against neutral, not accent against accent.
+- **Choose the action accent by contrast**, then the text on it. Bright accents (lime, amber, pink on dark) take the background colour as text; mid-tone ones (terracotta, violet on light) take white. The other accent becomes the glow.
+
+Five tested starters with hex and OKLCH values, contrast checks, a `data-palette` token set and a sample screen are in [references/palettes.md](references/palettes.md): Mocha Cream and Digital Lavender (light), Acid Lime, Molten Amber and Velvet Orchid (dark). Load that file when someone asks for a ready-made palette, colour combo or theme to start from.
+
 ### Quick check: measure the split
 
 Paste into the browser console on a finished page to estimate how much of the visible screen each role covers. It samples a grid of points and reads the topmost background or text colour at each one.
@@ -543,3 +562,5 @@ UIUXMaestro (Facebook page), *"Color tips to enhance your hero Section"*, made b
 Design Motion (Facebook page), *"Two colors that match. Then a third one shows up at the same size, and the whole screen looks cheap."*: https://www.facebook.com/share/r/1D65cSWVgF/ — the dark-app version of 60-30-10, "same weight looks cheap" (shrink the third colour to 10%), "count your accent, three max", tinted greys (`#18181B` with 0% tint against `#16201F` with 4% teal) and the blur test (three flat zones). Seen in the reel: all five slides (a dashboard, a finance app going from 40/30/30 to 60/30/10, a music player going from 7 to 2 accent elements, a before/after grey slider with warm and cool options, and a blurred settings screen before and after), their on-screen titles and captions, and the hex values quoted here. The caption sums it up as "a ratio, a count and a blur test". The reel ends by promoting a paid plugin; nothing from that part is used. The CSS, console snippets and the inherited-colour rule in the counter are this plugin's expansion.
 
 SmartDuke Technologies (smartduke.studio), *"POV: Two colours look good. The third one makes the design unforgettable"*: https://www.facebook.com/share/r/1JpG25nx9w/ — the two-colours-then-a-spark method in section 9. Seen in the reel: the three palettes with names and swatches, each hero mockup before and after the spark, and where the spark lands. Hex values for clay red, bone white, acid green, ice blue and hot coral were read on screen; midnight navy, bubblegum pink, cherry red and lemon yellow come from Facebook's automatic summary (on-screen swatches and the summary differ by one digit on a few, for example acid green). The mood words come from the narration via the summary. The method steps, tokens, spark trial, badge and glow CSS and contrast notes are this plugin's expansion.
+
+janm_ux, *"Amazing color combos for your next UI"*: https://www.facebook.com/share/r/1ESRWMvmdo/ — the five four-colour palettes in `references/palettes.md` and the four-role structure in section 9. Palette names, light or dark labels and hex values come from the creator's caption; the swatches and the app mockup in four of the five palettes were seen in the reel, which is where the role of each colour was read. The OKLCH analysis (shared hue, small shade step, neighbouring accents), contrast checks, tokens and sample screen are this plugin's expansion.
