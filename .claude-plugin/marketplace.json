@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "A growing collection of web design skills for Claude Code.",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "plugins": [
     {
       "name": "design-dojo",
       "source": "./",
       "description": "Crafted UI transitions, micro-interactions, colour and visual polish rules as Claude skills.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "design",
       "keywords": ["web-design", "ui", "css", "animation"]
     }

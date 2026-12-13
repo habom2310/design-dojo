@@ -1,9 +1,9 @@
 ---
 name: oklch-color-and-dark-mode
-description: Colour and theming rules - OKLCH palettes where every hue looks equally light, gradients "in oklch" that don't go muddy, eased fades and scrims with no hard line, all greys from one hue, status colours matched to your palette, shadows tinted with the background, alpha borders, and a real dark mode where closer layers are lighter (background, cards, pop-ups, elevated sheets). Use when choosing a palette, tokens, theme or dark mode, surfaces, gradients, scrims, greys, status colours or shadows, or when colours look muddy or off-brand. Not for animated colour effects (see hover-depth-effects).
+description: Colour and theming rules - the 60-30-10 split (main, second, one loud accent for the CTA), OKLCH palettes where every hue looks equally light, clean "in oklch" gradients and eased scrims, greys from one hue, on-brand status colours, tinted shadows, alpha borders, and a real dark mode where closer layers are lighter (background, cards, pop-ups, elevated sheets). Use when choosing a palette, accent colour, tokens, theme or dark mode, surfaces, gradients, greys, status colours or shadows, or when colours look muddy or off-brand. Not for animated colour effects (see hover-depth-effects).
 ---
 
-# OKLCH colour and dark mode
+# Colour: OKLCH, proportion and dark mode
 
 ---
 
@@ -246,6 +246,110 @@ When the project already has a design system, use its tokens for every colour, i
 
 With relative colour syntax you can derive it from any background token: `oklch(from var(--section-bg) calc(l - 0.25) calc(c + 0.02) h / 0.3)`. On white or very light grey, a neutral shadow is fine.
 
+
+## 9. Colour proportion: 60-30-10
+
+A palette is not only which colours, but how much of each. Give one colour most of the screen, a second colour a clear supporting share, and keep the third, loudest colour rare. **60% main, 30% second, 10% loud.** The 10% does the work: because it's scarce, the eye goes straight to it.
+
+| Role | Share of what you see | Where it goes |
+| --- | --- | --- |
+| Main (60%) | most of the area | page and hero background, large surfaces |
+| Second (30%) | a clear supporting share | headline text, a product panel or image backdrop, nav, a band or footer section, secondary buttons |
+| Loud (10%) | small and rare | the primary call to action, a "new" or discount badge, a price tag, one highlighted word, a small spark or icon |
+
+Count by visible area, not by how many tokens use a colour. A full-bleed background in the main colour can be most of the 60 on its own, while the loud colour may appear on only three or four small things.
+
+Three hero sections shown in the post, as worked examples:
+
+| Feel | Main 60% | Second 30% | Loud 10% | Loud used on |
+| --- | --- | --- | --- | --- |
+| Calm product site (sparkling tea) | butter cream | forest green `#1E3B2F` | hot pink `#FF3EA5` | "Shop" button, "new" badge, price tag, one script word in the headline |
+| Bold event poster (summer festival) | cobalt blue | snow white | acid lime `#D6FF3D` | "early bird" sticker, ticket button, date highlights |
+| Dark SaaS app (notes app) | midnight black | electric blue `#2F6BFF` | sunset orange | "Try free" and "Get started" buttons, a small label |
+
+The three hex values in code were read from the post; the other colours are named only, so choose your own values for those.
+
+Notice the third row: in a dark theme the main 60% is the dark surface, and the rules from section 4 still apply inside it.
+
+### As tokens
+
+Name tokens by role, not by hue, so the proportion survives a rebrand:
+
+```css
+:root {
+  /* main 60% */
+  --color-main:       oklch(94% 0.03 85);    /* butter cream */
+  --color-on-main:    oklch(30% 0.05 160);   /* text on main */
+  /* second 30% */
+  --color-second:     #1E3B2F;               /* forest green */
+  --color-on-second:  oklch(94% 0.03 85);
+  /* loud 10% */
+  --color-loud:       #FF3EA5;               /* hot pink */
+  --color-on-loud:    oklch(20% 0.02 350);   /* dark text reads better than white on hot pink */
+}
+
+.hero            { background: var(--color-main); color: var(--color-on-main); }
+.hero h1         { color: var(--color-second); }
+.hero .product   { background: var(--color-second); color: var(--color-on-second); border-radius: 999px 999px 24px 24px; }
+.hero h1 em      { color: var(--color-loud); font-style: italic; }   /* one loud word */
+.btn-primary     { background: var(--color-loud); color: var(--color-on-loud); }
+.btn-secondary   { background: transparent; color: var(--color-second); border: 1px solid currentColor; }
+.badge-new       { background: var(--color-loud); color: var(--color-on-loud); }
+```
+
+```html
+<section class="hero">
+  <span class="badge-new">New flavour</span>
+  <h1>Calm, but make it <em>fizzy.</em></h1>
+  <p>Cold-brewed green tea with real fruit. No sugar, no crash.</p>
+  <a class="btn-primary" href="/shop">Shop the box</a>
+  <a class="btn-secondary" href="/stores">Find a store</a>
+  <div class="product"><img src="can.png" alt="Yuzu mint can"></div>
+</section>
+```
+
+Rules of thumb:
+- **One loud colour, used for the one thing you want clicked or noticed.** If the loud colour also decorates dividers, icons and headings, it stops being loud.
+- **Secondary buttons never use the loud colour.** Outline or text style in the second colour keeps the primary call to action alone.
+- **Pick the loud colour for contrast with the main one**, ideally across the colour wheel (warm on cool, bright on dark): pink on cream and green, lime on blue, orange on near-black.
+- **Very bright accents need dark text.** Acid lime and hot pink are light colours; check contrast before putting white text on them, and use the accent as a fill or a large word rather than small body text.
+- **Status colours sit outside the budget.** Error red and success green appear only when needed and should not compete with the loud colour in the resting state.
+
+### Quick check: measure the split
+
+Paste into the browser console on a finished page to estimate how much of the visible screen each role covers. It samples a grid of points and reads the topmost background or text colour at each one.
+
+```js
+(() => {
+  const roles = ['--color-main', '--color-second', '--color-loud'];
+  const probe = document.createElement('i');
+  document.body.append(probe);
+  const toRgb = (c) => { probe.style.color = c; return getComputedStyle(probe).color; };
+  const css = getComputedStyle(document.documentElement);
+  const target = Object.fromEntries(roles.map(r => [toRgb(css.getPropertyValue(r).trim()), r]));
+  const bgOf = (el) => {
+    for (; el; el = el.parentElement) {
+      const bg = getComputedStyle(el).backgroundColor;
+      if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
+    }
+    return getComputedStyle(document.documentElement).backgroundColor;
+  };
+  const counts = Object.fromEntries(roles.map(r => [r, 0]));
+  let total = 0;
+  for (let y = 4; y < innerHeight; y += 8) for (let x = 4; x < innerWidth; x += 8) {
+    const el = document.elementFromPoint(x, y);
+    if (!el) continue;
+    total++;
+    const role = target[bgOf(el)];
+    if (role) counts[role]++;
+  }
+  probe.remove();
+  console.table(Object.fromEntries(roles.map(r => [r, Math.round(100 * counts[r] / total) + '%'])));
+})();
+```
+
+It counts backgrounds only (text in a colour adds visual weight the numbers won't show), so treat it as a rough guide: aim for main clearly the largest, loud in single digits.
+
 ---
 
 ## Sources and confidence
@@ -255,3 +359,5 @@ Charles Liu, *"10 Niche Design Hacks (In under 50 seconds)"*: https://www.facebo
 Charles Liu, *dark mode layers reel* ("is your dark mode just your light mode flipped?", IB: Dan Liu): https://www.facebook.com/share/r/19H14ADfyG/ — the three-layer rule (backgrounds darkest, cards lighter, pop-ups and sheets brighter so they read as closer) and the point that dark mode isn't an inversion. Seen in the reel's demo (an iOS Settings screen switching between Background, Cards and Pop-ups) and on-screen captions; the creator's caption confirms it. The Apple colour values were behind a "comment for the prompt" offer, so they come from Apple's Human Interface Guidelines instead (base and elevated sets: https://developer.apple.com/design/human-interface-guidelines/dark-mode). The light-mode tokens, elevated CSS and checklist are this plugin's expansion.
 
 Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 4 (all shades the same hue), 6 (eased gradients), 10 (use my design system) and 16 (tint shadows on color). Demos for 4, 6 and 10 were seen in the reel (mixed greys on a coffee card; a scrim fade with a hard line; green and red checkout states reshaded to the page's palette). Tip 16 is known only by its name from the on-screen list and the platform's automatic summary; its rule and CSS here are this plugin's reading of that name.
+
+UIUXMaestro (Facebook page), *"Color tips to enhance your hero Section"*, made by quanovaai: https://www.facebook.com/share/r/18x3fjECGz/ — the 60-30-10 rule (section 9). Seen in the reel: the three palettes with their names and shares, the hex values for forest green, hot pink, acid lime and electric blue, the three hero mockups, and where the loud colour lands in each. The rule itself is in the creator's caption ("60% main color, 30% second, 10% loud. The 10% does the work."), and the narration (eyes go to the pink, the lime stops the scroll, the dark app looks finished) comes from Facebook's automatic summary. The role tokens, rules of thumb and console check are this plugin's expansion.
