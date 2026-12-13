@@ -13,7 +13,7 @@ In Claude Code:
 /plugin install design-dojo@design-dojo
 ```
 
-This repo is private, so Claude Code needs Git access to it (for example a signed-in `gh` CLI or a Git credential helper on that machine). To update later:
+To update later:
 
 ```
 /plugin marketplace update design-dojo
