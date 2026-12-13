@@ -1,6 +1,6 @@
 ---
 name: icon-and-button-feedback
-description: Recipes for crafted button and icon micro-interactions - blurred icon swaps (copy to check), success checkmarks, self-drawing checkbox ticks, like-button pops with particles, confetti from a button, a gooey "plus" menu that squeezes out action buttons, error shakes, and "Learn more" arrow hovers. Use when building or polishing buttons, toggles, checkboxes, copy buttons, form validation feedback or floating action menus.
+description: Recipes for button, icon and form-control micro-interactions - blurred icon swap (copy to check), success checkmark, self-drawing checkbox tick, like/heart pop with particles, confetti from a button, gooey plus/FAB menu that squeezes out actions, error shake on invalid input, and a "Learn more" arrow that slides on hover. Use when building or polishing buttons, copy buttons, toggles, checkboxes, like buttons, floating action buttons, or success/error feedback after a click or submit. Not for animated label text (see text-and-number-motion) or icon stroke weight (see visual-polish-details).
 ---
 
 # Icon and button feedback

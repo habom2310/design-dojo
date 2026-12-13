@@ -1,6 +1,6 @@
 ---
 name: skill-name-in-kebab-case
-description: What this skill contains (list the techniques by the words people use) and when Claude should use it (the UI being built or reviewed).
+description: What this skill contains, listing techniques by the words people use. Use when building or reviewing (the UI parts involved). Not for (neighbouring topic) (see other-skill-name).
 ---
 
 # Skill title

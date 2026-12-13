@@ -1,6 +1,6 @@
 ---
 name: overlay-and-loading-transitions
-description: Recipes for things that appear, disappear or load - dropdown menus and popovers that grow out of the button that opened them, toasts that slide in and leave faster than they arrived, and skeleton placeholders that cross-fade into real content with a blur. Use when building menus, popovers, select lists, tooltips, toast/snackbar notifications, and loading states for cards, lists or dashboards.
+description: Recipes for things that open, close or load - dropdowns, menus and popovers that grow out of the button that opened them, toasts/snackbars that slide in and leave faster than they arrive, and skeleton placeholders that cross-fade into real content with a blur. Use when building menus, popovers, select lists, tooltips, context menus, toast notifications, loading states, skeleton screens, or lazy-loaded cards, lists and dashboards. Not for loading text labels (see text-and-number-motion).
 ---
 
 # Overlay and loading transitions

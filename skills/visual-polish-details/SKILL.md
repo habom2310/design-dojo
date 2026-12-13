@@ -1,6 +1,6 @@
 ---
 name: visual-polish-details
-description: Small layout and visual rules that make UI look finished - concentric (nested) border radius, icon stroke weight matched to text weight, faded masked edges on horizontal scrollers and carousels, 100dvh instead of 100vh for full-height sections, and product photos with white backgrounds blended onto tinted sections with mix-blend-mode multiply. Use when reviewing or polishing a UI, building cards inside cards, buttons with icons, carousels, hero sections, mobile full-screen layouts or e-commerce product grids.
+description: Small static layout and visual rules that make a UI look finished - concentric (nested) border radius, icon stroke weight matched to text weight, faded masked edges on horizontal scrollers and carousels, 100dvh instead of 100vh for full-height mobile sections, and white-background product photos blended onto tinted sections with mix-blend-mode multiply. Use when reviewing or polishing a UI for details, building cards inside cards, buttons with icons, carousels, hero sections, mobile full-screen layouts or e-commerce product grids. Not about animation.
 ---
 
 # Visual polish details

@@ -1,6 +1,6 @@
 ---
 name: hover-depth-effects
-description: Recipes for hover and pointer effects that add depth - a 3D card tilt with a moving glare (credit-card style), avatar groups where the hovered face and its neighbours lift, card stacks that fan out with a spring overshoot, and an "organic" animated glowing border. Use when building cards, pricing tiers, credit-card or product previews, team/avatar rows, galleries, featured or AI-related surfaces that should feel tactile on hover.
+description: Recipes for hover and pointer effects that add depth - 3D card tilt with a moving glare (credit-card style), avatar group where the hovered face and its neighbours lift, card stack that fans out with a spring, and an animated glowing/shimmer border. Use when making cards, pricing tiers, product or credit-card previews, team/avatar rows, galleries or featured/AI surfaces feel tactile on hover or mouse move. Not for button or icon hovers (see icon-and-button-feedback).
 ---
 
 # Hover depth effects

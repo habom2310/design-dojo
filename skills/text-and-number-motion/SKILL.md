@@ -1,6 +1,6 @@
 ---
 name: text-and-number-motion
-description: Recipes for animating text and numbers - digits that roll in one by one when a value changes, blurred cross-fades when a label changes state ("Pay" to "Transaction completed"), staggered headline/greeting reveals, shimmering "loading" text, and words that dissolve away when an input is cleared. Use for counters, prices, stats, status labels, button text changes, hero text, AI "thinking" or "searching" indicators, and clear/reset buttons on inputs.
+description: Recipes for animating text and numbers - digits that roll in when a value changes, blurred cross-fade when a label changes ("Pay" to "Done"), staggered word/letter reveal for headlines, shimmering loading text ("Thinking...", "Searching..."), and words that dissolve when an input is cleared. Use for counters, prices, stats, dashboards, button or status labels that change, hero headlines, AI thinking indicators, and search or input clear buttons. Not for skeleton loaders (see overlay-and-loading-transitions) or shimmering borders (see hover-depth-effects).
 ---
 
 # Text and number motion

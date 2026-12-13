@@ -21,23 +21,57 @@ To update later:
 
 You can also copy any folder under `skills/` into `~/.claude/skills/` (personal) or `.claude/skills/` (one project) to use a single skill without the plugin.
 
-## Skills
+## Skill catalog
 
-| Skill | Use it for | Source |
+You don't have to pick a skill. Claude reads each skill's short description and loads the one that fits what you ask for, like "add a hover effect to this pricing card". The catalog below is for people: it shows what's inside and the kind of request that brings each skill in.
+
+### Motion foundations
+
+| Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens for any UI animation | Reel 1 |
-| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Blurred icon swap, success check, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow | Reel 1, Reel 2 |
-| [text-and-number-motion](skills/text-and-number-motion/SKILL.md) | Rolling digits, label state swaps, staggered text reveal, shimmer text, input clear dissolve | Reel 1 |
-| [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | 3D tilt with glare, avatar group lift, card stack fan-out, animated glowing border | Reel 1 |
-| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Menus that grow from their trigger, toasts, skeleton to content reveal | Reel 1 |
-| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | OKLCH palettes and gradients, alpha borders, dark mode depth with lighter surfaces | Reel 2 |
-| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius, icon stroke weight, masked scroll edges, 100dvh, product shots on white | Reel 2 |
+| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens that every animation here builds on | "Review the animations on this page so they feel less cheap" |
 
-Sources:
+### Interaction feedback
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Blurred icon swap, success check, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow | "Make the copy button swap to a check when clicked" |
+| [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | 3D tilt with glare, avatar group lift, card stack fan-out, animated glowing border | "Give these product cards a 3D tilt on hover" |
+
+### Text and data
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [text-and-number-motion](skills/text-and-number-motion/SKILL.md) | Rolling digits, label state swaps, staggered text reveal, shimmer loading text, input clear dissolve | "Animate the price when the plan toggle changes" |
+
+### Overlays and loading
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Menus and popovers that grow from their trigger, toasts, skeleton to content reveal | "Add a skeleton loader that fades into the real cards" |
+
+### Colour and theming
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | OKLCH palettes and gradients, alpha borders, dark mode depth with lighter surfaces | "Build a colour palette and dark mode for this app" |
+
+### Visual polish
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius, icon stroke weight, masked scroll edges, 100dvh, product shots on white | "Polish this landing page before launch" |
+
+### Coming as new posts arrive
+
+Layout patterns, typography, page and route transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
+
+### Sources
+
 - **Reel 1:** Charles Liu, "20 High Craft Transitions AI Won't Do Unless You Ask" (inspired by Jakub Antalik). https://www.facebook.com/share/r/19kuNJJZxB/
 - **Reel 2:** Charles Liu, "10 Niche Design Hacks (In under 50 seconds)". https://www.facebook.com/share/r/1CuFzCVHUr/
 
-Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
+The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
 ## Repo layout
 
@@ -57,7 +91,7 @@ CONTRIBUTING.md        # how a new post becomes a skill
 
 ## Adding a new post
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: log the post in `SOURCES.md`, then either extend the skill that already covers its topic or add a new `skills/<name>/` folder from the template, and add it to the table above.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: log the post in `SOURCES.md`, then extend the skill that already covers its topic. A post becomes a new skill only when it brings a new topic; then add it to the catalog above.
 
 ## Credits
 

@@ -1,6 +1,6 @@
 ---
 name: oklch-color-and-dark-mode
-description: Colour rules for modern web UI - build palettes in OKLCH so every hue looks equally light, interpolate gradients "in oklch" so they don't go grey and muddy in the middle, use see-through (alpha) borders that blend into any background, and show depth in dark mode with lighter surfaces instead of shadows. Use when choosing or generating a colour palette, design tokens, theme or dark mode, gradients, tag/badge/chart colours, or when colours look uneven or muddy.
+description: Colour and theming rules - build palettes in OKLCH so every hue looks equally light, interpolate gradients "in oklch" so they don't go grey and muddy, use see-through (alpha) borders that blend with any background, and show depth in dark mode with lighter surfaces instead of shadows. Use when choosing or generating a colour palette, design tokens, CSS variables, a theme or dark mode, gradients, tag/badge/chart colours, or when colours look uneven, muddy or flat. Not for animated colour effects (see hover-depth-effects).
 ---
 
 # OKLCH colour and dark mode

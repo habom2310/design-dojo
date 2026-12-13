@@ -1,6 +1,6 @@
 ---
 name: motion-principles
-description: Shared timing, easing, blur and reduced-motion rules for crafted UI motion. Use whenever you add or review any web animation or transition (hover, enter/exit, state change, loading), so it feels deliberate and "high craft" rather than a plain fade. The other motion skills in this plugin build on these tokens.
+description: Shared timing, easing, blur and reduced-motion tokens for any web animation or transition. Use when adding, tuning or reviewing animation in general, when motion feels cheap, linear or too slow, or when asked about animation duration, easing curves, cubic-bezier, enter/exit timing or prefers-reduced-motion. Load alongside the recipe skills in this plugin, which build on these tokens. Not a recipe for a specific component.
 ---
 
 # Motion principles for crafted UI
