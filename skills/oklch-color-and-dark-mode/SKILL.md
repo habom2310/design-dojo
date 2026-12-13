@@ -1,6 +1,6 @@
 ---
 name: oklch-color-and-dark-mode
-description: Colour and theming rules - the 60-30-10 split (accent on three elements max, blur test, never a third colour at equal size), OKLCH palettes and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and a real dark mode where closer layers are lighter (background, cards, pop-ups, elevated sheets). Use when choosing a palette, accent, tokens, theme, dark mode, surfaces, greys or shadows, or when a screen looks cheap, busy, muddy or off-brand. Not for animated colour effects (see hover-depth-effects).
+description: Colour and theming rules - the 60-30-10 split (two base colours plus one spark accent, accent on three elements max, blur test, never a third colour at equal size), OKLCH palettes and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and dark mode where closer layers are lighter. Use when choosing a palette, accent or third colour, tokens, theme, dark mode, greys or shadows, or when a screen looks cheap, flat, busy, muddy or off-brand. Not for animated colour effects (see hover-depth-effects).
 ---
 
 # Colour: OKLCH, proportion and dark mode
@@ -418,6 +418,80 @@ addEventListener('keydown', e => {
 ```
 
 When it fails, recolour the extra hues into the neutrals (icon tiles go grey, the second button becomes an outline) until the blur shows 60, 30 and 10 again. Category colours that carry meaning, like chart series or tags, can stay, but keep them at section 1's even lightness and small in area.
+### Building the palette: two colours, then a spark
+
+A quick way to reach a 60-30-10 palette is to build it in two steps. First find two colours that already look good together: that pair is the brand and does all the reading. Then add a third colour whose only job is emphasis. Two colours look tidy; the third is what people remember. It is the same idea as "Same weight looks cheap" above, seen from the building side: the third colour earns its place by staying small.
+
+1. **Choose the base pair.** One colour for the big surface, one for headlines and text. A pair from one hue family (light and dark of the same colour) is the safest, because the spark is then the only other hue on the page.
+2. **Choose the spark far from both.** High chroma, a hue well away from the base pair, and a clearly different lightness from the colour it sits on. Acid green on clay red, coral on navy, yellow on pink.
+3. **Spend the spark on three or four small things.** One word of the headline, the primary button, one badge or sticker, one graphic touch (an arrow, a glow behind the product). Nothing else.
+4. **Swap the spark to change the mood.** Keep the base pair and try other sparks; the same layout reads energetic, trustworthy or playful depending on that one colour.
+
+Three worked examples from the post. Each shows the hero with only the base pair first, then again with the spark added:
+
+| Brand | Base pair (main / text) | Spark | Spark used on | Mood the post names |
+| --- | --- | --- | --- | --- |
+| Running club | clay red `#C15334` / bone white `#F2E8DC` | acid green `#B6FF2E` | second headline word, round "new" badge, primary button, a hand-drawn arrow | unstoppable |
+| Fintech card | midnight navy `#0A0D20` / ice blue `#DCEBFF` | hot coral `#FF5C7A` | last headline word, "open an account" and "get the app" buttons, a small status pill, a soft glow behind the card | bold and trustworthy |
+| Ice cream | bubblegum pink `#FB8696` / cherry red `#BB1229` | lemon yellow `#FFF540` | middle headline word, starburst price badge, primary button | bursts with joy |
+
+Two of the three base pairs are one hue at two lightnesses (navy and ice blue, pink and cherry), which is why each spark stands out so clearly.
+
+```css
+:root {
+  --base-bg:  #0A0D20;   /* midnight navy: the big surface */
+  --base-ink: #DCEBFF;   /* ice blue: headlines and text */
+  --spark:    #FF5C7A;   /* hot coral: emphasis only */
+}
+
+/* Trying sparks: keep lightness and chroma, turn the hue away from the base.
+   Set --spark-turn to 120-200 and compare. Needs relative colour syntax. */
+@supports (color: oklch(from red l c h)) {
+  :root[data-try-spark] {
+    --spark: oklch(from var(--base-bg) 0.72 0.2 calc(h + var(--spark-turn, 150)));
+  }
+}
+
+.hero           { background: var(--base-bg); color: var(--base-ink); position: relative; isolation: isolate; }
+.hero h1 .spark { color: var(--spark); }                        /* one word */
+.btn-primary    { background: var(--spark); color: var(--base-bg); }
+.btn-secondary  { background: transparent; color: var(--base-ink); border: 1px solid currentColor; }
+
+/* sticker or price badge */
+.badge-burst {
+  display: grid; place-items: center;
+  inline-size: 6rem; aspect-ratio: 1;
+  background: var(--spark); color: var(--base-bg);
+  font-weight: 800; text-align: center; rotate: -8deg;
+  clip-path: polygon(50% 0%, 60% 11%, 75% 7%, 78% 22%, 93% 25%, 89% 40%, 100% 50%, 89% 60%,
+    93% 75%, 78% 78%, 75% 93%, 60% 89%, 50% 100%, 40% 89%, 25% 93%, 22% 78%, 7% 75%,
+    11% 60%, 0% 50%, 11% 40%, 7% 25%, 22% 22%, 25% 7%, 40% 11%);
+}
+
+/* soft glow of the spark behind the product image */
+.hero .product { position: relative; }
+.hero .product::before {
+  content: ""; position: absolute; inset: -15%; z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--spark) 45%, transparent), transparent);
+  filter: blur(24px);
+}
+```
+
+```html
+<section class="hero">
+  <h1>Money that <span class="spark">moves.</span></h1>
+  <p>One card for spending, saving and sending.</p>
+  <a class="btn-primary" href="/signup">Open an account</a>
+  <a class="btn-secondary" href="/plans">See plans</a>
+  <div class="product"><img src="card.png" alt="Vault card"></div>
+  <span class="badge-burst">2 for £6</span>
+</section>
+```
+
+Check contrast before you ship it:
+- **Text on the spark:** use whichever base colour reads better. On the coral above, navy gives about 6.5:1 and white only about 3:1. Lime and lemon need dark text.
+- **The spark as a headline word:** fine as large display type when the sentence still reads without it. Lemon on bubblegum pink is only about 2:1, so in that hero it works as a loud word next to cherry-red words, not for anything people must read.
+- **The base pair itself:** the post's pairs are tuned for big display type (clay red and bone white about 3.8:1, cherry on pink about 2.8:1). Put body text on a higher-contrast pair, such as the dark base colour on a light panel.
 
 ### Quick check: measure the split
 
@@ -467,3 +541,5 @@ Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: http
 UIUXMaestro (Facebook page), *"Color tips to enhance your hero Section"*, made by quanovaai: https://www.facebook.com/share/r/18x3fjECGz/ — the 60-30-10 rule (section 9). Seen in the reel: the three palettes with their names and shares, the hex values for forest green, hot pink, acid lime and electric blue, the three hero mockups, and where the loud colour lands in each. The rule itself is in the creator's caption ("60% main color, 30% second, 10% loud. The 10% does the work."), and the narration (eyes go to the pink, the lime stops the scroll, the dark app looks finished) comes from Facebook's automatic summary. The role tokens, rules of thumb and console check are this plugin's expansion.
 
 Design Motion (Facebook page), *"Two colors that match. Then a third one shows up at the same size, and the whole screen looks cheap."*: https://www.facebook.com/share/r/1D65cSWVgF/ — the dark-app version of 60-30-10, "same weight looks cheap" (shrink the third colour to 10%), "count your accent, three max", tinted greys (`#18181B` with 0% tint against `#16201F` with 4% teal) and the blur test (three flat zones). Seen in the reel: all five slides (a dashboard, a finance app going from 40/30/30 to 60/30/10, a music player going from 7 to 2 accent elements, a before/after grey slider with warm and cool options, and a blurred settings screen before and after), their on-screen titles and captions, and the hex values quoted here. The caption sums it up as "a ratio, a count and a blur test". The reel ends by promoting a paid plugin; nothing from that part is used. The CSS, console snippets and the inherited-colour rule in the counter are this plugin's expansion.
+
+SmartDuke Technologies (smartduke.studio), *"POV: Two colours look good. The third one makes the design unforgettable"*: https://www.facebook.com/share/r/1JpG25nx9w/ — the two-colours-then-a-spark method in section 9. Seen in the reel: the three palettes with names and swatches, each hero mockup before and after the spark, and where the spark lands. Hex values for clay red, bone white, acid green, ice blue and hot coral were read on screen; midnight navy, bubblegum pink, cherry red and lemon yellow come from Facebook's automatic summary (on-screen swatches and the summary differ by one digit on a few, for example acid green). The mood words come from the narration via the summary. The method steps, tokens, spark trial, badge and glow CSS and contrast notes are this plugin's expansion.
