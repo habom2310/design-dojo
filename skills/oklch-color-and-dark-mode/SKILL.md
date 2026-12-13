@@ -1,6 +1,6 @@
 ---
 name: oklch-color-and-dark-mode
-description: Colour and theming rules - the 60-30-10 split (main, second, one loud accent for the CTA), OKLCH palettes where every hue looks equally light, clean "in oklch" gradients and eased scrims, greys from one hue, on-brand status colours, tinted shadows, alpha borders, and a real dark mode where closer layers are lighter (background, cards, pop-ups, elevated sheets). Use when choosing a palette, accent colour, tokens, theme or dark mode, surfaces, gradients, greys, status colours or shadows, or when colours look muddy or off-brand. Not for animated colour effects (see hover-depth-effects).
+description: Colour and theming rules - the 60-30-10 split (accent on three elements max, blur test, never a third colour at equal size), OKLCH palettes and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and a real dark mode where closer layers are lighter (background, cards, pop-ups, elevated sheets). Use when choosing a palette, accent, tokens, theme, dark mode, surfaces, greys or shadows, or when a screen looks cheap, busy, muddy or off-brand. Not for animated colour effects (see hover-depth-effects).
 ---
 
 # Colour: OKLCH, proportion and dark mode
@@ -185,6 +185,21 @@ For grouped screens like iOS Settings the light theme flips the first two (`syst
 
 Search the stylesheet for stray `#ccc`, `gray`, `slate-*` or `zinc-*` values mixed with `stone-*` and swap them for this scale. On a tinted section, derive the greys from the section's own hue.
 
+**Tint toward the brand, a little.** A pure neutral like `#18181B` (`oklch(21% 0.006 286)`) next to a teal accent feels pasted together. Pull a few percent of the accent's hue into the neutrals and the surfaces start to belong to it: `#16201F` is about the same lightness with a trace of teal in it (`oklch(23% 0.014 189)`, labelled "4% teal" in the post). Nobody reads it as teal; the screen just feels on purpose. Warm brands get warm greys, cool brands cool ones.
+
+```css
+:root {
+  --accent-h: 183;                                   /* teal #14B8A6 = oklch(70% 0.12 183) */
+  --accent: oklch(70% 0.12 var(--accent-h));
+  /* neutrals: the accent's hue, almost no chroma */
+  --surface-0: oklch(23% 0.014 var(--accent-h));     /* about #16201F */
+  --surface-1: oklch(27% 0.014 var(--accent-h));
+  --text-2:    oklch(70% 0.012 var(--accent-h));
+}
+```
+
+Keep the chroma tiny (about 0.01 to 0.02 in dark themes). Past that the greys read as coloured, and the accent loses its job of being the only colour on screen.
+
 ## 6. Eased gradients for fades
 
 **Looks like:** a dark scrim behind a hero title (or a fade at the edge of an image) that melts away with no visible edge. A two-stop linear fade leaves a hard line where it stops.
@@ -315,6 +330,95 @@ Rules of thumb:
 - **Very bright accents need dark text.** Acid lime and hot pink are light colours; check contrast before putting white text on them, and use the accent as a fill or a large word rather than small body text.
 - **Status colours sit outside the budget.** Error red and success green appear only when needed and should not compete with the loud colour in the resting state.
 
+### The same split on a dark app
+
+In a product UI the three roles are usually two neutrals and one accent, not three hues:
+
+| Role | Dark dashboard example | Share |
+| --- | --- | --- |
+| Main | page background, darkest neutral | 60% |
+| Second | cards and sidebar, a lighter neutral (section 4's surface step) | 30% |
+| Loud | one accent, here teal: the "New report" button and the latest bar in the chart | 10% |
+
+The accent goes only where an action or the newest data is. Everything else, including icons, chart bars and borders, stays in the neutrals.
+
+### Same weight looks cheap
+
+Two colours that match can share a screen. The trouble starts when a third colour arrives at the **same size** as the other two. A finance app with a dark body, teal cards and an orange header is split roughly 40/30/30: three colours shouting at equal volume, and the screen looks cheap.
+
+The fix is not a new colour but a smaller one. Shrink the third colour to about 10%: the header goes back to the neutral surface and orange survives only as a small "+2.4%" pill on the balance card. Same three colours, now one of them is clearly the accent.
+
+```css
+/* before: the third colour fills a whole region */
+.app-header { background: oklch(77% 0.165 70); }        /* amber #F59E0B, about 30% of the screen */
+
+/* after: third colour shrunk to one small, meaningful element */
+.app-header { background: var(--surface-1); }
+.trend-pill {
+  background: oklch(77% 0.165 70);
+  color: oklch(25% 0.05 70);                             /* dark text on a light accent */
+  padding: 2px 10px; border-radius: 999px; font-weight: 600;
+}
+```
+
+Rule of thumb: when a design feels loud, look for the colour with the most area that isn't the main one. If two colours have about the same share, make one of them small.
+
+### Count your accent: three elements max
+
+Proportion is about area, but count matters too. Mark every element that uses the accent colour. **If it's on more than three things, nothing stands out.**
+
+A music player example: title, heart, progress bar, shuffle, previous, play and next all in teal is **7 accent elements**, and the eye has nowhere to land. Turn the title white, the heart and transport icons grey, and keep teal on the play button and the progress bar: **2 accent elements**, and the one control that matters reads first.
+
+```css
+/* the accent is reserved for what the user should look at or press first */
+.player__title,
+.player__icon      { color: var(--text-1); }       /* white / near white */
+.player__icon--soft{ color: var(--text-2); }       /* grey for shuffle, repeat, like */
+.player__play      { background: var(--accent); color: var(--on-accent); }
+.player__progress  { accent-color: var(--accent); }
+```
+
+Paste into the console to count accent-coloured elements on screen:
+
+```js
+((accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) => {
+  const probe = Object.assign(document.createElement('i'), { style: `color:${accent}` });
+  document.body.append(probe);
+  const rgb = getComputedStyle(probe).color; probe.remove();
+  const hits = [...document.querySelectorAll('body *')].filter(el => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return false;
+    const cs = getComputedStyle(el);
+    const inherited = el.parentElement && getComputedStyle(el.parentElement).color === rgb;
+    return cs.backgroundColor === rgb || cs.borderTopColor === rgb && cs.borderTopWidth !== '0px'
+      || cs.fill === rgb || cs.stroke === rgb || (cs.color === rgb && !inherited);
+  });
+  hits.forEach(el => el.style.outline = '2px dashed magenta');
+  console.log(hits.length, 'accent elements on screen', hits);
+})();
+```
+
+It outlines each hit in magenta. Aim for three or fewer per screen; text that inherits the accent from its parent is counted once.
+
+### The blur test
+
+Squint at the screen, or blur it: **you should see three flat zones**, a big main area, a clear second area, and a small spot of accent. If the blurred screen shows a scatter of colours (a different colour per settings icon, a pink button beside a blue one, rainbow toggles), the palette has more than three roles and none of them wins.
+
+```css
+/* toggle on in DevTools, or bind to a dev-only key */
+html.blur-test body { filter: blur(14px) saturate(1.1); }
+```
+
+```js
+// dev only: press B to toggle the blur test
+addEventListener('keydown', e => {
+  if (e.key === 'b' && !e.target.closest('input, textarea, [contenteditable]'))
+    document.documentElement.classList.toggle('blur-test');
+});
+```
+
+When it fails, recolour the extra hues into the neutrals (icon tiles go grey, the second button becomes an outline) until the blur shows 60, 30 and 10 again. Category colours that carry meaning, like chart series or tags, can stay, but keep them at section 1's even lightness and small in area.
+
 ### Quick check: measure the split
 
 Paste into the browser console on a finished page to estimate how much of the visible screen each role covers. It samples a grid of points and reads the topmost background or text colour at each one.
@@ -361,3 +465,5 @@ Charles Liu, *dark mode layers reel* ("is your dark mode just your light mode fl
 Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 4 (all shades the same hue), 6 (eased gradients), 10 (use my design system) and 16 (tint shadows on color). Demos for 4, 6 and 10 were seen in the reel (mixed greys on a coffee card; a scrim fade with a hard line; green and red checkout states reshaded to the page's palette). Tip 16 is known only by its name from the on-screen list and the platform's automatic summary; its rule and CSS here are this plugin's reading of that name.
 
 UIUXMaestro (Facebook page), *"Color tips to enhance your hero Section"*, made by quanovaai: https://www.facebook.com/share/r/18x3fjECGz/ — the 60-30-10 rule (section 9). Seen in the reel: the three palettes with their names and shares, the hex values for forest green, hot pink, acid lime and electric blue, the three hero mockups, and where the loud colour lands in each. The rule itself is in the creator's caption ("60% main color, 30% second, 10% loud. The 10% does the work."), and the narration (eyes go to the pink, the lime stops the scroll, the dark app looks finished) comes from Facebook's automatic summary. The role tokens, rules of thumb and console check are this plugin's expansion.
+
+Design Motion (Facebook page), *"Two colors that match. Then a third one shows up at the same size, and the whole screen looks cheap."*: https://www.facebook.com/share/r/1D65cSWVgF/ — the dark-app version of 60-30-10, "same weight looks cheap" (shrink the third colour to 10%), "count your accent, three max", tinted greys (`#18181B` with 0% tint against `#16201F` with 4% teal) and the blur test (three flat zones). Seen in the reel: all five slides (a dashboard, a finance app going from 40/30/30 to 60/30/10, a music player going from 7 to 2 accent elements, a before/after grey slider with warm and cool options, and a blurred settings screen before and after), their on-screen titles and captions, and the hex values quoted here. The caption sums it up as "a ratio, a count and a blur test". The reel ends by promoting a paid plugin; nothing from that part is used. The CSS, console snippets and the inherited-colour rule in the counter are this plugin's expansion.
