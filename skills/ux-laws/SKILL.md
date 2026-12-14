@@ -1,6 +1,6 @@
 ---
 name: ux-laws
-description: Named UX laws as screen rules for web and iOS, Android and Flutter apps - closure (let the next carousel card peek about a third into view), figure-ground (dim what's behind a dialog or sheet to about 2.5:1 contrast), banner blindness (don't make important messages look like ads), Parkinson's law (prefill and autofill forms, 30 keystrokes down to 7), connectedness (join checkout or onboarding steps with a line), choice overload (lead with about three options). Use when designing or reviewing carousels, modals, promo banners, forms, sign-up, checkout, steppers or pricing pages. Not for scrim colour (see oklch-color-and-dark-mode) or sheet animation (see overlay-and-loading-transitions).
+description: Named UX laws as screen rules for web and iOS, Android and Flutter apps - closure (let the next carousel card peek about a third), figure-ground (dim what's behind a dialog or sheet to about 2.5:1), banner blindness (important messages shouldn't look like ads), Parkinson's law (prefill and autofill forms, 30 keystrokes to 7), connectedness (join checkout steps with a line), choice overload (lead with about three options). Use when designing or reviewing carousels, modals, promo banners, forms, sign-up, checkout, steppers or pricing pages. Not for scrim colour (see oklch-color-and-dark-mode), sheet animation (see overlay-and-loading-transitions) or single text fields (see form-input-fields).
 ---
 
 # UX laws for screens

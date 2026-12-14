@@ -1,6 +1,6 @@
 # Design Dojo
 
-Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules, visual polish details and UX laws. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
+Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules, visual polish details, UX laws and form fields. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
 
 ### Web, mobile and tablet
 
@@ -80,6 +80,12 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 | --- | --- | --- |
 | [ux-laws](skills/ux-laws/SKILL.md) | Named UX laws as screen rules: let the next card peek about a third (closure), dim what's behind a dialog to about 2.5:1 (figure-ground), keep key messages from looking like ads (banner blindness), prefill and autofill forms, 30 keystrokes to 7 (Parkinson's law), join flow steps with a line (connectedness), lead with about three options (choice overload) | "Review this checkout against UX laws", "Make this carousel show there's more to swipe", "Cut down what people type in this sign-up form", "Simplify this pricing page" |
 
+### Forms and inputs
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [form-input-fields](skills/form-input-fields/SKILL.md) | Six rules for a text field: label above the field instead of placeholder-only, 44px tall with 16px text so iOS doesn't zoom, a 2px focus ring with 2px offset, a border with 3:1 contrast, errors after blur under the field, and the right type and autocomplete for the right keyboard and autofill (with SwiftUI, Compose and Flutter versions) | "Make the inputs on this sign-up form look less cheap", "Why does my page zoom when I tap the email field on iPhone?", "Show the email error only after the person leaves the field" |
+
 ### Before you publish
 
 | Skill | What it's for | Try asking |
@@ -105,6 +111,7 @@ Layout patterns (including adaptive phone and tablet layouts), typography, page,
 - **Reel 11:** Motion Ui Interface, "Six laws. Six side-by-side proofs." (closure, figure-ground, banner blindness, Parkinson's law, connectedness, choice overload). https://www.facebook.com/share/v/18uuvxhtHT/
 - **Reel 12:** Motion Ui Interface, "Six details make iPhone look expensive." (frosted glass, concentric corners, optical centre, tight big type, matched icons, alerts that grow out of the pill). https://www.facebook.com/share/r/1A9P6f3P9q/
 - **Reel 13:** Motion Ui Interface, "Six details you feel but never see." (instant press, springs at damping 0.8, momentum, rubber band, interruptible motion, continuous corners). https://www.facebook.com/share/v/1d1ffGoACC/
+- **Reel 14:** Design Motion, "Six rules for an input field" (label outside, 44px and 16px, focus ring, 3:1 border, errors after blur, right keyboard). https://www.facebook.com/share/r/1RUoYPdxra/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
