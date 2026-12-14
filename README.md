@@ -1,6 +1,6 @@
 # Design Dojo
 
-Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules and visual polish details. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
+Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules, visual polish details and UX laws. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
 
 ### Web, mobile and tablet
 
@@ -74,6 +74,12 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 | --- | --- | --- |
 | [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius, icon stroke weight, masked scroll edges, 100svh heroes, safe areas, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text, tablet line lengths | "Line up this sidebar and hero so nothing looks off" |
 
+### UX laws and flows
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [ux-laws](skills/ux-laws/SKILL.md) | Named UX laws as screen rules: let the next card peek about a third (closure), dim what's behind a dialog to about 2.5:1 (figure-ground), keep key messages from looking like ads (banner blindness), prefill and autofill forms, 30 keystrokes to 7 (Parkinson's law), join flow steps with a line (connectedness), lead with about three options (choice overload) | "Review this checkout against UX laws", "Make this carousel show there's more to swipe", "Cut down what people type in this sign-up form", "Simplify this pricing page" |
+
 ### Before you publish
 
 | Skill | What it's for | Try asking |
@@ -96,6 +102,7 @@ Layout patterns (including adaptive phone and tablet layouts), typography, page,
 - **Reel 8:** janm_ux, "Amazing color combos for your next UI" (five four-colour light and dark palettes). https://www.facebook.com/share/r/1ESRWMvmdo/
 - **Reel 9:** Motion Ui Interface, "Premium apps aren't faster. They move better." (six app motion details: press, pull to refresh, rolling number, drag to reorder, card expand, success tick). https://www.facebook.com/share/r/1DyLF9Jn5u/
 - **Reel 10:** Motion Ui Interface, "Six details that make apps feel smooth" (add to cart, morphing submit, list load, swipe away, card flip, notification bell). https://www.facebook.com/share/r/193ZjfYuLh/
+- **Reel 11:** Motion Ui Interface, "Six laws. Six side-by-side proofs." (closure, figure-ground, banner blindness, Parkinson's law, connectedness, choice overload). https://www.facebook.com/share/v/18uuvxhtHT/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 

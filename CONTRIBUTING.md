@@ -50,6 +50,7 @@ Group by what a developer would be doing when they need it, not by which post it
 | Colour, palettes, greys, gradients, shadows, theming, dark mode | `oklch-color-and-dark-mode` |
 | Small layout, alignment and typography rules | `visual-polish-details` |
 | Pre-launch or pre-release checks for sites and apps | `launch-checklist` |
+| Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices | `ux-laws` |
 | Something new (page transitions, scroll effects, layouts, typography, a full component…) | a **new skill** |
 
 Create a new skill when the topic would add more than ~3 techniques to an existing skill that don't share its trigger, or when an existing `SKILL.md` would pass ~500 lines (move long examples to `references/` first).

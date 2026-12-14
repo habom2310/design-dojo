@@ -1,0 +1,317 @@
+---
+name: ux-laws
+description: Named UX laws as screen rules for web and iOS, Android and Flutter apps - closure (let the next carousel card peek about a third into view), figure-ground (dim what's behind a dialog or sheet to about 2.5:1 contrast), banner blindness (don't make important messages look like ads), Parkinson's law (prefill and autofill forms, 30 keystrokes down to 7), connectedness (join checkout or onboarding steps with a line), choice overload (lead with about three options). Use when designing or reviewing carousels, modals, promo banners, forms, sign-up, checkout, steppers or pricing pages. Not for scrim colour (see oklch-color-and-dark-mode) or sheet animation (see overlay-and-loading-transitions).
+---
+
+# UX laws for screens
+
+Each law below is a habit of how people see and decide, with the screen rule it leads to and code that follows the rule. They are about layout and flow, not motion: timings and scrim colours come from `motion-principles` and `oklch-color-and-dark-mode`.
+
+| Law | Screen rule | Number to aim for |
+| --- | --- | --- |
+| Closure | Let the next card peek | Next card about 30% visible, not 0% |
+| Figure-ground | Dim what's behind the focus | Background content down to about 2.5:1 contrast |
+| Banner blindness | Important things must not look like ads | No banner-shaped promo boxes for key info |
+| Parkinson's law | Fill in what you already know | 30 keystrokes down to about 7 |
+| Connectedness | Connect the steps of a flow | One line through every step |
+| Choice overload | Show fewer options up front | About 3, with one recommended |
+
+---
+
+## 1. Closure: let the next card peek
+
+**Looks like:** a horizontal row of cards where the next card is cut off at the edge, about a third of it showing, instead of the row ending exactly at the screen edge.
+
+**Rule of thumb:** people complete shapes they can only partly see. A card that is 0% visible says "nothing more here"; one that is about 32% visible says "swipe for more". Size cards so the last visible one is cut, never so the row happens to end on a card boundary.
+
+```css
+.peek-row {
+  display: grid;
+  grid-auto-flow: column;
+  /* about 1.3 cards per view on phones: the next card shows about 30% */
+  grid-auto-columns: 75%;
+  gap: 12px;
+  padding-inline: 16px;
+  scroll-padding-inline: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.peek-row > * { scroll-snap-align: start; }
+
+@media (min-width: 768px) {
+  .peek-row { grid-auto-columns: calc((100% - 3 * 12px) / 3.3); } /* 3 cards plus a peek */
+}
+```
+
+Pair it with the masked scroll edges in `visual-polish-details` so the cut edge fades rather than slicing a card. Keep the row reachable without swiping: arrow buttons on desktop, and a "See all" link for keyboard and screen reader users.
+
+Native apps:
+
+```swift
+// SwiftUI (iOS 17+): cards take 75% of the width, so the next one peeks
+ScrollView(.horizontal) {
+  LazyHStack(spacing: 12) {
+    ForEach(items) { item in
+      CardView(item: item)
+        .containerRelativeFrame(.horizontal) { width, _ in width * 0.75 }
+    }
+  }
+  .scrollTargetLayout()
+}
+.scrollTargetBehavior(.viewAligned)
+.contentMargins(.horizontal, 16)
+```
+
+```kotlin
+// Jetpack Compose
+HorizontalPager(
+  state = rememberPagerState { items.size },
+  contentPadding = PaddingValues(start = 16.dp, end = 80.dp), // leaves room for the peek
+  pageSpacing = 12.dp,
+) { page -> Card(items[page]) }
+```
+
+```dart
+// Flutter: each page fills 75% of the view, the next one peeks
+PageView.builder(
+  controller: PageController(viewportFraction: 0.75),
+  padEnds: false,
+  itemCount: items.length,
+  itemBuilder: (context, i) => Padding(
+    padding: const EdgeInsets.only(left: 16),
+    child: CardView(item: items[i]),
+  ),
+)
+```
+
+---
+
+## 2. Figure-ground: dim what's behind the focus
+
+**Looks like:** when a dialog, sheet or menu opens, the page behind it darkens so far that its text is still visible but plainly in the background.
+
+**Rule of thumb:** the eye sorts a screen into one figure and its ground. If the content behind a dialog keeps its full contrast (dark text on white is about 17.4:1), it competes with the dialog. Dim it until that text sits near 2.5:1: readable enough to show where you are, too faint to pull the eye. On a light page, a black scrim at about 68% opacity gets there.
+
+```css
+dialog::backdrop,
+.scrim {
+  /* dark text on white: about 17.4:1 before, about 2.5:1 behind this */
+  background: rgb(0 0 0 / 0.68);
+  backdrop-filter: blur(2px); /* optional: a slight blur pushes it further back */
+}
+```
+
+```html
+<dialog id="confirm">…</dialog>
+<script>
+  document.getElementById('confirm').showModal(); // ::backdrop, focus trap and inert page for free
+</script>
+```
+
+Check the number on your own colours: measure the contrast of body text behind the scrim. A dark theme needs a darker or more opaque scrim because the page is already dark, and the dialog itself should be a lighter layer than the page (see dark mode layers in `oklch-color-and-dark-mode`). Fade the scrim in with the dialog using the tokens in `overlay-and-loading-transitions`.
+
+Native apps: iOS sheets and alerts, Material dialogs and `ModalBottomSheet`, and Flutter's `showDialog` and `showModalBottomSheet` all dim the background already. Use them, and only darken the scrim if the content behind still competes:
+
+```dart
+showModalBottomSheet(
+  context: context,
+  barrierColor: Colors.black.withOpacity(0.6),
+  builder: (_) => const FilterSheet(),
+);
+```
+
+```kotlin
+ModalBottomSheet(
+  onDismissRequest = onClose,
+  scrimColor = Color.Black.copy(alpha = 0.6f),
+) { FilterSheet() }
+```
+
+---
+
+## 3. Banner blindness: don't make important things look like ads
+
+**Looks like:** the key message (a shipping cut-off, a plan change, a required step) sits inside the content in the page's own type and layout, not in a bright, boxed, banner-shaped strip.
+
+**Rule of thumb:** people have learned to skip anything shaped and placed like an ad: wide strips across the top, boxes in the side rail, loud colours, stock photos, animated borders. If something matters, make it look like content.
+
+- Put it where people are already reading: next to the field, price or button it affects.
+- Use the page's own text styles and a quiet tint or icon, not a full-width coloured bar with an image.
+- Don't animate it or give it a close button that makes it feel dismissible like a promo.
+- Keep real promotions visually different from system messages, so people don't learn to ignore both.
+
+```html
+<!-- Inline, next to what it affects -->
+<p class="field-note" id="ship-note">
+  <svg aria-hidden="true">…</svg>
+  Order by 2 pm for delivery tomorrow.
+</p>
+<button aria-describedby="ship-note">Place order</button>
+```
+
+```css
+.field-note {
+  display: flex; gap: 6px; align-items: center;
+  font: inherit;               /* same type as the content */
+  color: var(--text-secondary);
+  margin-block: 8px 12px;
+}
+```
+
+On phones, the top banner slot under the navigation bar and full-width cards between feed items are the places people skip most; put critical status in the screen's own header or next to the action instead.
+
+---
+
+## 4. Parkinson's law: fill in what you already know
+
+**Looks like:** a checkout or sign-up form where the email, name, address and one-time code fill themselves, and the person only confirms. The same task that took 30 keystrokes takes about 7.
+
+**Rule of thumb:** work expands to fill the time it's given; a form expands to fill the patience people bring. Never ask for what the device, the account or an earlier step already knows. Prefill, autofill, look up and default; ask only for what is left.
+
+```html
+<form autocomplete="on">
+  <input name="email" type="email" autocomplete="email" inputmode="email">
+  <input name="name" autocomplete="name">
+  <input name="postcode" autocomplete="postal-code" inputmode="numeric">
+  <!-- one field for the whole address, filled by the browser or a lookup -->
+  <input name="address" autocomplete="street-address">
+  <select name="country" autocomplete="country"></select>
+  <input name="code" autocomplete="one-time-code" inputmode="numeric">
+</form>
+```
+
+- Set the right `autocomplete` token on every field; it is what lets the browser and password manager fill it.
+- Default the country from the locale, the delivery address from the account, and "billing same as delivery" to on.
+- Use `inputmode` so the right keyboard opens, and accept spaces and dashes in card and phone numbers instead of rejecting them.
+- Prefer Apple Pay, Google Pay or a saved payment method to typing a card.
+
+Native apps:
+
+```swift
+// SwiftUI
+TextField("Email", text: $email)
+  .textContentType(.emailAddress)
+  .keyboardType(.emailAddress)
+TextField("Code", text: $code)
+  .textContentType(.oneTimeCode)   // offers the code from Messages
+```
+
+```kotlin
+// Jetpack Compose (Compose UI 1.8+ autofill)
+TextField(
+  state = emailState,
+  modifier = Modifier.semantics { contentType = ContentType.EmailAddress },
+  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+)
+```
+
+```dart
+// Flutter
+AutofillGroup(
+  child: Column(children: [
+    TextField(autofillHints: const [AutofillHints.email], keyboardType: TextInputType.emailAddress),
+    TextField(autofillHints: const [AutofillHints.postalCode], keyboardType: TextInputType.number),
+    TextField(autofillHints: const [AutofillHints.oneTimeCode], keyboardType: TextInputType.number),
+  ]),
+)
+```
+
+---
+
+## 5. Connectedness: connect the steps of a flow
+
+**Looks like:** checkout or onboarding steps shown as dots or numbers joined by one line, with the done part of the line filled in, so the steps read as one journey rather than separate screens.
+
+**Rule of thumb:** things joined by a line are seen as one group, more strongly than things that are only close together or the same colour. Join the steps; fill the line up to the current step; mark the current step in text too, not only by colour.
+
+```html
+<ol class="stepper">
+  <li data-state="done">Cart</li>
+  <li data-state="done">Delivery</li>
+  <li aria-current="step">Payment</li>
+  <li>Review</li>
+</ol>
+```
+
+```css
+.stepper {
+  --dot: 12px;
+  display: flex; justify-content: space-between;
+  list-style: none; padding: 0; margin: 0;
+  counter-reset: step;
+}
+.stepper li {
+  position: relative; flex: 1;
+  display: grid; justify-items: center; gap: 8px;
+  font-size: 0.875rem; color: var(--text-secondary);
+}
+.stepper li::before {               /* the dot */
+  content: ""; width: var(--dot); height: var(--dot);
+  border-radius: 50%; background: var(--line);
+  position: relative; z-index: 1;
+}
+.stepper li:not(:first-child)::after { /* the line joining it to the step before */
+  content: ""; position: absolute;
+  top: calc(var(--dot) / 2 - 1px); right: 50%; width: 100%; height: 2px;
+  background: var(--line);
+}
+.stepper li[data-state="done"]::before,
+.stepper li[data-state="done"]::after,
+.stepper li[aria-current="step"]::before,
+.stepper li[aria-current="step"]::after { background: var(--accent); }
+.stepper li[aria-current="step"] { color: var(--text-primary); font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stepper li::after { transition: background-color 300ms ease-out; }
+}
+```
+
+The same idea works for anything that belongs together: a timeline of order updates, linked filters, a parent row and its children. Use a line before reaching for a box.
+
+---
+
+## 6. Choice overload: show fewer options up front
+
+**Looks like:** a plan picker or product grid that leads with about three options, one marked as recommended, and a "Compare all plans" or "Show more" link for the rest.
+
+**Rule of thumb:** more choice can mean fewer decisions. In the classic jam study, a table with fewer flavours led to about 30% of visitors buying, against about 3% at the table with many. Later studies show the effect is real but depends on context, so treat it as a default to test, not a law of nature: lead with a small, curated set, make one the default, and let people expand.
+
+```html
+<section class="plans">
+  <article class="plan">Starter …</article>
+  <article class="plan plan--recommended" aria-label="Pro, recommended">Pro …</article>
+  <article class="plan">Team …</article>
+</section>
+<details class="more-plans">
+  <summary>Compare all 8 plans</summary>
+  <!-- full table -->
+</details>
+```
+
+- Three to four visible choices for plans, sizes or shipping speeds; filters and search for anything longer.
+- Pre-select the most common option so "do nothing" is a good choice.
+- Hide rarely used settings behind "Advanced" instead of showing every switch.
+
+---
+
+## Mobile and tablet notes
+
+- **Closure:** on phones, size carousel cards at about 75 to 85% of the screen width; on tablets, show two or three cards plus a peek. Never rely on swipe alone: add page dots or a "See all" for VoiceOver and TalkBack users, who move through cards one by one.
+- **Figure-ground:** use the system sheet or dialog, which dims the background for you. On iPad, a popover or form sheet over a dimmed background replaces a full-screen sheet; keep the dimming so the two layers stay clear.
+- **Banner blindness:** the slot under the navigation bar and cards between feed items get skipped most on phones; put status next to the action or in the screen header.
+- **Parkinson's law:** on phones every keystroke costs more. Set content types so iOS offers the saved email and the code from Messages, and Android's autofill service offers saved details; open the number pad for numbers.
+- **Connectedness:** on narrow phones, a horizontal stepper with labels gets cramped past four steps; show "Step 2 of 5" with a progress line, or stack the steps vertically.
+- **Choice overload:** on phones, show one recommended option fully and the others as compact rows; on tablets the three-column plan layout fits in landscape, two columns in portrait.
+- **Touch targets:** every card, step and option stays at least 44×44 pt (iOS) or 48×48 dp (Android).
+
+---
+
+## Sources and confidence
+
+- Motion Ui Interface (@motion_ui_interface), *"Six laws. Six side-by-side proofs."* (Facebook reel, "six more" UX laws): https://www.facebook.com/share/v/18uuvxhtHT/
+  - From the creator's caption: the six laws, their one-line rules and their numbers (0% vs 32% visible; 17.4:1 to 2.5:1; 30 keys to 7; 3% vs 30% bought).
+  - Not seen: the video did not play in the browser used, so the side-by-side screens themselves were not watched.
+  - This plugin's own: the scrim value that reaches 2.5:1, the code, the native snippets, and the note on the jam study's mixed replication.
+
+The build steps and exact numbers are this plugin's interpretation, meant as starting points.
