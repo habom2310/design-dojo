@@ -1,6 +1,6 @@
 ---
 name: motion-principles
-description: Shared timing, easing, spring, blur and reduced-motion tokens for any animation on the web (CSS/JS) and in iOS (SwiftUI), Android (Compose) and Flutter apps - springs with damping 0.8 (about 1.5% overshoot), interruptible animations that reverse mid-move, smooth 60-120 fps, video loops at 24 fps or more, fading overlapping items as one group. Use when adding, tuning or reviewing animation in general, when motion feels cheap, choppy, linear, laggy or too slow, or when asked about duration, easing, springs, damping, cubic-bezier, interrupting an animation, frame rate or reduced motion. Load alongside the recipe skills in this plugin. Not a recipe for a specific component.
+description: Shared timing, easing, spring and reduced-motion tokens for any animation on web (CSS/JS) and in SwiftUI, Compose and Flutter apps - ease-out for entrances, ease-in-out for moves, exits 20% shorter, no bounce on everyday UI, springs at damping 0.8, interruptible motion, arcs instead of straight paths, details settling 50 ms late, overlapping state swaps, clip and mask reveals, 60-120 fps, group fades. Use when adding, tuning or reviewing animation, when motion feels cheap, choppy, linear, laggy or slow, or when asked about duration, easing, springs, interrupting or reduced motion. Load alongside the recipe skills here. Not a recipe for a specific component.
 ---
 
 # Motion principles for crafted UI
@@ -9,12 +9,12 @@ These are the defaults that make small transitions feel designed instead of gene
 
 ## Core rules
 
-1. **Ease out for arrivals, ease in for exits.** Things entering decelerate into place; things leaving accelerate away.
+1. **Ease out for arrivals, ease in for exits, ease-in-out for moves.** Things entering decelerate into place; things leaving accelerate away. Something already on screen that moves from A to B speeds up and slows down (`ease-in-out`), because it starts from rest and stops at rest. `linear` is for progress bars and loops only.
 2. **Small things move fast.** 150–250 ms for icons, hovers and toggles. 300–450 ms for panels, cards and text blocks.
-3. **Exits are faster than entries** (roughly 60% of the entry time). The user already knows what is leaving.
+3. **Exits are about 20% shorter than entries** (a 250 ms entry leaves in 200 ms). The user already knows what is leaving. Go as low as half for tiny things like tooltips, never longer than the entry.
 4. **Soft = opacity + small blur + a few pixels of movement.** A `blur(4px)` plus 4–8 px of travel is what separates a "crafted" transition from a plain opacity fade. Keep travel small; big slides feel cheap.
-5. **Overshoot only where it means something** (a card fanning out, a success state, a like). Use the springy curve or a real spring for those, never for every element.
-6. **Stagger related items by 30–50 ms** (digits, words, list items, avatars). More than ~80 ms per item starts to feel slow.
+5. **No bounce on everyday UI.** Menus, buttons, rows, settings and dialogs settle without overshoot. Keep a visible bounce for moments that mean something (a card fanning out, a success state, a like), and use the springy curve or a real spring only there.
+6. **Stagger related items by 30–50 ms** (digits, words, menu and list rows, avatars; 30 ms is plenty for rows). More than ~80 ms per item starts to feel slow.
 7. **Always respect reduced motion.** Wrap movement and blur in `prefers-reduced-motion: no-preference` and fall back to a short opacity change.
 8. **Animate cheap properties.** Prefer `transform`, `opacity`, `filter` and `clip-path`. Avoid animating `width`, `height`, `top`, `left` unless you use FLIP or a layout animation library.
 
@@ -25,10 +25,11 @@ These are the defaults that make small transitions feel designed instead of gene
   /* Easing */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);      /* arrivals */
   --ease-in: cubic-bezier(0.4, 0, 1, 1);           /* exits */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* gentle overshoot */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* moves from A to B */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* gentle overshoot, special moments only */
 
   /* Durations */
-  --dur-xs: 150ms;  /* exits of small things */
+  --dur-xs: 150ms;  /* tooltips, exits of tiny things */
   --dur-s: 200ms;   /* icons, hovers */
   --dur-m: 300ms;   /* success states, skeleton reveal */
   --dur-l: 450ms;   /* panels, text blocks */
@@ -55,7 +56,7 @@ Spring equivalent in Motion (Framer Motion): `{ type: "spring", stiffness: 300, 
 }
 
 .soft-enter { animation: soft-in var(--dur-m) var(--ease-out) both; }
-.soft-exit  { animation: soft-out var(--dur-xs) var(--ease-in) both; }
+.soft-exit  { animation: soft-out calc(var(--dur-m) * 0.8) var(--ease-in) both; }   /* 20% shorter */
 
 @media (prefers-reduced-motion: reduce) {
   .soft-enter, .soft-exit { animation-name: fade-only; }
@@ -195,12 +196,94 @@ document.querySelector('.menu-button').addEventListener('click', () => {
 
 Native frameworks do this for you if you let them: SwiftUI animations retarget and keep velocity when state changes mid-animation; Compose `animate*AsState` and `Animatable.animateTo` do the same; in Flutter, call `controller.animateWith(SpringSimulation(spring, controller.value, target, controller.velocity))` from the current value instead of resetting the controller to 0.
 
+## Move along an arc, not a straight line
+
+**Looks like:** a file icon dropped into a folder travels on a gentle curve, the way a thrown thing falls, instead of sliding along a ruler-straight line. Straight diagonal moves look mechanical.
+
+**Rule of thumb:** when something travels diagonally between two places, bend its path by about 32 px at the middle (more for long trips, never so much it loops). Animate x and y with different curves, or use a CSS motion path.
+
+```css
+/* Two curves: x eases evenly, y leads, so the path bows. Wrap the item in a .fly-x around .fly-y. */
+.fly-x { transition: translate 450ms var(--ease-in-out); }
+.fly-y { transition: translate 450ms cubic-bezier(0.3, 0, 0.2, 1); }
+.flying .fly-x { translate: var(--dx) 0; }
+.flying .fly-y { translate: 0 var(--dy); }
+```
+
+```css
+/* Or an explicit path: start at 0,0, end at the target, control point 32 px off the middle */
+.fly { offset-path: path("M 0 0 Q 120 -32 240 60"); offset-rotate: 0deg;
+       animation: along 450ms var(--ease-in-out) both; }
+@keyframes along { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+```
+
+Native: SwiftUI and Compose can drive x and y with two separate animations (two `withAnimation` blocks with different curves, or two `Animatable`s); in Flutter, move along a quadratic Bézier with `Path` + `PathMetric.getTangentForOffset`. Under reduced motion, cross-fade at the destination instead of flying. The add-to-cart flight in `icon-and-button-feedback` is one use of this.
+
+## Details settle a beat after the main object
+
+**Looks like:** a notification card slides in and its unread badge arrives about 50 ms later, so the small part follows the big one like it's attached by a short string. When both stop on the same frame, the whole thing looks stamped out of one piece.
+
+**Rule of thumb:** delay small attached details (badges, icons, labels, shadows) by about 50 ms behind the thing they belong to, with the same curve. Keep it subtle; at 100 ms or more it looks broken.
+
+```css
+.card  { animation: soft-in var(--dur-m) var(--ease-out) both; }
+.card .badge { animation: soft-in var(--dur-m) var(--ease-out) 50ms both; }
+```
+
+SwiftUI: `.animation(.snappy.delay(0.05), value: shown)` on the badge; Compose: `tween(300, delayMillis = 50)`; Flutter: an `Interval(0.15, 1)` on the badge's curve.
+
+## Overlap the old and new states
+
+**Looks like:** a Save button changes to "Saved" with the old label leaving while the new one arrives. In the cheap version the old state fades out, nothing shows for a beat, then the new one fades in, which reads as a flicker.
+
+**Rule of thumb:** start the entering state before the leaving one has finished, so they overlap for most of the time. There should never be a frame with neither.
+
+```css
+/* Both states stacked in one grid cell; move data-active from one to the other and they cross over together */
+.swap { display: grid; }
+.swap > * { grid-area: 1 / 1; transition: opacity 200ms var(--ease-out), filter 200ms, translate 200ms var(--ease-out); }
+.swap > :not([data-active]) { opacity: 0; filter: blur(var(--blur-soft)); translate: 0 4px; }
+```
+
+In React with Motion, use `<AnimatePresence mode="popLayout">` (or the default `sync`) rather than `mode="wait"`, which plays the exit, then the gap, then the entry. SwiftUI's `.contentTransition(.opacity)` and Compose's `Crossfade` / `AnimatedContent` already overlap; in Flutter, `AnimatedSwitcher` overlaps by default.
+
+## Reveal with a clip or a mask, not a fade
+
+**Looks like:** in a Notes / Files segmented control, the dark pill slides across and the label under it turns white exactly where the pill covers it, letter by letter. New content below is uncovered by a growing clip rather than fading through a half-see-through state. Fading text colours and cross-fading content both pass through muddy in-between frames.
+
+**Rule of thumb:** for a colour change that follows a moving shape, draw the label twice (dark and light) and clip the light copy to the shape. For revealing content, animate `clip-path` (or a mask) from nothing to full, not opacity.
+
+```html
+<div class="seg" style="--x: 0%">
+  <div class="seg-labels"><span>Notes</span><span>Files</span></div>
+  <div class="seg-labels seg-labels--on" aria-hidden="true"><span>Notes</span><span>Files</span></div>
+</div>
+```
+
+```css
+.seg { position: relative; display: grid; }
+.seg-labels { grid-area: 1 / 1; display: grid; grid-template-columns: 1fr 1fr; }
+.seg-labels--on { background: var(--pill, #1f2328); color: white;
+  /* only show the light copy inside the pill: one half of the control, moved by --x */
+  clip-path: inset(0 calc(50% - var(--x)) 0 var(--x) round 10px);
+  transition: clip-path 250ms var(--ease-in-out); }
+.seg[data-value="files"] { --x: 50%; }
+
+/* content reveal: uncover top to bottom instead of fading */
+.panel { clip-path: inset(0 0 100% 0); transition: clip-path 300ms var(--ease-out); }
+.panel[data-shown] { clip-path: inset(0 0 0 0); }
+```
+
+The real buttons sit in the first label layer for clicks and screen readers; the clipped copy is `aria-hidden`. In SwiftUI, put the light labels in an overlay with `.mask { Capsule().matchedGeometryEffect(...) }`; in Compose, draw the light layer with `Modifier.drawWithContent { clipRect(...) { this@drawWithContent.drawContent() } }`; in Flutter, a `ClipRect` with a custom clipper. Native segmented controls (`Picker(.segmented)`, Material `SegmentedButton`, `CupertinoSlidingSegmentedControl`) are fine as they are.
+
 ## Review checklist
 
 - [ ] Every animated property is `transform`, `opacity`, `filter` or `clip-path` (or uses FLIP/layout animation).
-- [ ] Entries use `--ease-out`, exits use `--ease-in`, and exits are shorter.
+- [ ] Entries use `--ease-out`, exits use `--ease-in` and are about 20% shorter, moves use `--ease-in-out`; nothing uses `linear` except progress and loops.
+- [ ] Diagonal travel bends on an arc; small attached details settle ~50 ms after their parent.
+- [ ] State swaps overlap (no blank beat); colour changes under a moving shape use a clip, not a colour fade.
 - [ ] Nothing small takes longer than ~250 ms; nothing at all blocks input longer than ~450 ms.
-- [ ] Overshoot is used on at most one or two meaningful moments per screen.
+- [ ] Everyday UI has no bounce; overshoot is used on at most one or two meaningful moments per screen.
 - [ ] Things that travel use a spring around damping 0.8 (about 1.5% overshoot), not a dead stop or a wobble.
 - [ ] Every animation can be reversed mid-move from where it is; no input waits for an animation to finish.
 - [ ] `prefers-reduced-motion: reduce` removes movement and blur.
@@ -232,3 +315,5 @@ From the "shared recipe" that ties together Charles Liu's reel *"20 High Craft T
 Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 3 (24 fps or more) and 8 (fade overlaps as a group). Both tip names and their before/after demos (a 10 fps vs 60 fps hero; an avatar row where fading each face reveals the overlaps) were seen in the reel. The build steps and code are this plugin's interpretation.
 
 Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/ — 02 springs ("damping 0.8, a 1.5% overshoot, then it settles") and 05 interruptible ("turns around mid-move, no 180 ms wait") are from the creator's own caption. The video did not play in the browser used to read it, so the without-and-with demos were not seen. The overshoot maths, the `linear()` curve, the small spring function and the native values are this plugin's.
+
+Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/ — 1 (ease-out for entrances, ease-in vs ease-out at 250 ms), 6 (stagger as details settle: badge trails by 50 ms), 7 (arcs: straight line vs a 32 px arc), 9 (ease-in-out for moves: linear vs ease-in-out at 300 ms), 13 (no bounce on everyday UI: underdamped wobble vs no overshoot), 15 (make exits 20% shorter), 16 (overlap old and new states: out, blank beat, in vs enter and exit overlap) and 17 (masks for reveals and colour: fade and crossfade vs clip content and mask text, on a Notes / Files control). All tip names and the before/after labels were seen in the video, except the demo for 15 (name only). The code and native snippets are this plugin's. Its other tips are in `overlay-and-loading-transitions`, `icon-and-button-feedback` and `gesture-and-drag-motion`.

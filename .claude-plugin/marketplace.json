@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "A growing collection of UI design skills for web, mobile and tablet apps, for Claude Code.",
-    "version": "0.5.0"
+    "version": "0.5.1"
   },
   "plugins": [
     {
       "name": "design-dojo",
       "source": "./",
       "description": "Crafted UI transitions, micro-interactions, touch gestures, colour, visual polish, UX law and form field rules for web, mobile and tablet apps, as Claude skills.",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "category": "design",
       "keywords": ["web-design", "mobile-design", "app-design", "ui", "css", "animation", "ios", "android", "flutter"]
     }

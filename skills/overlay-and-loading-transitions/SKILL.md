@@ -1,6 +1,6 @@
 ---
 name: overlay-and-loading-transitions
-description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (about 350 ms ease-out), dropdowns, menus and popovers that grow from their trigger, alerts that grow out of a pill (Dynamic Island style), bottom sheets on phones, toasts/snackbars that leave faster than they arrive, skeletons that cross-fade into content, and list rows that cascade in 70 ms apart. Use when building card-to-detail or shared element transitions, menus, popovers, sheets, tooltips, toasts, status pills, loading states, staggered lists or skeletons. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (one shared element, about 350 ms ease-out), dropdowns, menus and popovers that grow from their trigger from scale 0.95 and shrink back into it, alerts that grow out of a pill, bottom sheets, toasts/snackbars that leave faster than they arrive, skeletons that cross-fade into content, list rows that cascade in. Use when building card-to-detail or shared element transitions, menus, popovers, sheets, tooltips, toasts, status pills, loading states, staggered lists or skeletons. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Overlay and loading transitions
@@ -38,7 +38,7 @@ function openCard(card, renderDetail) {
 }
 ```
 
-Where the API isn't supported, the detail view simply appears. For React, Motion's `layoutId` on the card and the detail container gives the same morph.
+Where the API isn't supported, the detail view simply appears. For React, Motion's `layoutId` on the card and the detail container gives the same morph. Reuse the *same* `layoutId` (or `view-transition-name`) for the card and its detail so people see one object expand; two separately animated elements read as a disconnected replacement.
 
 Native apps:
 
@@ -73,7 +73,9 @@ Keep the card's image and title as the shared parts; fade the rest of the detail
 
 ## Dropdown that grows from its trigger
 
-The menu morphs out of the button that opened it instead of popping in from nowhere.
+The menu morphs out of the button that opened it instead of popping in from nowhere, and goes back into it when it closes.
+
+**Rule of thumb:** 150–250 ms (600 ms feels like waiting), ease-out, starting from `scale(0.95)`. Starting from `scale(0)` makes the menu balloon out of a dot and look cartoonish. Set `transform-origin` to the corner touching the trigger (`top right` for a menu under a right-aligned button), and keep that origin while it closes so it shrinks back toward the trigger instead of fading away from its centre.
 
 Option A: scale from the trigger's corner (simplest).
 
@@ -83,7 +85,8 @@ Option A: scale from the trigger's corner (simplest).
   transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
               transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.menu:not([data-open]) { opacity: 0; transform: scale(0.9); pointer-events: none; }
+.menu:not([data-open]) { opacity: 0; transform: scale(0.95); pointer-events: none;
+  transition-duration: 160ms; transition-timing-function: cubic-bezier(0.4, 0, 1, 1); }   /* close: 20% shorter, back to the trigger */
 .menu[data-open] { opacity: 1; transform: none; }
 ```
 
@@ -109,13 +112,13 @@ Using native popovers? `[popover]` with `@starting-style` and `transition-behavi
 ```css
 [popover] {
   transition: opacity 200ms, transform 200ms, overlay 200ms allow-discrete, display 200ms allow-discrete;
-  opacity: 0; transform: scale(0.9);
+  opacity: 0; transform: scale(0.95);
 }
 [popover]:popover-open { opacity: 1; transform: none; }
-@starting-style { [popover]:popover-open { opacity: 0; transform: scale(0.9); } }
+@starting-style { [popover]:popover-open { opacity: 0; transform: scale(0.95); } }
 ```
 
-Close menus faster than they open (about 120–150 ms).
+Close menus about 20% faster than they open (a 200 ms open closes in about 160 ms).
 
 ## Toast in and out
 
@@ -262,7 +265,7 @@ Make the skeleton match the real layout (same line count, same image ratio) so t
 
 **Looks like:** when a list finishes loading, its rows don't all pop in at once. Each row fades and rises a few pixels, starting about 70 ms after the row above it, so the list pours in from top to bottom.
 
-**Rule of thumb:** about 70 ms between rows, which suits rows taller than a line of text (the general 30 to 50 ms stagger in `motion-principles` is for small items). Cap the cascade at the first 6 to 8 rows and let the rest arrive with the last one, so a long list never makes people wait.
+**Rule of thumb:** about 70 ms between rows for tall rows and cards. Short rows (one line of text, menu items, settings) need only about 30 ms each; more than that makes a short list feel slow. Cap the cascade at the first 6 to 8 rows and let the rest arrive with the last one, so a long list never makes people wait.
 
 ```html
 <ul class="cascade">
@@ -315,5 +318,8 @@ Run the cascade on the first load and when a whole new set arrives (a new filter
   - From the creator's caption: 03 "List load: rows arrive 70 ms apart". Four rows cascading in is from Facebook's automatic summary. The video did not play in the browser used to read it, so the demo was not seen. The row cap is this plugin's addition.
 - Motion Ui Interface (@motion_ui_interface), *"Six details make iPhone look expensive."*: https://www.facebook.com/share/r/1A9P6f3P9q/
   - From the creator's caption: 06 "The island: Morph, don't pop. Alerts grow out of the pill." The video did not play in the browser used to read it, so the demo was not seen; the sizes, spring and content delay above are this plugin's. Details 01 to 05 of the same reel are in `visual-polish-details`.
+
+- Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/
+  - Seen in the video's before/after demos: 2 "Dropdowns at 150–250ms" (600 ms vs 200 ms), 10 "Start popovers at 0.95" (scale(0) → 1 vs scale(0.95) → 1), 11 "Enter from the trigger" (transform-origin centre vs top right), 12 "Exit to the trigger" (centre-origin fade vs exits toward the trigger) and 20 "Reuse the same layoutId" (a disconnected replacement vs the same object expands). Tip 3 "Stagger list rows by 30ms" by name only; its demo was not caught. The code is this plugin's.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

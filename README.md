@@ -35,20 +35,20 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens that every animation here builds on (with SwiftUI, Compose and Flutter equivalents), springs with damping 0.8 (a 1.5% overshoot), animations that turn around mid-move instead of making you wait, smooth frame rates up to 120 Hz, fading overlapping items as a group | "Review the animations on this page so they feel less cheap", "What spring should my Compose app use?", "Let this drawer reverse if I tap again mid-slide" |
+| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens that every animation here builds on (with SwiftUI, Compose and Flutter equivalents), ease-out for entrances and ease-in-out for moves, exits 20% shorter, no bounce on everyday UI, springs with damping 0.8 (a 1.5% overshoot), animations that turn around mid-move instead of making you wait, arcs instead of straight paths, details that settle 50 ms after the main object, state swaps that overlap with no blank beat, clip and mask reveals, smooth frame rates up to 120 Hz, fading overlapping items as a group | "Review the animations on this page so they feel less cheap", "What spring should my Compose app use?", "Let this drawer reverse if I tap again mid-slide", "Make the segmented control's label turn white under the sliding pill" |
 
 ### Interaction feedback
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Press that moves the instant you touch (0 ms, not 120 ms), sinks to 95% and springs back, blurred icon swap, success check, success tick that draws its circle then the tick, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow, add to cart that flies into the cart, submit button that morphs into a spinner then a tick, swinging notification bell, touch targets and haptics | "Make the copy button swap to a check when clicked", "Make the buttons in my app feel springy when tapped", "Show a drawn success tick after payment", "Make Add to cart fly the item into the cart" |
+| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Press that moves the instant you touch (0 ms, not 120 ms), sinks to 95–97% and springs back, blurred icon swap, toggle knob that stretches 12% as it moves, success check, one-off success pulse, success tick that draws its circle then the tick, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow, add to cart that flies into the cart, submit button that morphs into a spinner then a tick, swinging notification bell, touch targets and haptics | "Make the copy button swap to a check when clicked", "Make the buttons in my app feel springy when tapped", "Show a drawn success tick after payment", "Make Add to cart fly the item into the cart" |
 | [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | 3D tilt with glare, avatar group lift, card stack fan-out, animated glowing border, flashcard flip that lifts halfway, and what to do instead on touch screens and iPad | "Give these product cards a 3D tilt on hover", "Make these flashcards flip when tapped" |
 
 ### Touch and gestures
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [gesture-and-drag-motion](skills/gesture-and-drag-motion/SKILL.md) | Rubber band at the edges (a 200 px pull stretches 86 px), momentum after a flick (glides about 1000 px), throwable carousels, pull to refresh that resists the finger (35% of the pull), drag to reorder where the row lifts to 105% and the others make room, swipe-away cards that tilt and flick off, drag handles, haptics, and accessible move buttons | "Add pull to refresh to this feed", "Let people reorder this playlist by dragging", "Let people swipe cards away", "Make this card strip glide and bounce at the ends like iOS" |
+| [gesture-and-drag-motion](skills/gesture-and-drag-motion/SKILL.md) | Sliders and drags that follow the finger 1:1 while held, rubber band at the edges (a 200 px pull stretches 86 px), momentum after a flick (glides about 1000 px), throwable carousels, pull to refresh that resists the finger (35% of the pull), drag to reorder where the row lifts to 105% and the others make room, swipe-away cards that tilt and flick off, drag handles, haptics, and accessible move buttons | "Add pull to refresh to this feed", "Let people reorder this playlist by dragging", "Let people swipe cards away", "Make this card strip glide and bounce at the ends like iOS" |
 
 ### Text and data
 
@@ -60,7 +60,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Card that expands into its detail view (350 ms ease-out), menus and popovers that grow from their trigger, alerts that grow out of a Dynamic Island style pill, bottom sheets on phones, toasts and snackbars, skeleton to content reveal, list rows that cascade in | "Add a skeleton loader that fades into the real cards", "Make this card open into its detail screen", "Show this alert growing out of a pill at the top" |
+| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Card that expands into its detail view (350 ms ease-out), menus and popovers that grow from their trigger (150–250 ms, from scale 0.95) and shrink back into it, alerts that grow out of a Dynamic Island style pill, bottom sheets on phones, toasts and snackbars, skeleton to content reveal, list rows that cascade in | "Add a skeleton loader that fades into the real cards", "Make this card open into its detail screen", "Show this alert growing out of a pill at the top" |
 
 ### Colour and theming
 

@@ -1,6 +1,6 @@
 ---
 name: icon-and-button-feedback
-description: Button, icon and form-control micro-interactions on web and in iOS, Android and Flutter apps - instant press (0 ms) that sinks to 95% and springs back, blurred icon swap (copy to check), success check and drawn tick, self-drawing checkbox, like pop, confetti, gooey FAB menu, error shake, learn-more arrow, add-to-cart fly with badge bump, submit button that morphs pill to spinner to tick, swinging notification bell, touch targets and haptics. Use when polishing buttons (copy, like, cart, submit), taps, toggles, checkboxes, FABs, notification icons, or success/error feedback. Not for animated label text (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Button, icon and form-control micro-interactions on web and in iOS, Android and Flutter apps - instant press (0 ms) that sinks to 95-97% and springs back, blurred icon swap, toggle knob that stretches, success check, pulse and drawn tick, self-drawing checkbox, like pop, confetti, gooey FAB menu, error shake, learn-more arrow, add-to-cart fly, submit button that morphs to a tick, swinging notification bell, touch targets, haptics. Use when polishing buttons (copy, like, cart, submit), taps, toggles, switches, checkboxes, FABs, notification icons, or success/error feedback. Not for animated label text (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Icon and button feedback
@@ -14,7 +14,8 @@ Pick the recipe by intent:
 | Any tappable button should feel physical and instant | Press and spring back (moves on touch-down) |
 | Icon changes meaning (copy → copied, play → pause) | Blurred icon swap |
 | Action succeeded | Success check (in place) or drawn success tick (a moment of its own) |
-| Binary choice confirmed | Self-drawing checkbox |
+| Binary choice confirmed | Self-drawing checkbox, or a toggle knob that stretches |
+| Saved, quietly | Success pulse |
 | Delight on a social action | Like pop |
 | Big moment (publish, purchase, finish) | Confetti burst |
 | One button that opens a few actions | Gooey plus reveal |
@@ -87,7 +88,7 @@ GestureDetector(
 )
 ```
 
-Use it on primary buttons, cards that open, and list rows. Don't stack it with a hover lift on the same element; pick one.
+Use it on primary buttons, cards that open, and list rows. The bigger the thing, the smaller the sink: 0.95 for icon buttons, 0.97 for wide buttons and cards (about 150 ms). Don't stack it with a hover lift on the same element; pick one.
 
 ### Move on touch-down: 0 ms, not 120 ms
 
@@ -244,6 +245,13 @@ fun SuccessTick(color: Color) {
 ```
 
 In Flutter, draw both with a `CustomPainter` and `PathMetric.extractPath(0, length * t)`, driven by one `AnimationController` of 470 ms with two `Interval`s (0–0.6 for the circle, 0.6–1.0 for the tick). Save this for moments that deserve it (payment done, upload finished); a small inline action still wants the quicker icon swap.
+
+## Toggle knob stretch and success pulse
+
+- **Toggle:** the switch's knob widens about 12% half-way across, then lands round (220 ms, ease-in-out, no bounce).
+- **Success pulse:** one soft ring spreads from the button and fades (about 500 ms), next to a readable "Saved" state. Never loop it.
+
+Full code, native notes and reduced motion: [references/toggle-and-pulse.md](references/toggle-and-pulse.md).
 
 ## Self-drawing checkbox
 
@@ -483,5 +491,7 @@ SwiftUI (iOS 18+): `Image(systemName: "bell").symbolEffect(.wiggle, value: unrea
 
 - Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/
   - From the creator's caption: 01 "Press feedback: moves the moment you touch, 0 ms, not 120 ms". The video did not play in the browser used to read it, so the without-and-with demo was not seen. The web rules and code are this plugin's.
+
+- Charles Liu, *"20 Ways to Make Beautiful AI Animations"*: https://www.facebook.com/share/r/1ENVsLhdEx/ — seen in the video: 4 "Scale to 0.97 on press" (no feedback vs scale(0.97), 150 ms) and 18 "Crossfade icons + blur" (hard replacement vs scale + opacity + blur, as in the icon swap). Tips 5 (knob stretch 12%) and 8 (success pulse) by name only.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

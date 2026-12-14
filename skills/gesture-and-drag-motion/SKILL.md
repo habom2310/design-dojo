@@ -1,6 +1,6 @@
 ---
 name: gesture-and-drag-motion
-description: Touch and drag motion for apps and mobile web - rubber band at the edges (a 200 px pull stretches about 86 px, then snaps back), momentum after a flick (glides about 500x the release speed), pull to refresh that resists the finger, drag to reorder where the row lifts to 105% and the others make room, swipe-away cards that tilt and flick off, drag handles, haptics, accessible alternatives to dragging. Use when building pull-to-refresh, throwable carousels, overscroll, reorderable lists, swipe to dismiss or any gesture-driven surface on the web, iOS (SwiftUI), Android (Compose) or Flutter. Not for tap or press feedback (see icon-and-button-feedback) or mouse hover (see hover-depth-effects).
+description: Touch and drag motion for apps and mobile web - follow the finger 1:1 while held, rubber band at the edges (a 200 px pull stretches about 86 px), momentum after a flick, pull to refresh that resists the finger, drag to reorder where the row lifts to 105% and others make room, swipe-away cards that tilt and flick off, haptics, accessible alternatives to dragging. Use when building sliders, pull-to-refresh, throwable carousels, overscroll, reorderable lists, swipe to dismiss or any gesture-driven surface on the web, iOS (SwiftUI), Android (Compose) or Flutter. Not for tap or press feedback (see icon-and-button-feedback) or mouse hover (see hover-depth-effects).
 ---
 
 # Gesture and drag motion
@@ -314,6 +314,33 @@ Native apps: for list rows, use the platform's own swipe actions (SwiftUI `.swip
 
 ---
 
+## Follow the finger 1:1 while it's held
+
+**Looks like:** a slider knob (or a dragged card, sheet or map) sits exactly under the finger the whole time. In the cheap version the knob runs a short eased animation to every new pointer position, so it trails behind like it's on a rubber leash.
+
+**Rule of thumb:** while the finger or mouse is down, set the position directly on every move event, with no transition or tween. Animate only after release (settling to a snap point, springing back, gliding with momentum).
+
+```css
+.slider .knob { transition: translate 200ms var(--ease-out); }   /* for clicks and release */
+.slider.is-dragging .knob { transition: none; }                  /* held: track the pointer */
+```
+
+```js
+knob.addEventListener('pointerdown', e => {
+  knob.setPointerCapture(e.pointerId);
+  slider.classList.add('is-dragging');
+});
+knob.addEventListener('pointermove', e => {
+  if (!slider.classList.contains('is-dragging')) return;
+  const r = slider.getBoundingClientRect();
+  const x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
+  knob.style.translate = `${x}px 0`;
+});
+knob.addEventListener('pointerup', () => slider.classList.remove('is-dragging'));
+```
+
+Native: in SwiftUI, set the offset inside `DragGesture.onChanged` with no `withAnimation` (animate only in `onEnded`); in Compose, `snapTo` in the drag callback, as in the momentum snippet below; in Flutter, `setState` from `onPanUpdate` without an implicit animation widget around the position. For a real `<input type="range">` or native slider, the platform already does this.
+
 ## Rubber band at the edges
 
 **Looks like:** you drag a list or carousel past its end and it still follows, but less and less the farther you pull, like stretching elastic. Let go and it snaps back. Without it, the content stops dead at the edge and the app feels frozen.
@@ -401,5 +428,8 @@ Flutter: scrollables already use `BouncingScrollPhysics` (rubber band) on iOS an
 
 - Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/
   - From the creator's caption: 03 "Momentum: a flick glides 1000 px after your finger lifts" and 04 "Rubber band: a 200 px pull stretches 86 px, then snaps back". The video did not play in the browser used to read it, so the without-and-with demos were not seen. The match with the 0.55 rubber band formula and with iOS's 0.998 deceleration, and all the code, are this plugin's.
+
+- Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/
+  - Seen in the video: 14 "Don't tween while held" (a slider knob that tweens while held vs direct pointer tracking). Tip 19 "Rubber band past bounds" by name only; it matches the rubber band section above.
 
 The trigger and hold distances, the code and the native snippets are this plugin's interpretation, meant as starting points.
