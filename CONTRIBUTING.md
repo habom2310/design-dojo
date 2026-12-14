@@ -52,11 +52,12 @@ Group by what a developer would be doing when they need it, not by which post it
 | Pre-launch or pre-release checks for sites and apps | `launch-checklist` |
 | Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices | `ux-laws` |
 | One text field: labels, size, focus ring, border contrast, validation timing, keyboard type | `form-input-fields` |
+| Hero sections, landing page and marketing page sections, app welcome, onboarding and paywall screens | `landing-page-sections` |
 | Something new (page transitions, scroll effects, layouts, typography, a full component…) | a **new skill** |
 
 Create a new skill when the topic would add more than ~3 techniques to an existing skill that don't share its trigger, or when an existing `SKILL.md` would pass ~500 lines (move long examples to `references/` first).
 
-Likely future skills: `page-and-route-transitions` (including app navigation transitions), `scroll-driven-animation`, `layout-patterns` (including adaptive phone and tablet layouts), `typography`, `component-recipes` (or more `form-…` skills for selects, checkboxes and whole forms), `landing-page-sections`.
+Likely future skills: `page-and-route-transitions` (including app navigation transitions), `scroll-driven-animation`, `layout-patterns` (including adaptive phone and tablet layouts), `typography`, `component-recipes` (or more `form-…` skills for selects, checkboxes and whole forms).
 
 ## 3. Write
 

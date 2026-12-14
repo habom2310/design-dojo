@@ -1,6 +1,6 @@
 ---
 name: visual-polish-details
-description: Small static layout and typography rules that make a web page or iOS/Android app screen look finished - concentric border radius, continuous (squircle) corners, icon stroke matched to text weight, optical centring, tight tracking on big type, frosted glass bars, masked scroller edges, 100svh heroes, safe areas, product shots on tinted sections, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, slashed zeros, no thin small text, tablet line lengths. Use when reviewing or polishing layout, alignment, icons, headings, tab bars, nav items, buttons, heroes or app screens. Not about colour (see oklch-color-and-dark-mode) or animation.
+description: Small static layout and typography rules that make a web page or iOS/Android app screen look finished - concentric border radius, continuous (squircle) corners, icon stroke matched to text weight, optical centring, tight tracking on big type, frosted glass bars, masked scroller edges, 100svh heroes, safe areas, product shots on tinted sections, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, slashed zeros, no thin small text, tablet line lengths. Use when reviewing or polishing layout, alignment, icons, headings, tab bars, nav items, buttons, heroes or app screens. Not about colour (see oklch-color-and-dark-mode), animation, or composing a whole hero (see landing-page-sections).
 ---
 
 # Visual polish details

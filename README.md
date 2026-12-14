@@ -1,6 +1,6 @@
 # Design Dojo
 
-Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules, visual polish details, UX laws and form fields. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
+Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules, visual polish details, UX laws, form fields and landing page heroes. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
 
 ### Web, mobile and tablet
 
@@ -86,6 +86,12 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 | --- | --- | --- |
 | [form-input-fields](skills/form-input-fields/SKILL.md) | Six rules for a text field: label above the field instead of placeholder-only, 44px tall with 16px text so iOS doesn't zoom, a 2px focus ring with 2px offset, a border with 3:1 contrast, errors after blur under the field, and the right type and autocomplete for the right keyboard and autofill (with SwiftUI, Compose and Flutter versions) | "Make the inputs on this sign-up form look less cheap", "Why does my page zoom when I tap the email field on iPhone?", "Show the email error only after the person leaves the field" |
 
+### Landing pages
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [landing-page-sections](skills/landing-page-sections/SKILL.md) | Ten fixes that make a hero or an app's welcome screen look less AI-generated: no eyebrow badge that repeats the headline, no borders around everything, no decorative status dots, one primary button plus a text link, tight headline leading and gaps that grow down the page, a backdrop that fits the product instead of glow orbs, grain on gradients, a product shot whose figures tick, an entrance that leads with the headline, and a gentle 3D parallax on the product shot | "Unslop this hero section", "My landing page looks AI-generated, what should change?", "Make the welcome screen of my app feel less generic" |
+
 ### Before you publish
 
 | Skill | What it's for | Try asking |
@@ -94,7 +100,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 ### Coming as new posts arrive
 
-Layout patterns (including adaptive phone and tablet layouts), typography, page, route and app navigation transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
+More landing page sections (pricing, features, testimonials), layout patterns (including adaptive phone and tablet layouts), typography, page, route and app navigation transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
 
 ### Sources
 
@@ -112,6 +118,8 @@ Layout patterns (including adaptive phone and tablet layouts), typography, page,
 - **Reel 12:** Motion Ui Interface, "Six details make iPhone look expensive." (frosted glass, concentric corners, optical centre, tight big type, matched icons, alerts that grow out of the pill). https://www.facebook.com/share/r/1A9P6f3P9q/
 - **Reel 13:** Motion Ui Interface, "Six details you feel but never see." (instant press, springs at damping 0.8, momentum, rubber band, interruptible motion, continuous corners). https://www.facebook.com/share/v/1d1ffGoACC/
 - **Reel 14:** Design Motion, "Six rules for an input field" (label outside, 44px and 16px, focus ring, 3:1 border, errors after blur, right keyboard). https://www.facebook.com/share/r/1RUoYPdxra/
+- **Reel 15:** Charles Liu, "20 Ways to Make Beautiful AI Animations". https://www.facebook.com/share/r/1ENVsLhdEx/
+- **Reel 16:** Charles Liu, "10 underrated tips to unslop your website" (hero section fixes). https://www.facebook.com/share/r/18j7VErY99/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
