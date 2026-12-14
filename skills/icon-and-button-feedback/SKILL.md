@@ -1,6 +1,6 @@
 ---
 name: icon-and-button-feedback
-description: Recipes for button, icon and form-control micro-interactions - blurred icon swap (copy to check), success checkmark, self-drawing checkbox tick, like/heart pop with particles, confetti from a button, gooey plus/FAB menu that squeezes out actions, error shake on invalid input, and a "Learn more" arrow that slides on hover. Use when building or polishing buttons, copy buttons, toggles, checkboxes, like buttons, floating action buttons, or success/error feedback after a click or submit. Not for animated label text (see text-and-number-motion) or icon stroke weight (see visual-polish-details).
+description: Recipes for button, icon and form-control micro-interactions on web and in iOS, Android and Flutter apps - press that sinks to 95% and springs back, blurred icon swap (copy to check), success checkmark, success tick that draws its circle then the tick, self-drawing checkbox, like/heart pop, confetti, gooey plus/FAB menu, error shake, "Learn more" arrow, plus touch targets and haptics. Use when building or polishing buttons, taps, toggles, checkboxes, like buttons, floating action buttons, or success/error feedback after a tap or submit. Not for animated label text (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Icon and button feedback
@@ -11,8 +11,9 @@ Pick the recipe by intent:
 
 | Intent | Recipe |
 | --- | --- |
+| Any tappable button should feel physical | Press and spring back |
 | Icon changes meaning (copy → copied, play → pause) | Blurred icon swap |
-| Action succeeded | Success check |
+| Action succeeded | Success check (in place) or drawn success tick (a moment of its own) |
 | Binary choice confirmed | Self-drawing checkbox |
 | Delight on a social action | Like pop |
 | Big moment (publish, purchase, finish) | Confetti burst |
@@ -21,6 +22,69 @@ Pick the recipe by intent:
 | Text link with direction | Learn-more arrow |
 
 ---
+
+## Press and spring back
+
+**Looks like:** the button sinks slightly under the finger, then springs back with a small bounce when released. Cheap buttons either don't move or snap straight back.
+
+**Rule of thumb:** scale to 95% quickly on press (about 100 ms, ease-out), then return to 100% with a springy overshoot on release (about 300–500 ms at real speed).
+
+```css
+.press {
+  transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1);   /* release: spring back */
+}
+.press:active {
+  scale: 0.95;
+  transition-duration: 100ms;                                  /* press: quick sink */
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) { .press, .press:active { scale: none; transition: none; } }
+```
+
+The transition values on `:active` apply while pressing and the base values apply on release, so one rule gives a fast press and a slow spring. iOS Safari only shows `:active` when the page listens for touches: add `document.addEventListener('touchstart', () => {}, { passive: true })` once.
+
+```swift
+// SwiftUI
+struct PressStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .scaleEffect(configuration.isPressed ? 0.95 : 1)
+      .animation(.spring(response: 0.3, dampingFraction: 0.55), value: configuration.isPressed)
+  }
+}
+// Button("Pay") { pay() }.buttonStyle(PressStyle())
+```
+
+```kotlin
+// Jetpack Compose
+val interaction = remember { MutableInteractionSource() }
+val pressed by interaction.collectIsPressedAsState()
+val scale by animateFloatAsState(
+  targetValue = if (pressed) 0.95f else 1f,
+  animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+  label = "press",
+)
+Button(onClick = ::pay, interactionSource = interaction,
+  modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) { Text("Pay") }
+```
+
+```dart
+// Flutter: inside a StatefulWidget
+GestureDetector(
+  onTapDown: (_) => setState(() => pressed = true),
+  onTapUp: (_) => setState(() => pressed = false),
+  onTapCancel: () => setState(() => pressed = false),
+  onTap: pay,
+  child: AnimatedScale(
+    scale: pressed ? 0.95 : 1,
+    duration: Duration(milliseconds: pressed ? 100 : 400),
+    curve: pressed ? Curves.easeOut : Curves.easeOutBack,
+    child: const PayButton(),
+  ),
+)
+```
+
+Use it on primary buttons, cards that open, and list rows. Don't stack it with a hover lift on the same element; pick one.
 
 ## Blurred icon swap
 
@@ -69,6 +133,94 @@ Same recipe as the icon swap, with a slightly longer entry (about 300 ms) and th
 .btn[data-state="done"] { background: var(--success, oklch(70% 0.15 150)); transition: background 300ms; }
 .btn[data-state="done"] .icon-b { transition-duration: 300ms; transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
 ```
+
+## Drawn success tick: circle first, then the tick
+
+**Looks like:** after a payment or upload, a circle draws itself around an empty centre, and only then the tick strokes in. The order tells a small story: the work closes, then it's confirmed.
+
+**Rule of thumb:** about 470 ms in total. The circle takes roughly the first 280 ms (ease-in-out), the tick the last 190 ms (ease-out), starting as the circle closes.
+
+```html
+<div class="success" role="status">
+  <svg class="tick" viewBox="0 0 52 52" aria-hidden="true">
+    <circle cx="26" cy="26" r="24" pathLength="1" />
+    <path d="M15 27l7 7 15-16" pathLength="1" />
+  </svg>
+  <span class="visually-hidden">Payment complete</span>
+</div>
+```
+
+```css
+.tick { width: 52px; height: 52px; fill: none; stroke: var(--success, oklch(65% 0.16 150));
+  stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tick circle { transform: rotate(-90deg); transform-origin: center; transform-box: fill-box; }  /* start at 12 o'clock */
+.tick circle, .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.success.is-shown circle { animation: draw 280ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.success.is-shown path { animation: draw 190ms cubic-bezier(0.2, 0.8, 0.2, 1) 280ms forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .success.is-shown circle, .success.is-shown path { animation: none; stroke-dashoffset: 0; }
+}
+```
+
+```swift
+// SwiftUI
+struct TickShape: Shape {
+  func path(in r: CGRect) -> Path {
+    var p = Path()
+    p.move(to: CGPoint(x: r.width * 0.29, y: r.height * 0.52))
+    p.addLine(to: CGPoint(x: r.width * 0.42, y: r.height * 0.65))
+    p.addLine(to: CGPoint(x: r.width * 0.71, y: r.height * 0.35))
+    return p
+  }
+}
+struct SuccessTick: View {
+  @State private var circle: CGFloat = 0
+  @State private var tick: CGFloat = 0
+  var body: some View {
+    let style = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
+    ZStack {
+      Circle().trim(from: 0, to: circle).stroke(.green, style: style).rotationEffect(.degrees(-90))
+      TickShape().trim(from: 0, to: tick).stroke(.green, style: style)
+    }
+    .frame(width: 52, height: 52)
+    .onAppear {
+      withAnimation(.easeInOut(duration: 0.28)) { circle = 1 }
+      withAnimation(.easeOut(duration: 0.19).delay(0.28)) { tick = 1 }
+    }
+    .sensoryFeedback(.success, trigger: tick == 1)   // iOS 17+
+  }
+}
+```
+
+```kotlin
+// Jetpack Compose
+@Composable
+fun SuccessTick(color: Color) {
+  val circle = remember { Animatable(0f) }
+  val tick = remember { Animatable(0f) }
+  LaunchedEffect(Unit) {
+    circle.animateTo(1f, tween(280, easing = FastOutSlowInEasing))
+    tick.animateTo(1f, tween(190, easing = LinearOutSlowInEasing))
+  }
+  Canvas(Modifier.size(52.dp)) {
+    val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    inset(stroke.width / 2) {
+      drawArc(color, startAngle = -90f, sweepAngle = 360f * circle.value, useCenter = false, style = stroke)
+    }
+    val path = Path().apply {
+      moveTo(size.width * 0.29f, size.height * 0.52f)
+      lineTo(size.width * 0.42f, size.height * 0.65f)
+      lineTo(size.width * 0.71f, size.height * 0.35f)
+    }
+    val measure = PathMeasure().apply { setPath(path, false) }
+    val part = Path().also { measure.getSegment(0f, measure.length * tick.value, it, true) }
+    drawPath(part, color, style = stroke)
+  }
+}
+```
+
+In Flutter, draw both with a `CustomPainter` and `PathMetric.extractPath(0, length * t)`, driven by one `AnimationController` of 470 ms with two `Interval`s (0–0.6 for the circle, 0.6–1.0 for the tick). Save this for moments that deserve it (payment done, upload finished); a small inline action still wants the quicker icon swap.
 
 ## Self-drawing checkbox
 
@@ -270,11 +422,22 @@ The arrow's shaft draws in and the head slides right about 3 px. About 200 ms.
 
 ---
 
+## Mobile and tablet notes
+
+- **Touch targets:** at least 44×44 pt on iOS and 48×48 dp on Android, even when the icon is 20 px. Pad the button, not the icon.
+- **No hover on touch:** the learn-more arrow and any hover-only reveal must show their final state by default on touch screens (`@media (hover: none)`). The press-and-spring recipe is the touch equivalent of a hover cue.
+- **Haptics:** pair success, like and toggle moments with a light haptic: SwiftUI `.sensoryFeedback(.success, trigger:)` (iOS 17+), Android `view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)` (Android 11+), Flutter `HapticFeedback.lightImpact()`. Web: `navigator.vibrate` works on Android Chrome only.
+- **Platform conventions:** a floating action button is an Android (Material) pattern. On iOS, put the main action in the navigation bar or toolbar, or use a menu, instead of the gooey FAB.
+- **Reduced motion:** iOS `@Environment(\.accessibilityReduceMotion)`, Flutter `MediaQuery.disableAnimationsOf(context)`, Android "Remove animations" (animator duration scale 0). Keep the state change, drop the bounce.
+
 ## Sources and confidence
 
 - Charles Liu, *"20 High Craft Transitions AI Won't Do Unless You Ask"* (credits Jakub Antalik as inspiration): https://www.facebook.com/share/r/19kuNJJZxB/
   - Seen directly in the reel's demos: gooey plus reveal (#5), checkbox check (#20).
   - From Facebook's automatic summary of the reel (names seen on screen, details not verified frame by frame): icon swap (#6), success check (#7), confetti burst (#4), error shake (#10), like button (#18), learn-more hover (#19).
 - Charles Liu, *"10 Niche Design Hacks (In under 50 seconds)"*, tip 7 "Blurred icon swaps", with CSS from the creator's caption: https://www.facebook.com/share/r/1CuFzCVHUr/
+- Motion Ui Interface (@motion_ui_interface), *"Premium apps aren't faster. They move better."*: https://www.facebook.com/share/r/1DyLF9Jn5u/
+  - From the creator's caption: 01 "Button press: sinks to 95%, then springs back" and 06 "Success tick: circle first, then the tick, 470 ms".
+  - From Facebook's automatic summary: the labels "sinks then springs" and "draws the win", and that the slowed-down press demo bounces back over about 800 ms. The reel's frames could not be played in the browser used to read it, so the demos were not seen. The 280/190 ms split of the tick and the real-speed press timings are this plugin's reading.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

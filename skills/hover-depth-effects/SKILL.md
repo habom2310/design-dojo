@@ -1,6 +1,6 @@
 ---
 name: hover-depth-effects
-description: Recipes for hover and pointer effects that add depth - 3D card tilt with a moving glare (credit-card style), avatar group where the hovered face and its neighbours lift, card stack that fans out with a spring, and an animated glowing/shimmer border. Use when making cards, pricing tiers, product or credit-card previews, team/avatar rows, galleries or featured/AI surfaces feel tactile on hover or mouse move. Not for button or icon hovers (see icon-and-button-feedback).
+description: Recipes for hover and pointer effects that add depth on the web, and what to do instead on touch screens and in apps - 3D card tilt with a moving glare (credit-card style), avatar group where the hovered face and its neighbours lift, card stack that fans out with a spring, an animated glowing/shimmer border, and iPad/tablet pointer hover. Use when making cards, pricing tiers, product or credit-card previews, team/avatar rows, galleries or featured/AI surfaces feel tactile on hover or mouse move. Not for button or icon press feedback (see icon-and-button-feedback).
 ---
 
 # Hover depth effects
@@ -170,6 +170,16 @@ A surface with an irregular, moving glow around its edge, popular for AI and "fe
 ```
 
 To make it feel more "organic" rather than a perfect spin, give the glow layer a different duration (e.g. 6.5 s) from the border, or animate the blur and opacity slowly with an `alternate` keyframe.
+
+## Mobile and tablet notes
+
+Phones have no hover, so nothing important may depend on it.
+
+- **Tilt and glare:** skip on touch. If the card needs life on a phone, use the press-and-spring recipe in `icon-and-button-feedback`, or a slow idle shimmer. Tilting with the phone's motion sensors needs a permission prompt on iOS and usually feels like a gimmick.
+- **Avatar group:** show names on tap (a popover or sheet listing everyone) instead of on hover.
+- **Card stack:** fan out on tap, or show the cards already fanned on small screens.
+- **Glowing border:** works on touch as-is; it isn't a hover effect. Keep it to one surface per screen, and pause it under reduced motion and Low Power Mode where you can detect it.
+- **iPad and tablets with a trackpad or mouse do hover.** On the web, `(any-hover: hover)` catches an attached trackpad even when the primary input is touch. In SwiftUI use `.hoverEffect(.lift)` or `.hoverEffect(.highlight)` on iPadOS; in Compose, `Modifier.hoverable` with an `InteractionSource` for ChromeOS and tablets with a mouse.
 
 ---
 

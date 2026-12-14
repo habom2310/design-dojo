@@ -1,6 +1,6 @@
 ---
 name: overlay-and-loading-transitions
-description: Recipes for things that open, close or load - dropdowns, menus and popovers that grow out of the button that opened them, toasts/snackbars that slide in and leave faster than they arrive, and skeleton placeholders that cross-fade into real content with a blur. Use when building menus, popovers, select lists, tooltips, context menus, toast notifications, loading states, skeleton screens, or lazy-loaded cards, lists and dashboards. Not for loading text labels (see text-and-number-motion).
+description: Recipes for things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (fast, then slow, about 350 ms ease-out), dropdowns, menus and popovers that grow out of their trigger, bottom sheets on phones, toasts/snackbars that leave faster than they arrive, and skeletons that cross-fade into real content. Use when building card-to-detail transitions, shared element or container transforms, menus, popovers, sheets, tooltips, toasts, loading states or skeleton screens. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Overlay and loading transitions
@@ -8,6 +8,68 @@ description: Recipes for things that open, close or load - dropdowns, menus and 
 Overlays should look like they come *from* something, and loading states should hand over to content without a jump. Tokens come from the `motion-principles` skill.
 
 ---
+
+## Card that expands into its detail view
+
+**Looks like:** you tap a card and it grows into the full detail screen, the same box stretching to fill the page, instead of the page cutting to something new. It moves fast at first, then slows as it settles.
+
+**Rule of thumb:** about 350 ms with an ease-out ("fast first, then slow"). Close a little faster (about 250 ms).
+
+On the web, the View Transitions API morphs one element into another across a DOM change. Give the card and the detail view the same `view-transition-name`, but never both at once:
+
+```css
+::view-transition-group(card-hero) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);   /* fast, then slow */
+}
+```
+
+```js
+function openCard(card, renderDetail) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const update = () => {
+    card.style.viewTransitionName = '';
+    const detail = renderDetail(card);              // show the detail view
+    detail.style.viewTransitionName = 'card-hero';
+  };
+  if (!document.startViewTransition || reduce) return update();
+  card.style.viewTransitionName = 'card-hero';
+  document.startViewTransition(update);
+}
+```
+
+Where the API isn't supported, the detail view simply appears. For React, Motion's `layoutId` on the card and the detail container gives the same morph.
+
+Native apps:
+
+```swift
+// SwiftUI (iOS 18+): the card zooms into the pushed screen
+@Namespace private var ns
+NavigationLink(value: item) { CardView(item: item).matchedTransitionSource(id: item.id, in: ns) }
+// destination:
+DetailView(item: item).navigationTransition(.zoom(sourceID: item.id, in: ns))
+// Earlier iOS, or within one screen: matchedGeometryEffect(id:in:) with withAnimation(.easeOut(duration: 0.35))
+```
+
+```kotlin
+// Jetpack Compose: shared bounds inside a SharedTransitionLayout + AnimatedContent / NavHost
+Modifier.sharedBounds(
+  rememberSharedContentState(key = "card-${item.id}"),
+  animatedVisibilityScope = this@AnimatedContent,
+  boundsTransform = { _, _ -> tween(350, easing = LinearOutSlowInEasing) },
+)
+```
+
+```dart
+// Flutter: Material container transform from the `animations` package
+OpenContainer(
+  transitionDuration: const Duration(milliseconds: 350),
+  closedBuilder: (context, open) => ItemCard(item: item, onTap: open),
+  openBuilder: (context, _) => ItemDetail(item: item),
+);
+```
+
+Keep the card's image and title as the shared parts; fade the rest of the detail content in slightly after the box settles (50–100 ms), so text doesn't stretch.
 
 ## Dropdown that grows from its trigger
 
@@ -124,10 +186,21 @@ Make the skeleton match the real layout (same line count, same image ratio) so t
 
 ---
 
+## Mobile and tablet notes
+
+- **Menus become sheets on phones.** A dropdown with more than a few actions, or any form, opens as a bottom sheet on a phone: SwiftUI `.sheet` with `.presentationDetents([.medium, .large])` (iOS 16+), Compose `ModalBottomSheet`, Flutter `showModalBottomSheet`. On the web, use a `<dialog>` pinned to the bottom with `max-height: 90dvh` below about 640px wide.
+- **Tablets keep popovers.** On iPad and large Android screens, a menu or picker stays a popover anchored to its button. SwiftUI's `.popover` does this automatically (popover on iPad, sheet on compact iPhone).
+- **Safe areas:** toasts and bottom sheets sit above the home indicator and gesture bar. Web: `bottom: calc(24px + env(safe-area-inset-bottom))` with `viewport-fit=cover` in the viewport meta tag.
+- **Platform conventions:** Android has the Snackbar (bottom, optional single action). iOS has no system toast; use a small banner from the top or an inline confirmation. Toasts should be swipeable to dismiss on touch.
+- **Card expand on tablets:** in a two-pane layout (list beside detail), don't zoom the card full-screen; highlight the selected card and cross-fade the detail pane instead.
+
 ## Sources and confidence
 
 - Charles Liu, *"20 High Craft Transitions AI Won't Do Unless You Ask"* (credits Jakub Antalik as inspiration): https://www.facebook.com/share/r/19kuNJJZxB/
   - Seen directly in the reel's demos: toast open and close (#17).
   - From Facebook's automatic summary of the reel (names seen on screen, details not verified frame by frame): skeleton loader and reveal (#12), dropdown menu morph (#16).
+
+- Motion Ui Interface (@motion_ui_interface), *"Premium apps aren't faster. They move better."*: https://www.facebook.com/share/r/1DyLF9Jn5u/
+  - From the creator's caption: 05 "Card expand: ease-out: fast first, then slow, 350 ms". The reel's frames could not be played in the browser used to read it; the build methods above are this plugin's.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

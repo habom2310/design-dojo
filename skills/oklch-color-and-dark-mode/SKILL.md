@@ -1,6 +1,6 @@
 ---
 name: oklch-color-and-dark-mode
-description: Colour and theming rules - the 60-30-10 split (two base colours plus one spark accent, three accent elements max, blur test), ready-made four-colour light and dark app palettes, OKLCH palettes and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and dark mode where closer layers are lighter. Use when choosing a palette, colour combo, accent or third colour, tokens, theme, dark mode, greys or shadows, or when a screen looks cheap, flat, busy or muddy. Not for animated colour effects (see hover-depth-effects).
+description: Colour and theming rules for web and iOS/Android/Flutter apps - the 60-30-10 split (two base colours plus one spark accent, three accent elements max, blur test), ready-made four-colour light and dark app palettes, OKLCH palettes and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and dark mode where closer layers are lighter (Apple elevated sheets, Material tonal surfaces). Use when choosing a palette, colour combo, accent or third colour, tokens, theme, dark mode, greys or shadows, or when a screen looks cheap, flat, busy or muddy. Not for animated colour effects (see hover-depth-effects).
 ---
 
 # Colour: OKLCH, proportion and dark mode
@@ -546,6 +546,14 @@ Paste into the browser console on a finished page to estimate how much of the vi
 ```
 
 It counts backgrounds only (text in a colour adds visual weight the numbers won't show), so treat it as a rough guide: aim for main clearly the largest, loud in single digits.
+
+## Mobile and tablet notes
+
+- **OKLCH is for designing, not shipping, in native apps.** iOS, Android and Flutter take sRGB or Display P3 values. Build the palette in OKLCH, then export hex (or P3) tokens: Xcode asset catalog colours, Compose `Color(0xFF...)` in a `ColorScheme`, Flutter `ColorScheme`. Keep the OKLCH source next to the tokens so changes stay consistent.
+- **Light and dark pairs:** give every token both appearances (asset catalog "Any / Dark", `darkColorScheme()` in Compose, `ThemeData` with `brightness: Brightness.dark` in Flutter) instead of computing dark mode at runtime.
+- **Elevation in dark mode:** iOS lightens sheets and pop-ups through its elevated background colours; Material 3 uses tonal surface roles (`surfaceContainerLowest` to `surfaceContainerHighest`). Both follow section 4's rule that closer layers are lighter.
+- **Dynamic colour:** Android 12+ can recolour Material apps from the wallpaper. Decide whether your brand accent opts out, and keep the 60-30-10 balance either way.
+- **System bars:** match the status and navigation bars to the top and bottom surfaces. Mobile web: `<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">` plus a dark one.
 
 ---
 

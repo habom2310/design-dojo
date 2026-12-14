@@ -1,6 +1,6 @@
 ---
 name: text-and-number-motion
-description: Recipes for animating text and numbers - digits that roll in when a value changes, blurred cross-fade when a label changes ("Pay" to "Done"), staggered word/letter reveal for headlines, shimmering loading text ("Thinking...", "Searching..."), and words that dissolve when an input is cleared. Use for counters, prices, stats, dashboards, button or status labels that change, hero headlines, AI thinking indicators, and search or input clear buttons. Not for skeleton loaders (see overlay-and-loading-transitions) or shimmering borders (see hover-depth-effects).
+description: Recipes for animating text and numbers on web and in iOS, Android and Flutter apps - digits that roll into place when a value changes (balances, prices, counters), blurred cross-fade when a label changes ("Pay" to "Done"), staggered word/letter reveal for headlines, shimmering loading text ("Thinking...", "Searching..."), and words that dissolve when an input is cleared. Use for counters, prices, stats, dashboards, wallet or balance screens, button or status labels that change, hero headlines, AI thinking indicators, and search or input clear buttons. Not for skeleton loaders (see overlay-and-loading-transitions) or shimmering borders (see hover-depth-effects).
 ---
 
 # Text and number motion
@@ -47,6 +47,40 @@ function setNumber(el, next) {
   });
 }
 ```
+
+**Hero figures roll slower.** For the one big number on a screen (an account balance, a cart total going from $486 to $529), stagger the changed digits about 100 ms apart instead of 40 ms, so the eye can follow the roll left to right. Keep 30–50 ms for small counters and table cells, where a slow roll gets in the way.
+
+```css
+.num.is-hero .d.changed { animation-duration: 450ms; animation-delay: calc(var(--i) * 100ms); }
+```
+
+Native apps:
+
+```swift
+// SwiftUI (iOS 17+): the system rolls each changed digit
+Text(balance, format: .currency(code: "USD"))
+  .monospacedDigit()
+  .contentTransition(.numericText(value: balance))
+// change it inside withAnimation(.snappy) { balance = 529 }
+```
+
+```kotlin
+// Jetpack Compose: one AnimatedContent per character, staggered by position
+Row {
+  text.forEachIndexed { i, ch ->
+    AnimatedContent(
+      targetState = ch,
+      transitionSpec = {
+        (slideInVertically(tween(350, delayMillis = i * 100)) { it / 2 } + fadeIn(tween(350, delayMillis = i * 100))) togetherWith
+          (slideOutVertically(tween(150)) { -it / 2 } + fadeOut(tween(150)))
+      },
+      label = "digit",
+    ) { Text(it.toString(), style = style.copy(fontFeatureSettings = "tnum")) }
+  }
+}
+```
+
+In Flutter, wrap each character in an `AnimatedSwitcher` with a `SlideTransition` plus `FadeTransition`, keyed by the character, and set `fontFeatures: [FontFeature.tabularFigures()]` on the style.
 
 Library option: **NumberFlow** (`@number-flow/react`, `number-flow` web component) does this out of the box, including formatting and locale.
 
@@ -189,10 +223,21 @@ Skip the overlay when `prefers-reduced-motion: reduce` is set and just clear the
 
 ---
 
+## Mobile and tablet notes
+
+- **Text size settings:** labels that swap or roll must survive larger text (Dynamic Type on iOS, font scale on Android, `textScaler` in Flutter). Never hard-code a button's width around one label; let it size to its content and animate that size.
+- **Tabular digits everywhere:** SwiftUI `.monospacedDigit()`, Compose `fontFeatureSettings = "tnum"`, Flutter `FontFeature.tabularFigures()`, so a rolling number never shifts sideways.
+- **Announce the final value, once:** iOS `UIAccessibility.post(notification: .announcement, argument:)` or an `.accessibilityValue`, Android `liveRegion` semantics in Compose, Flutter `SemanticsService.announce`. Don't announce every digit.
+- **Loading text on phones:** prefer a shimmer label or skeleton to a bare spinner for waits over about a second; keep it within the safe area so it isn't hidden behind the notch or home indicator.
+
 ## Sources and confidence
 
 - Charles Liu, *"20 High Craft Transitions AI Won't Do Unless You Ask"* (credits Jakub Antalik as inspiration): https://www.facebook.com/share/r/19kuNJJZxB/
   - Seen directly in the reel's demos: text state swaps (#3).
   - From Facebook's automatic summary of the reel (names seen on screen, details not verified frame by frame): number pop-in (#2), input clear with dissolve (#11), text reveal (#13), shimmer text (#14).
+
+- Motion Ui Interface (@motion_ui_interface), *"Premium apps aren't faster. They move better."*: https://www.facebook.com/share/r/1DyLF9Jn5u/
+  - From the creator's caption: 03 "Rolling number: digits roll into place, 100 ms apart".
+  - From Facebook's automatic summary: "rolls, don't jump", with digits going from $486 to $529. The reel's frames could not be played in the browser used to read it.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

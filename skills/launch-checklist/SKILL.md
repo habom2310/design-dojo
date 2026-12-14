@@ -1,6 +1,6 @@
 ---
 name: launch-checklist
-description: Pre-publish polish audit for a website - social share previews (title, description, Open Graph image), visible keyboard focus rings, no sideways scrolling on phones (long URLs and wide content wrap), status and urgency said in words and icons rather than red alone, plus a 17-point checklist that points to the fixes in the other design-dojo skills. Use when asked to review, QA or polish a site before launch or publishing, or to make a vibe-coded or AI-built site look less generated. Not for building one component (use the matching skill).
+description: Pre-publish polish audit for a website or a mobile/tablet app - social share previews (title, description, Open Graph image), visible keyboard focus rings, no sideways scrolling on phones (long URLs and wide content wrap), status and urgency said in words and icons rather than red alone, a 17-point checklist that points to the fixes in the other design-dojo skills, and extra checks for apps (smallest and largest screens, text size, safe areas, screen readers). Use when asked to review, QA or polish a site or app before launch, release or publishing, or to make a vibe-coded or AI-built UI look less generated. Not for building one component (use the matching skill).
 ---
 
 # Launch checklist
@@ -128,6 +128,18 @@ Run every item over each page. The skill in brackets has the fix.
 17. Quote marks hang outside the text edge. (`visual-polish-details`)
 
 When reporting an audit, list only what fails, each with the page, the element and the one-line fix.
+
+## Mobile and tablet notes
+
+Most of the 17 points apply to apps too (alignment, greys, wrapping buttons, red-only urgency, smooth motion). For an app release, add these checks:
+
+- **Screen sizes:** the smallest phone you support (iPhone SE class, 320–375 pt wide), the largest phone, and a tablet in portrait, landscape and split screen. Nothing clips, nothing scrolls sideways.
+- **Text size:** the largest Dynamic Type / font-scale setting. Labels wrap or the layout reflows; nothing is cut off with "…" that matters.
+- **Safe areas:** no content under the notch, Dynamic Island, home indicator or Android gesture bar, in both orientations.
+- **Screen readers:** every icon button has a label in VoiceOver and TalkBack, and the reading order follows the screen. This is the app version of the focus-ring check.
+- **Touch targets:** 44×44 pt (iOS) and 48×48 dp (Android) at minimum.
+- **Dark mode and reduced motion:** switch both on in system settings and walk through every screen.
+- **The share preview's app twin:** app icon at every size, launch screen, and store screenshots that show the real UI, instead of Open Graph tags. A mobile web app still needs the tags plus `theme-color` and an `apple-touch-icon`.
 
 ---
 

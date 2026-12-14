@@ -2,6 +2,21 @@
 
 Every new link (reel, article, tweet, Dribbble shot, CodePen) goes through the same steps so the plugin stays organised as it grows.
 
+## Platforms: web, mobile and tablet
+
+The skills cover the web and native apps on phones and tablets. Every skill should help someone building:
+
+- **Web** (CSS, JS, React): the main copy-paste recipe, as before.
+- **iOS and iPadOS** (SwiftUI), **Android** (Jetpack Compose) and **Flutter**: native snippets where the technique has a clear native form, and React Native notes where they help.
+- **Tablets**: two-pane layouts, popovers instead of sheets, pointer hover on iPad, portrait and landscape.
+
+How this shows up in a skill:
+
+- The `description` says "on web and in iOS, Android and Flutter apps" (or similar) when the skill applies to apps, so Claude picks it for app requests too.
+- When a post is app-focused, give native snippets next to the web one. When a native control already does the job well (pull to refresh, reorderable lists, sheets), say to use it before showing a custom build.
+- Each skill ends with a short **Mobile and tablet notes** section (before Sources) covering only what changes on touch screens: touch targets (44×44 pt iOS, 48×48 dp Android), no hover on touch, safe areas, platform conventions (iOS sheets, Android Material, snackbars, FABs), haptics, reduced-motion settings, text size settings and tablet layouts. Skip any point that doesn't change anything for that skill; don't pad.
+- Don't invent native APIs. If you aren't sure an API exists in the version people use, describe the approach instead of naming a call.
+
 ## Keeping the collection easy to use
 
 Users never pick a skill by hand: Claude reads every skill's `description` and loads the ones that match the request. So the collection stays useful only if skills are few, clearly separated, and well described.
@@ -27,28 +42,30 @@ Group by what a developer would be doing when they need it, not by which post it
 | If the technique is about… | Put it in |
 | --- | --- |
 | Timing, easing, frame rate, reduced motion in general | `motion-principles` |
-| Buttons, icons, toggles, form feedback | `icon-and-button-feedback` |
+| Buttons, presses, icons, toggles, success and form feedback | `icon-and-button-feedback` |
 | Animating text or numbers | `text-and-number-motion` |
-| Hover, pointer, depth, glow | `hover-depth-effects` |
-| Menus, popovers, toasts, dialogs, loading states | `overlay-and-loading-transitions` |
+| Hover, pointer, depth, glow (and their touch replacements) | `hover-depth-effects` |
+| Touch gestures: pull to refresh, drag to reorder, swipe, long-press | `gesture-and-drag-motion` |
+| Card-to-detail expands, menus, popovers, sheets, toasts, dialogs, loading states | `overlay-and-loading-transitions` |
 | Colour, palettes, greys, gradients, shadows, theming, dark mode | `oklch-color-and-dark-mode` |
 | Small layout, alignment and typography rules | `visual-polish-details` |
-| Pre-launch checks: share previews, focus, mobile overflow, colour-only meaning | `launch-checklist` |
+| Pre-launch or pre-release checks for sites and apps | `launch-checklist` |
 | Something new (page transitions, scroll effects, layouts, typography, a full component…) | a **new skill** |
 
 Create a new skill when the topic would add more than ~3 techniques to an existing skill that don't share its trigger, or when an existing `SKILL.md` would pass ~500 lines (move long examples to `references/` first).
 
-Likely future skills: `page-and-route-transitions`, `scroll-driven-animation`, `layout-patterns`, `typography`, `component-recipes`, `landing-page-sections`.
+Likely future skills: `page-and-route-transitions` (including app navigation transitions), `scroll-driven-animation`, `layout-patterns` (including adaptive phone and tablet layouts), `typography`, `component-recipes`, `landing-page-sections`.
 
 ## 3. Write
 
 - New skill: copy `templates/SKILL.template.md` to `skills/<kebab-name>/SKILL.md`.
-- The `description` is what makes Claude pick the skill. Keep it under ~600 characters and on one line, and cover three things:
-  1. what it contains, listing techniques by the words people use ("dropdown", "toast", "dark mode");
-  2. when to use it: "Use when building or reviewing …" with the UI parts involved;
+- The `description` is what makes Claude pick the skill. Keep it under ~700 characters and on one line, and cover three things:
+  1. what it contains, listing techniques by the words people use ("dropdown", "toast", "dark mode", "pull to refresh"), and the platforms it covers;
+  2. when to use it: "Use when building or reviewing …" with the UI parts involved, on web or in apps;
   3. what it is not for, pointing to the neighbouring skill: "Not for … (see other-skill)".
 - When you extend a skill, add the new technique's everyday name to its `description` too, or Claude won't know it's there.
-- Every technique gets: a one-line "looks like", the rule of thumb, copy-paste code, and a reduced-motion or accessibility note where it applies.
+- Every technique gets: a one-line "looks like", the rule of thumb, copy-paste code (web, plus SwiftUI / Compose / Flutter when the post is about apps or the native form is clear), and a reduced-motion or accessibility note where it applies.
+- Add or update the skill's **Mobile and tablet notes** section when the technique changes on touch screens or tablets.
 - End the skill with **Sources and confidence**, crediting the creator and linking the post.
 
 ## 4. Register

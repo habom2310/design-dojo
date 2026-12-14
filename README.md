@@ -1,6 +1,12 @@
 # Design Dojo
 
-Design Dojo is a Claude Code plugin of web design skills: crafted UI transitions, micro-interactions, colour rules and visual polish details. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste CSS and JS, so Claude can apply it when you build or review a web UI.
+Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules and visual polish details. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
+
+### Web, mobile and tablet
+
+- **Web:** every recipe has CSS and JS (and React where it helps).
+- **iOS, Android and Flutter apps:** where a technique has a native form, the skill gives SwiftUI, Jetpack Compose and Flutter snippets, and says when the platform's own control already does the job.
+- **Mobile and tablet notes:** each skill ends with what changes on touch screens and tablets: touch target sizes, what replaces hover, safe areas, iOS and Android conventions, haptics, reduced motion, text size and two-pane tablet layouts.
 
 The collection grows as new posts are added. See [SOURCES.md](SOURCES.md) for every post and which skill it fed.
 
@@ -23,32 +29,38 @@ You can also copy any folder under `skills/` into `~/.claude/skills/` (personal)
 
 ## Skill catalog
 
-You don't have to pick a skill. Claude reads each skill's short description and loads the one that fits what you ask for, like "add a hover effect to this pricing card". The catalog below is for people: it shows what's inside and the kind of request that brings each skill in.
+You don't have to pick a skill. Claude reads each skill's short description and loads the one that fits what you ask for, like "add a hover effect to this pricing card" or "make the pay button in my SwiftUI app feel premium". The catalog below is for people: it shows what's inside and the kind of request that brings each skill in.
 
 ### Motion foundations
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens that every animation here builds on, smooth frame rates, fading overlapping items as a group | "Review the animations on this page so they feel less cheap" |
+| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens that every animation here builds on (with SwiftUI, Compose and Flutter equivalents), smooth frame rates up to 120 Hz, fading overlapping items as a group | "Review the animations on this page so they feel less cheap", "What spring should my Compose app use?" |
 
 ### Interaction feedback
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Blurred icon swap, success check, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow | "Make the copy button swap to a check when clicked" |
-| [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | 3D tilt with glare, avatar group lift, card stack fan-out, animated glowing border | "Give these product cards a 3D tilt on hover" |
+| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Press that sinks to 95% and springs back, blurred icon swap, success check, success tick that draws its circle then the tick, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow, touch targets and haptics | "Make the copy button swap to a check when clicked", "Make the buttons in my app feel springy when tapped", "Show a drawn success tick after payment" |
+| [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | 3D tilt with glare, avatar group lift, card stack fan-out, animated glowing border, and what to do instead on touch screens and iPad | "Give these product cards a 3D tilt on hover" |
+
+### Touch and gestures
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [gesture-and-drag-motion](skills/gesture-and-drag-motion/SKILL.md) | Pull to refresh that resists the finger (35% of the pull), drag to reorder where the row lifts to 105% and the others make room, drag handles, haptics, and accessible move buttons | "Add pull to refresh to this feed", "Let people reorder this playlist by dragging" |
 
 ### Text and data
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [text-and-number-motion](skills/text-and-number-motion/SKILL.md) | Rolling digits, label state swaps, staggered text reveal, shimmer loading text, input clear dissolve | "Animate the price when the plan toggle changes" |
+| [text-and-number-motion](skills/text-and-number-motion/SKILL.md) | Rolling digits (slower 100 ms roll for hero figures like balances), label state swaps, staggered text reveal, shimmer loading text, input clear dissolve | "Animate the price when the plan toggle changes", "Roll the balance on my wallet screen when it updates" |
 
 ### Overlays and loading
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Menus and popovers that grow from their trigger, toasts, skeleton to content reveal | "Add a skeleton loader that fades into the real cards" |
+| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Card that expands into its detail view (350 ms ease-out), menus and popovers that grow from their trigger, bottom sheets on phones, toasts and snackbars, skeleton to content reveal | "Add a skeleton loader that fades into the real cards", "Make this card open into its detail screen" |
 
 ### Colour and theming
 
@@ -60,17 +72,17 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius, icon stroke weight, masked scroll edges, 100svh heroes, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text | "Line up this sidebar and hero so nothing looks off" |
+| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius, icon stroke weight, masked scroll edges, 100svh heroes, safe areas, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text, tablet line lengths | "Line up this sidebar and hero so nothing looks off" |
 
 ### Before you publish
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [launch-checklist](skills/launch-checklist/SKILL.md) | A 17-point pre-launch pass, plus share previews (meta tags, OG image), visible focus rings, no sideways scroll on phones, urgency in words not only red | "Polish this site before I publish it" |
+| [launch-checklist](skills/launch-checklist/SKILL.md) | A 17-point pre-launch pass, plus share previews (meta tags, OG image), visible focus rings, no sideways scroll on phones, urgency in words not only red, and app release checks (screen sizes, text size, safe areas, VoiceOver and TalkBack) | "Polish this site before I publish it", "Check my app before I submit it to the store" |
 
 ### Coming as new posts arrive
 
-Layout patterns, typography, page and route transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
+Layout patterns (including adaptive phone and tablet layouts), typography, page, route and app navigation transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
 
 ### Sources
 
@@ -82,6 +94,7 @@ Layout patterns, typography, page and route transitions, scroll-driven animation
 - **Reel 6:** Design Motion, "Two colors that match. Then a third one shows up at the same size…" (ratio, accent count, blur test). https://www.facebook.com/share/r/1D65cSWVgF/
 - **Reel 7:** SmartDuke Technologies, "POV: Two colours look good. The third one makes the design unforgettable" (two base colours plus a spark). https://www.facebook.com/share/r/1JpG25nx9w/
 - **Reel 8:** janm_ux, "Amazing color combos for your next UI" (five four-colour light and dark palettes). https://www.facebook.com/share/r/1ESRWMvmdo/
+- **Reel 9:** Motion Ui Interface, "Premium apps aren't faster. They move better." (six app motion details: press, pull to refresh, rolling number, drag to reorder, card expand, success tick). https://www.facebook.com/share/r/1DyLF9Jn5u/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
@@ -93,7 +106,7 @@ The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md
   marketplace.json     # lets this repo be added as a Claude Code marketplace
 skills/
   <skill-name>/
-    SKILL.md           # frontmatter (name, description) + guidance + snippets
+    SKILL.md           # frontmatter (name, description) + guidance + web and native snippets + mobile and tablet notes
     references/        # optional longer examples, demos
 templates/
   SKILL.template.md    # starting point for a new skill

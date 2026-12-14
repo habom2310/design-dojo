@@ -1,6 +1,6 @@
 ---
 name: visual-polish-details
-description: Small static layout and typography rules that make a UI look finished - concentric border radius, icon stroke matched to text weight, masked edges on scrollers, 100svh heroes, product shots blended onto tinted sections, fewer alignment edges, active highlights that stick out while text stays aligned, hanging quote marks, button labels that never wrap, slashed zeros in code, and no thin small text. Use when reviewing or polishing layout, alignment, nav/sidebar items, pull quotes, buttons, hero sections or small labels. Not about colour (see oklch-color-and-dark-mode) or animation.
+description: Small static layout and typography rules that make a web page or iOS/Android app screen look finished - concentric border radius, icon stroke matched to text weight, masked edges on scrollers, 100svh heroes, safe areas, product shots blended onto tinted sections, fewer alignment edges, active highlights that stick out while text stays aligned, hanging quote marks, button labels that never wrap, slashed zeros, no thin small text, and readable line lengths on tablets. Use when reviewing or polishing layout, alignment, nav/sidebar items, pull quotes, buttons, hero sections, small labels or app screens. Not about colour (see oklch-color-and-dark-mode) or animation.
 ---
 
 # Visual polish details
@@ -186,6 +186,14 @@ small, .caption, .label, .badge { font-size: 0.8125rem; font-weight: 450; }   /*
 ```
 
 Also check contrast: small text needs at least 4.5:1 against its background.
+
+## Mobile and tablet notes
+
+- **Safe areas:** keep text and buttons out of the notch, Dynamic Island, rounded corners and home indicator. Web: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` and `padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)`. SwiftUI and Compose (`WindowInsets.safeDrawing`) and Flutter (`SafeArea`) give you the insets; let backgrounds run under them, keep content inside.
+- **Concentric radius applies to the device too.** Cards and sheets near the screen edge look best when their corner radius follows the screen's own curve minus the margin, the same rule as nested boxes (iOS sheets already do this).
+- **Larger text settings:** one-line button labels and thin-weight rules must still hold at the biggest Dynamic Type or font-scale setting. Let buttons grow taller or stack rather than truncate the label.
+- **Icon weights:** SF Symbols take a weight that matches the text next to them (`.fontWeight(.semibold)`, `.imageScale`); Material Symbols have a weight axis (100–700) for the same job.
+- **Tablets:** cap text columns at about 60–75 characters (`max-width: 65ch`), and use the extra width for a second pane or a grid, not wider paragraphs. Test portrait, landscape and split-screen sizes.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: motion-principles
-description: Shared timing, easing, blur and reduced-motion tokens for any web animation or transition, plus smooth frame rate (60 fps, video loops at 24 fps or more) and fading overlapping items as one group. Use when adding, tuning or reviewing animation in general, when motion feels cheap, choppy, linear or too slow, or when asked about animation duration, easing curves, cubic-bezier, enter/exit timing, frame rate or prefers-reduced-motion. Load alongside the recipe skills in this plugin, which build on these tokens. Not a recipe for a specific component.
+description: Shared timing, easing, blur and reduced-motion tokens for any animation or transition, on the web (CSS/JS) and in iOS (SwiftUI), Android (Jetpack Compose) and Flutter apps, plus smooth frame rate (60-120 fps, video loops at 24 fps or more) and fading overlapping items as one group. Use when adding, tuning or reviewing animation in general, when motion feels cheap, choppy, linear or too slow, or when asked about duration, easing curves, springs, cubic-bezier, enter/exit timing, frame rate or reduced motion. Load alongside the recipe skills in this plugin, which build on these tokens. Not a recipe for a specific component.
 ---
 
 # Motion principles for crafted UI
@@ -128,7 +128,24 @@ For an enter animation, animate the wrapper (`.avatars { animation: soft-in var(
 - [ ] `prefers-reduced-motion: reduce` removes movement and blur.
 - [ ] Animations hold 60 fps in DevTools; video loops are 24 fps or more.
 - [ ] Overlapping items fade through a parent's opacity, not each child's.
+- [ ] In apps, the platform's reduce-motion setting is read and respected.
 - [ ] Re-triggering works (remove the class, force reflow with `el.offsetWidth`, re-add) or the Web Animations API is used.
+
+## Mobile and tablet notes
+
+The same tokens, in native terms:
+
+| Token | SwiftUI | Jetpack Compose | Flutter |
+| --- | --- | --- | --- |
+| `--ease-out`, 300 ms | `.easeOut(duration: 0.3)` | `tween(300, easing = LinearOutSlowInEasing)` | `Curves.easeOutCubic`, `Duration(milliseconds: 300)` |
+| `--ease-in`, 150 ms | `.easeIn(duration: 0.15)` | `tween(150, easing = FastOutLinearInEasing)` | `Curves.easeInCubic` |
+| `--ease-spring` | `.spring(response: 0.35, dampingFraction: 0.7)` or `.snappy` | `spring(dampingRatio = Spring.DampingRatioMediumBouncy)` | `Curves.easeOutBack` |
+| Reduced motion | `@Environment(\.accessibilityReduceMotion)` | animator duration scale is 0 when "Remove animations" is on | `MediaQuery.disableAnimationsOf(context)` |
+
+- **Prefer springs for anything a finger moves.** Springs can be interrupted mid-way and keep the finger's speed, which fixed-duration curves can't. Use durations for things the app moves on its own.
+- **120 Hz screens:** recent iPhones, iPads and many Android phones refresh up to 120 times a second. Drive custom animation from the display (`requestAnimationFrame`, `TimelineView`/`CADisplayLink`, `withFrameNanos`, `Ticker`) rather than fixed 16 ms steps, so it stays smooth at any rate.
+- **Phones feel motion more:** on a small screen a 300 ms slide covers a large part of the view. Keep travel short and durations at the low end of each range; tablets can use the same values as desktop.
+- **React Native:** `AccessibilityInfo.isReduceMotionEnabled()`; Reanimated's `withSpring` and `withTiming` take the same numbers.
 
 ## Sources and confidence
 
