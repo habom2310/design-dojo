@@ -1,6 +1,6 @@
 ---
 name: overlay-and-loading-transitions
-description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (about 350 ms ease-out), dropdowns, menus and popovers that grow from their trigger, bottom sheets on phones, toasts/snackbars that leave faster than they arrive, skeletons that cross-fade into content, and list rows that cascade in 70 ms apart. Use when building card-to-detail or shared element transitions, menus, popovers, sheets, tooltips, toasts, loading states, staggered list loads or skeleton screens. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (about 350 ms ease-out), dropdowns, menus and popovers that grow from their trigger, alerts that grow out of a pill (Dynamic Island style), bottom sheets on phones, toasts/snackbars that leave faster than they arrive, skeletons that cross-fade into content, and list rows that cascade in 70 ms apart. Use when building card-to-detail or shared element transitions, menus, popovers, sheets, tooltips, toasts, status pills, loading states, staggered lists or skeletons. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Overlay and loading transitions
@@ -151,6 +151,80 @@ function toast(message, ms = 3000) {
 
 Library option: **Sonner** (React) has this feel built in, including stacking and swipe to dismiss.
 
+## Alert that grows out of a pill
+
+**Looks like:** a small dark pill sits at the top of the screen. When something happens (a timer ends, a call comes in, a download finishes), the pill itself stretches into a wider, taller card with the message, then shrinks back into the pill. Nothing pops in from nowhere: the alert grows out of a shape that was already there, like the iPhone's Dynamic Island.
+
+**Rule of thumb:** morph, don't pop. Animate the pill's own width, height and corner radius with a spring, and fade the content in only after the shape has mostly grown (and out before it shrinks), so text never squashes.
+
+```html
+<div class="island" data-open="false" role="status" aria-live="polite">
+  <div class="island-content">Timer done · Pasta</div>
+</div>
+```
+
+```css
+.island {
+  position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; translate: -50% 0;
+  width: 120px; height: 36px; border-radius: 18px;
+  background: #000; color: #fff; overflow: hidden;
+  display: grid; place-items: center;
+  transition:
+    width 450ms cubic-bezier(0.34, 1.56, 0.64, 1),          /* springy grow */
+    height 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-radius 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.island[data-open="true"] { width: min(360px, calc(100vw - 24px)); height: 84px; border-radius: 32px; }
+.island-content { opacity: 0; filter: blur(4px); transition: opacity 150ms, filter 150ms; white-space: nowrap; }
+.island[data-open="true"] .island-content { opacity: 1; filter: none; transition-delay: 180ms; }
+@media (prefers-reduced-motion: reduce) {
+  .island { transition-duration: 1ms; }
+  .island-content { filter: none; }
+}
+```
+
+```js
+function islandAlert(el, text, ms = 3000) {
+  el.querySelector('.island-content').textContent = text;
+  el.dataset.open = 'true';
+  setTimeout(() => (el.dataset.open = 'false'), ms);   // content fades first, then the pill shrinks
+}
+```
+
+Animating `width` and `height` is fine for one small element like this. For a pill that holds changing content, React's Motion with `layout` on the pill does the same morph with transforms.
+
+Native apps:
+
+```swift
+// SwiftUI: one capsule-shaped view that changes size; the spring does the morph
+RoundedRectangle(cornerRadius: expanded ? 32 : 18, style: .continuous)
+  .fill(.black)
+  .frame(width: expanded ? 360 : 120, height: expanded ? 84 : 36)
+  .overlay { if expanded { AlertContent().transition(.opacity.animation(.easeOut.delay(0.18))) } }
+  .animation(.spring(response: 0.45, dampingFraction: 0.75), value: expanded)
+```
+
+```kotlin
+// Jetpack Compose: animateContentSize gives the grow, AnimatedVisibility the content fade
+Box(Modifier.clip(RoundedCornerShape(if (expanded) 32.dp else 18.dp)).background(Color.Black)
+    .animateContentSize(spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow))
+    .then(if (expanded) Modifier.size(360.dp, 84.dp) else Modifier.size(120.dp, 36.dp))) {
+  AnimatedVisibility(expanded, enter = fadeIn(tween(150, delayMillis = 180)), exit = fadeOut(tween(100))) { AlertContent() }
+}
+```
+
+```dart
+// Flutter
+AnimatedContainer(
+  duration: const Duration(milliseconds: 450), curve: Curves.easeOutBack,
+  width: expanded ? 360 : 120, height: expanded ? 84 : 36,
+  decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(expanded ? 32 : 18)),
+  child: AnimatedOpacity(opacity: expanded ? 1 : 0, duration: const Duration(milliseconds: 150), child: const AlertContent()),
+);
+```
+
+On an iPhone with a real Dynamic Island, live updates from your app (a timer, a delivery) go into the system island through Live Activities rather than a fake pill drawn under it. Use the in-app pill for alerts inside your own screens, and keep it clear of the hardware cut-out.
+
 ## Skeleton to content reveal
 
 Grey placeholders turn into real content with an overlapping, blurred cross-fade, so there is no flash of empty space.
@@ -225,6 +299,7 @@ Run the cascade on the first load and when a whole new set arrives (a new filter
 - **Tablets keep popovers.** On iPad and large Android screens, a menu or picker stays a popover anchored to its button. SwiftUI's `.popover` does this automatically (popover on iPad, sheet on compact iPhone).
 - **Safe areas:** toasts and bottom sheets sit above the home indicator and gesture bar. Web: `bottom: calc(24px + env(safe-area-inset-bottom))` with `viewport-fit=cover` in the viewport meta tag.
 - **Platform conventions:** Android has the Snackbar (bottom, optional single action). iOS has no system toast; use a small banner from the top or an inline confirmation. Toasts should be swipeable to dismiss on touch.
+- **Pill alerts:** place the pill below the top safe area, never over the notch or Dynamic Island. On iPad and large screens, a pill at the top centre of the window still works; keep it to the width of its message rather than the window.
 - **Card expand on tablets:** in a two-pane layout (list beside detail), don't zoom the card full-screen; highlight the selected card and cross-fade the detail pane instead.
 - **List cascade:** count the 6 to 8 row cap from the rows that fit on screen, which is fewer on a phone. Rows that load later while scrolling just fade in, without the stagger. Native lists can stagger with a per-row delay (SwiftUI `.animation(.easeOut.delay(Double(index) * 0.07), value: loaded)`).
 
@@ -238,5 +313,7 @@ Run the cascade on the first load and when a whole new set arrives (a new filter
   - From the creator's caption: 05 "Card expand: ease-out: fast first, then slow, 350 ms". The reel's frames could not be played in the browser used to read it; the build methods above are this plugin's.
 - Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
   - From the creator's caption: 03 "List load: rows arrive 70 ms apart". Four rows cascading in is from Facebook's automatic summary. The video did not play in the browser used to read it, so the demo was not seen. The row cap is this plugin's addition.
+- Motion Ui Interface (@motion_ui_interface), *"Six details make iPhone look expensive."*: https://www.facebook.com/share/r/1A9P6f3P9q/
+  - From the creator's caption: 06 "The island: Morph, don't pop. Alerts grow out of the pill." The video did not play in the browser used to read it, so the demo was not seen; the sizes, spring and content delay above are this plugin's. Details 01 to 05 of the same reel are in `visual-polish-details`.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

@@ -60,7 +60,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Card that expands into its detail view (350 ms ease-out), menus and popovers that grow from their trigger, bottom sheets on phones, toasts and snackbars, skeleton to content reveal, list rows that cascade in | "Add a skeleton loader that fades into the real cards", "Make this card open into its detail screen" |
+| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Card that expands into its detail view (350 ms ease-out), menus and popovers that grow from their trigger, alerts that grow out of a Dynamic Island style pill, bottom sheets on phones, toasts and snackbars, skeleton to content reveal, list rows that cascade in | "Add a skeleton loader that fades into the real cards", "Make this card open into its detail screen", "Show this alert growing out of a pill at the top" |
 
 ### Colour and theming
 
@@ -72,7 +72,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius, icon stroke weight, masked scroll edges, 100svh heroes, safe areas, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text, tablet line lengths | "Line up this sidebar and hero so nothing looks off" |
+| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius (inner = outer minus padding), icon stroke weight, optical centring of play icons, tight tracking on big numbers, frosted glass tab bars, masked scroll edges, 100svh heroes, safe areas, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text, tablet line lengths | "Line up this sidebar and hero so nothing looks off", "Make my app's tab bar and clock look as polished as iOS" |
 
 ### UX laws and flows
 
@@ -103,6 +103,7 @@ Layout patterns (including adaptive phone and tablet layouts), typography, page,
 - **Reel 9:** Motion Ui Interface, "Premium apps aren't faster. They move better." (six app motion details: press, pull to refresh, rolling number, drag to reorder, card expand, success tick). https://www.facebook.com/share/r/1DyLF9Jn5u/
 - **Reel 10:** Motion Ui Interface, "Six details that make apps feel smooth" (add to cart, morphing submit, list load, swipe away, card flip, notification bell). https://www.facebook.com/share/r/193ZjfYuLh/
 - **Reel 11:** Motion Ui Interface, "Six laws. Six side-by-side proofs." (closure, figure-ground, banner blindness, Parkinson's law, connectedness, choice overload). https://www.facebook.com/share/v/18uuvxhtHT/
+- **Reel 12:** Motion Ui Interface, "Six details make iPhone look expensive." (frosted glass, concentric corners, optical centre, tight big type, matched icons, alerts that grow out of the pill). https://www.facebook.com/share/r/1A9P6f3P9q/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
