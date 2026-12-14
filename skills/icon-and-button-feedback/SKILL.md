@@ -1,6 +1,6 @@
 ---
 name: icon-and-button-feedback
-description: Button, icon and form-control micro-interactions on web and in iOS, Android and Flutter apps - press that sinks to 95% and springs back, blurred icon swap (copy to check), success check and drawn tick, self-drawing checkbox, like pop, confetti, gooey FAB menu, error shake, learn-more arrow, add-to-cart fly with badge bump, submit button that morphs pill to spinner to tick, swinging notification bell, touch targets and haptics. Use when polishing buttons (copy, like, cart, submit), taps, toggles, checkboxes, FABs, notification icons, or success/error feedback. Not for animated label text (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Button, icon and form-control micro-interactions on web and in iOS, Android and Flutter apps - instant press (0 ms) that sinks to 95% and springs back, blurred icon swap (copy to check), success check and drawn tick, self-drawing checkbox, like pop, confetti, gooey FAB menu, error shake, learn-more arrow, add-to-cart fly with badge bump, submit button that morphs pill to spinner to tick, swinging notification bell, touch targets and haptics. Use when polishing buttons (copy, like, cart, submit), taps, toggles, checkboxes, FABs, notification icons, or success/error feedback. Not for animated label text (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Icon and button feedback
@@ -11,7 +11,7 @@ Pick the recipe by intent:
 
 | Intent | Recipe |
 | --- | --- |
-| Any tappable button should feel physical | Press and spring back |
+| Any tappable button should feel physical and instant | Press and spring back (moves on touch-down) |
 | Icon changes meaning (copy → copied, play → pause) | Blurred icon swap |
 | Action succeeded | Success check (in place) or drawn success tick (a moment of its own) |
 | Binary choice confirmed | Self-drawing checkbox |
@@ -88,6 +88,26 @@ GestureDetector(
 ```
 
 Use it on primary buttons, cards that open, and list rows. Don't stack it with a hover lift on the same element; pick one.
+
+### Move on touch-down: 0 ms, not 120 ms
+
+**Looks like:** the button starts to sink the instant the finger lands. When it waits even a tenth of a second, the screen feels like it's lagging behind you.
+
+**Rule of thumb:** start the press state on touch-down with no delay. The sink can last 100 ms, but it must *start* at 0 ms.
+
+- Drive the press state from `:active` or `pointerdown`, never from `click` (which only fires on release) and never from the end of async work.
+- No `transition-delay` and no `setTimeout` before the press style.
+- Start the visual feedback before you call the network; show the result when it comes back.
+- `touch-action: manipulation` on tappable things stops double-tap zoom from holding taps back on older mobile browsers.
+
+```js
+// Custom controls without :active (canvas, SVG, div buttons)
+el.addEventListener('pointerdown', () => el.classList.add('is-pressed'));
+for (const t of ['pointerup', 'pointercancel', 'pointerleave'])
+  el.addEventListener(t, () => el.classList.remove('is-pressed'));
+```
+
+SwiftUI `ButtonStyle.isPressed`, Compose `collectIsPressedAsState()` and Flutter `onTapDown` (all in the snippets above) already fire on touch-down. Inside a scrolling list, iOS and Android may hold the highlight back for a moment to tell a tap from a scroll; keep that platform behaviour rather than fighting it.
 
 ## Blurred icon swap
 
@@ -321,59 +341,9 @@ No library: create 20–30 small spans, give each a random angle, distance and r
 
 A round "+" turns into "×" while small round action buttons squeeze out of it like drops of liquid. The trick is an SVG "goo" filter: blur everything, then crush the alpha channel so soft overlaps become one blobby shape.
 
-```html
-<svg width="0" height="0" style="position:absolute">
-  <filter id="goo">
-    <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
-    <feColorMatrix in="blur" mode="matrix"
-      values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo" />
-    <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-  </filter>
-</svg>
+**Rule of thumb:** keep the crisp icons and real buttons on a layer above the filtered blobs, stagger the actions 40 ms apart with a springy 450 ms move, and turn the "+" 45° into "×".
 
-<div class="fab" data-open="false">
-  <div class="fab-blobs" aria-hidden="true">  <!-- filtered layer: shapes only -->
-    <span class="blob main"></span>
-    <span class="blob" style="--i:0"></span>
-    <span class="blob" style="--i:1"></span>
-    <span class="blob" style="--i:2"></span>
-  </div>
-  <div class="fab-icons">                     <!-- unfiltered layer: crisp icons + real buttons -->
-    <button class="fab-toggle" aria-expanded="false" aria-label="Add">+</button>
-    <button class="fab-action" style="--i:0" aria-label="Image">🖼</button>
-    <button class="fab-action" style="--i:1" aria-label="File">📄</button>
-    <button class="fab-action" style="--i:2" aria-label="Folder">📁</button>
-  </div>
-</div>
-```
-
-```css
-.fab { position: relative; width: 56px; height: 56px; }
-.fab-blobs { position: absolute; inset: -80px; filter: url(#goo); pointer-events: none; }
-.fab-blobs .blob, .fab-icons > * {
-  position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px;
-  border-radius: 50%;
-}
-.fab-blobs .blob { background: var(--fab, #111); }
-.fab-blobs .main, .fab-toggle { width: 56px; height: 56px; margin: -28px; }
-.fab-icons { position: absolute; inset: 0; }
-.fab-icons > * { background: transparent; border: 0; color: #fff; display: grid; place-items: center; }
-
-.fab-blobs .blob:not(.main), .fab-action {
-  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  transition-delay: calc(var(--i) * 40ms);
-}
-.fab-action { opacity: 0; pointer-events: none; transition-property: transform, opacity; }
-.fab[data-open="true"] .blob:not(.main),
-.fab[data-open="true"] .fab-action {
-  transform: translateY(calc(-64px * (var(--i) + 1)));
-}
-.fab[data-open="true"] .fab-action { opacity: 1; pointer-events: auto; }
-.fab-toggle { transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1); font-size: 24px; }
-.fab[data-open="true"] .fab-toggle { transform: rotate(45deg); }
-```
-
-Keep icons and real buttons on the unfiltered layer, otherwise the goo filter blurs them. Increase `stdDeviation` for a stretchier "liquid" look; raise the `20` / lower the `-8` for a tighter edge.
+Full HTML (the SVG filter, the blob layer and the button layer) and CSS are in [references/gooey-plus.md](references/gooey-plus.md).
 
 ## Error shake
 
@@ -510,5 +480,8 @@ SwiftUI (iOS 18+): `Image(systemName: "bell").symbolEffect(.wiggle, value: unrea
 - Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
   - From the creator's caption: 01 "Add to cart: flies an arc into the cart, badge bumps (500 ms)", 02 "Submit button: pill → spinner → tick, one shape (260 → 64 px)" and 06 "Notification bell: swings ±24°, settles in 760 ms".
   - From Facebook's automatic summary: the item flies into the cart badge, and the button morphs instead of swapping. The video did not play in the browser used to read it, so the demos were not seen. The easing, the decaying swing angles and the code are this plugin's reading.
+
+- Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/
+  - From the creator's caption: 01 "Press feedback: moves the moment you touch, 0 ms, not 120 ms". The video did not play in the browser used to read it, so the without-and-with demo was not seen. The web rules and code are this plugin's.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

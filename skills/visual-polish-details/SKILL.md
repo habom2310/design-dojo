@@ -1,6 +1,6 @@
 ---
 name: visual-polish-details
-description: Small static layout and typography rules that make a web page or iOS/Android app screen look finished - concentric border radius, icon stroke matched to text weight, optical centring (play icons), tighter letter spacing on big type like clocks, frosted glass bars that blur instead of block, masked scroller edges, 100svh heroes, safe areas, product shots on tinted sections, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, slashed zeros, no thin small text, tablet line lengths. Use when reviewing or polishing layout, alignment, icons, headings, tab bars, nav items, buttons, heroes or app screens. Not about colour (see oklch-color-and-dark-mode) or animation.
+description: Small static layout and typography rules that make a web page or iOS/Android app screen look finished - concentric border radius, continuous (squircle) corners, icon stroke matched to text weight, optical centring, tight tracking on big type, frosted glass bars, masked scroller edges, 100svh heroes, safe areas, product shots on tinted sections, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, slashed zeros, no thin small text, tablet line lengths. Use when reviewing or polishing layout, alignment, icons, headings, tab bars, nav items, buttons, heroes or app screens. Not about colour (see oklch-color-and-dark-mode) or animation.
 ---
 
 # Visual polish details
@@ -286,10 +286,47 @@ ClipRect(child: BackdropFilter(
 
 Jetpack Compose has no built-in modifier that blurs what is behind a view (`Modifier.blur` blurs the view's own content). Material apps usually use a solid or tonal bar instead; if you need the frosted look, use a backdrop-blur library and fall back to a solid bar on older Android versions.
 
+## 15. Continuous corners: the curve ramps in
+
+**Looks like:** a rounded card or button whose corner eases out of the straight edge gradually, like an iPhone app icon. A normal rounded corner is a quarter circle stuck onto a straight line, and the eye catches the point where the straight edge suddenly starts bending. Continuous corners have no such jump.
+
+**Rule of thumb:** on surfaces people look at closely (cards, app icons, sheets, large buttons), use continuous ("squircle") corners where the platform has them, and fall back to normal rounding where it doesn't. At the same radius a continuous corner looks a little tighter, so you may want a slightly larger radius; tune it by eye.
+
+```css
+.card {
+  border-radius: 28px;           /* every browser: ordinary circular corners */
+}
+@supports (corner-shape: squircle) {
+  .card { corner-shape: squircle; }   /* newer Chromium browsers: continuous corners */
+}
+```
+
+`corner-shape` is new in CSS and only some browsers support it; the `@supports` check keeps the ordinary corner everywhere else, which is a fine fallback. Combine it with the concentric radius rule (section 1) for nested shapes.
+
+```swift
+// SwiftUI: ask for the continuous style explicitly
+RoundedRectangle(cornerRadius: 28, style: .continuous)
+Image("cover").clipShape(.rect(cornerRadius: 28, style: .continuous))   // iOS 17+
+// UIKit: view.layer.cornerCurve = .continuous
+```
+
+```dart
+// Flutter: ContinuousRectangleBorder draws a smooth corner. Its radius reads smaller than
+// BorderRadius.circular, so start with a larger number and match it by eye.
+Material(
+  shape: ContinuousRectangleBorder(borderRadius: BorderRadius.circular(56)),
+  clipBehavior: Clip.antiAlias,
+  child: card,
+)
+```
+
+Jetpack Compose's `RoundedCornerShape` is circular. For continuous corners, draw a custom `Shape` with cubic curves or use a squircle shape library; Material apps often keep circular corners, which is fine there.
+
 ## Mobile and tablet notes
 
 - **Safe areas:** keep text and buttons out of the notch, Dynamic Island, rounded corners and home indicator. Web: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` and `padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)`. SwiftUI and Compose (`WindowInsets.safeDrawing`) and Flutter (`SafeArea`) give you the insets; let backgrounds run under them, keep content inside.
 - **Concentric radius applies to the device too.** Cards and sheets near the screen edge look best when their corner radius follows the screen's own curve minus the margin, the same rule as nested boxes (iOS sheets already do this).
+- **Continuous corners are the iOS look.** Use them in iOS and iPadOS apps; Android's Material shapes are circular, so follow each platform rather than forcing one shape on both.
 - **Larger text settings:** one-line button labels and thin-weight rules must still hold at the biggest Dynamic Type or font-scale setting. Let buttons grow taller or stack rather than truncate the label.
 - **Icon weights:** SF Symbols take a weight that matches the text next to them (`.fontWeight(.semibold)`, `.imageScale`); Material Symbols have a weight axis (100–700) for the same job.
 - **Frosted bars on iOS and iPadOS** are the system default for tab bars, navigation bars and toolbars; only build your own for custom chrome. Honour Reduce Transparency (materials do this for you).
@@ -305,3 +342,5 @@ Charles Liu, *"10 Niche Design Hacks (In under 50 seconds)"*: https://www.facebo
 Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 1 (fewer alignment lines), 5 (buttons on one line), 7 (slashed zeros in code), 9 (highlights stick out), 13 (no thin small text), 15 (full screens in svh) and 17 (hang the quote marks). Demos for 9, 13, 15 and 17 were seen in the reel (a sidebar whose active row jumps sideways; "Free shipping" in thin vs regular; 100dvh vs 100svh on a phone hero; a pull quote with the mark hung outside). Tips 1, 5 and 7 are known only by their names from the on-screen list and the platform's automatic summary; their rules and CSS here are this plugin's reading of those names.
 
 Motion Ui Interface (@motion_ui_interface), *"Six details make iPhone look expensive."*: https://www.facebook.com/share/r/1A9P6f3P9q/ — 01 frosted glass (30px blur behind the tab bar), 02 concentric corners (36 − 12 = 24), 03 optical centre (play icon +11px), 04 tight big type (clock tracked −6px) and 05 matched icons (2.4px strokes) are all from the creator's own caption; 06 (alerts that grow out of the pill) is in `overlay-and-loading-transitions`. The video did not play in the browser used to read it, so the switched-off and switched-on demos were not seen. The `w/6` maths, the `em` ranges, the fallbacks and the native snippets are this plugin's.
+
+Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/ — 06 continuous corners ("the curve ramps in, no jump") is from the creator's own caption; the reel's other five details live in `icon-and-button-feedback`, `motion-principles` and `gesture-and-drag-motion`. The video did not play in the browser used to read it, so the demo was not seen. The CSS, fallbacks and native snippets are this plugin's.

@@ -35,20 +35,20 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens that every animation here builds on (with SwiftUI, Compose and Flutter equivalents), smooth frame rates up to 120 Hz, fading overlapping items as a group | "Review the animations on this page so they feel less cheap", "What spring should my Compose app use?" |
+| [motion-principles](skills/motion-principles/SKILL.md) | Shared easing, duration, blur and reduced-motion tokens that every animation here builds on (with SwiftUI, Compose and Flutter equivalents), springs with damping 0.8 (a 1.5% overshoot), animations that turn around mid-move instead of making you wait, smooth frame rates up to 120 Hz, fading overlapping items as a group | "Review the animations on this page so they feel less cheap", "What spring should my Compose app use?", "Let this drawer reverse if I tap again mid-slide" |
 
 ### Interaction feedback
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Press that sinks to 95% and springs back, blurred icon swap, success check, success tick that draws its circle then the tick, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow, add to cart that flies into the cart, submit button that morphs into a spinner then a tick, swinging notification bell, touch targets and haptics | "Make the copy button swap to a check when clicked", "Make the buttons in my app feel springy when tapped", "Show a drawn success tick after payment", "Make Add to cart fly the item into the cart" |
+| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Press that moves the instant you touch (0 ms, not 120 ms), sinks to 95% and springs back, blurred icon swap, success check, success tick that draws its circle then the tick, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow, add to cart that flies into the cart, submit button that morphs into a spinner then a tick, swinging notification bell, touch targets and haptics | "Make the copy button swap to a check when clicked", "Make the buttons in my app feel springy when tapped", "Show a drawn success tick after payment", "Make Add to cart fly the item into the cart" |
 | [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | 3D tilt with glare, avatar group lift, card stack fan-out, animated glowing border, flashcard flip that lifts halfway, and what to do instead on touch screens and iPad | "Give these product cards a 3D tilt on hover", "Make these flashcards flip when tapped" |
 
 ### Touch and gestures
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [gesture-and-drag-motion](skills/gesture-and-drag-motion/SKILL.md) | Pull to refresh that resists the finger (35% of the pull), drag to reorder where the row lifts to 105% and the others make room, swipe-away cards that tilt and flick off, drag handles, haptics, and accessible move buttons | "Add pull to refresh to this feed", "Let people reorder this playlist by dragging", "Let people swipe cards away" |
+| [gesture-and-drag-motion](skills/gesture-and-drag-motion/SKILL.md) | Rubber band at the edges (a 200 px pull stretches 86 px), momentum after a flick (glides about 1000 px), throwable carousels, pull to refresh that resists the finger (35% of the pull), drag to reorder where the row lifts to 105% and the others make room, swipe-away cards that tilt and flick off, drag handles, haptics, and accessible move buttons | "Add pull to refresh to this feed", "Let people reorder this playlist by dragging", "Let people swipe cards away", "Make this card strip glide and bounce at the ends like iOS" |
 
 ### Text and data
 
@@ -72,7 +72,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius (inner = outer minus padding), icon stroke weight, optical centring of play icons, tight tracking on big numbers, frosted glass tab bars, masked scroll edges, 100svh heroes, safe areas, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text, tablet line lengths | "Line up this sidebar and hero so nothing looks off", "Make my app's tab bar and clock look as polished as iOS" |
+| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius (inner = outer minus padding), continuous squircle corners, icon stroke weight, optical centring of play icons, tight tracking on big numbers, frosted glass tab bars, masked scroll edges, 100svh heroes, safe areas, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text, tablet line lengths | "Line up this sidebar and hero so nothing looks off", "Make my app's tab bar and clock look as polished as iOS" |
 
 ### UX laws and flows
 
@@ -104,6 +104,7 @@ Layout patterns (including adaptive phone and tablet layouts), typography, page,
 - **Reel 10:** Motion Ui Interface, "Six details that make apps feel smooth" (add to cart, morphing submit, list load, swipe away, card flip, notification bell). https://www.facebook.com/share/r/193ZjfYuLh/
 - **Reel 11:** Motion Ui Interface, "Six laws. Six side-by-side proofs." (closure, figure-ground, banner blindness, Parkinson's law, connectedness, choice overload). https://www.facebook.com/share/v/18uuvxhtHT/
 - **Reel 12:** Motion Ui Interface, "Six details make iPhone look expensive." (frosted glass, concentric corners, optical centre, tight big type, matched icons, alerts that grow out of the pill). https://www.facebook.com/share/r/1A9P6f3P9q/
+- **Reel 13:** Motion Ui Interface, "Six details you feel but never see." (instant press, springs at damping 0.8, momentum, rubber band, interruptible motion, continuous corners). https://www.facebook.com/share/v/1d1ffGoACC/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 

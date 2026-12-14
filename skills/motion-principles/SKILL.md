@@ -1,6 +1,6 @@
 ---
 name: motion-principles
-description: Shared timing, easing, blur and reduced-motion tokens for any animation or transition, on the web (CSS/JS) and in iOS (SwiftUI), Android (Jetpack Compose) and Flutter apps, plus smooth frame rate (60-120 fps, video loops at 24 fps or more) and fading overlapping items as one group. Use when adding, tuning or reviewing animation in general, when motion feels cheap, choppy, linear or too slow, or when asked about duration, easing curves, springs, cubic-bezier, enter/exit timing, frame rate or reduced motion. Load alongside the recipe skills in this plugin, which build on these tokens. Not a recipe for a specific component.
+description: Shared timing, easing, spring, blur and reduced-motion tokens for any animation on the web (CSS/JS) and in iOS (SwiftUI), Android (Compose) and Flutter apps - springs with damping 0.8 (about 1.5% overshoot), interruptible animations that reverse mid-move, smooth 60-120 fps, video loops at 24 fps or more, fading overlapping items as one group. Use when adding, tuning or reviewing animation in general, when motion feels cheap, choppy, linear, laggy or too slow, or when asked about duration, easing, springs, damping, cubic-bezier, interrupting an animation, frame rate or reduced motion. Load alongside the recipe skills in this plugin. Not a recipe for a specific component.
 ---
 
 # Motion principles for crafted UI
@@ -119,12 +119,90 @@ Check it in DevTools (Performance panel, or Rendering > Frame Rendering Stats). 
 
 For an enter animation, animate the wrapper (`.avatars { animation: soft-in var(--dur-m) var(--ease-out) both; }`). If items must still stagger in, stagger their `transform` only and keep the opacity change on the wrapper. The same applies to disabled states: dim the whole control, not each piece inside it.
 
+## Springs: damping 0.8, about 1.5% overshoot
+
+**Looks like:** a panel or card slides into place, goes a hair past its mark and settles. Not bouncy, just alive. An ease-out curve stops dead; a loose spring wobbles like jelly.
+
+**Rule of thumb:** use a spring with a damping ratio of 0.8 for things that move into place. The maths works out to an overshoot of about 1.5% of the distance (e^(−0.8π/0.6) ≈ 0.015): on a 300 px slide that's about 4.5 px past the mark, then back. Damping 1 has no overshoot at all; 0.5 and below starts to bounce.
+
+```css
+/* A damping 0.8 spring (stiffness 300, mass 1), drawn as a CSS curve. Settles in 500 ms. */
+:root {
+  --spring-08: linear(0, 0.0743, 0.2347, 0.4169, 0.5857, 0.7253, 0.8317, 0.9073, 0.9575,
+    0.9883, 1.0052, 1.013, 1.0152, 1.0142, 1.0119, 1.0091, 1.0065, 1.0043, 1.0027, 1.0015, 1);
+  --dur-spring: 500ms;
+}
+.sheet { transition: translate var(--dur-spring) var(--spring-08); }
+@supports not (transition-timing-function: linear(0, 1)) {
+  .sheet { transition-timing-function: var(--ease-out); }   /* older browsers: no overshoot */
+}
+```
+
+In a JS library, set the damping from the ratio: damping = ratio × 2 × √(stiffness × mass). Motion (Framer Motion): `{ type: "spring", stiffness: 300, damping: 28, mass: 1 }`.
+
+| SwiftUI | Jetpack Compose | Flutter |
+| --- | --- | --- |
+| `.spring(response: 0.4, dampingFraction: 0.8)` | `spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)` | `SpringDescription.withDampingRatio(mass: 1, stiffness: 300, ratio: 0.8)` with a `SpringSimulation` |
+
+Keep the gentler `--ease-spring` cubic-bezier for small pops (likes, badges). Use the 0.8 spring for anything that travels: sheets, cards, drawers, things a finger throws.
+
+## Interruptible: turn around mid-move, never wait
+
+**Looks like:** you open a drawer, change your mind half-way and close it, and it turns around right where it is. In a cheap UI the drawer finishes opening, or the tap is ignored, and you wait (the reel's example: 180 ms) before it obeys.
+
+**Rule of thumb:** every animation can be stopped or reversed at any moment, starting from where the thing is *now* and, for springs, keeping its current speed. Never block input while something animates.
+
+- **CSS transitions** retarget for free: flip the class mid-move and the transition heads back from the current position. Browsers also shorten a reversed transition so it doesn't take the full time.
+- **CSS `@keyframes` animations don't.** They restart from their first frame. Use transitions (or the Web Animations API) for anything a user can toggle.
+- No `isAnimating` flags that swallow taps, no `pointer-events: none` during the move, no `await` on the animation before handling the next input.
+- For physics, keep position and velocity in one place and only change the target:
+
+```js
+// A tiny spring you can retarget at any time. It keeps its speed when the target changes.
+function createSpring(apply, { stiffness = 300, ratio = 0.8, mass = 1 } = {}) {
+  const damping = ratio * 2 * Math.sqrt(stiffness * mass);
+  let x = 0, v = 0, target = 0, raf = 0, last = 0;
+  const step = now => {
+    const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+    v += ((-stiffness * (x - target) - damping * v) / mass) * dt;
+    x += v * dt;
+    if (Math.abs(v) < 1 && Math.abs(x - target) < 0.1) { x = target; v = 0; apply(x); raf = 0; return; }
+    apply(x);
+    raf = requestAnimationFrame(step);
+  };
+  return {
+    to(next, velocity) {            // retarget; optionally hand over a flick speed (px/s)
+      target = next;
+      if (velocity !== undefined) v = velocity;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { x = target; v = 0; apply(x); return; }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    },
+    set(value) { x = target = value; v = 0; apply(x); },
+    get value() { return x; },
+  };
+}
+
+// Drawer that can be turned around mid-slide
+const drawer = document.querySelector('.drawer');
+const spring = createSpring(px => drawer.style.translate = `${px}px 0`);
+spring.set(-320);
+let open = false;
+document.querySelector('.menu-button').addEventListener('click', () => {
+  open = !open;
+  spring.to(open ? 0 : -320);       // no waiting: reverses from wherever it is
+});
+```
+
+Native frameworks do this for you if you let them: SwiftUI animations retarget and keep velocity when state changes mid-animation; Compose `animate*AsState` and `Animatable.animateTo` do the same; in Flutter, call `controller.animateWith(SpringSimulation(spring, controller.value, target, controller.velocity))` from the current value instead of resetting the controller to 0.
+
 ## Review checklist
 
 - [ ] Every animated property is `transform`, `opacity`, `filter` or `clip-path` (or uses FLIP/layout animation).
 - [ ] Entries use `--ease-out`, exits use `--ease-in`, and exits are shorter.
 - [ ] Nothing small takes longer than ~250 ms; nothing at all blocks input longer than ~450 ms.
 - [ ] Overshoot is used on at most one or two meaningful moments per screen.
+- [ ] Things that travel use a spring around damping 0.8 (about 1.5% overshoot), not a dead stop or a wobble.
+- [ ] Every animation can be reversed mid-move from where it is; no input waits for an animation to finish.
 - [ ] `prefers-reduced-motion: reduce` removes movement and blur.
 - [ ] Animations hold 60 fps in DevTools; video loops are 24 fps or more.
 - [ ] Overlapping items fade through a parent's opacity, not each child's.
@@ -152,3 +230,5 @@ The same tokens, in native terms:
 From the "shared recipe" that ties together Charles Liu's reel *"20 High Craft Transitions AI Won't Do Unless You Ask"* (inspired by Jakub Antalik): https://www.facebook.com/share/r/19kuNJJZxB/. The timing and easing numbers are starting points chosen to match the reel, not values stated in it; tune them by eye.
 
 Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 3 (24 fps or more) and 8 (fade overlaps as a group). Both tip names and their before/after demos (a 10 fps vs 60 fps hero; an avatar row where fading each face reveals the overlaps) were seen in the reel. The build steps and code are this plugin's interpretation.
+
+Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/ — 02 springs ("damping 0.8, a 1.5% overshoot, then it settles") and 05 interruptible ("turns around mid-move, no 180 ms wait") are from the creator's own caption. The video did not play in the browser used to read it, so the without-and-with demos were not seen. The overshoot maths, the `linear()` curve, the small spring function and the native values are this plugin's.

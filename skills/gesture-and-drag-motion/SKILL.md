@@ -1,11 +1,11 @@
 ---
 name: gesture-and-drag-motion
-description: Touch and drag motion for apps and mobile web - pull to refresh that resists the finger (list moves about 35% of the pull), drag to reorder where the row lifts to 105% and the others make room, swipe-away cards that follow the finger, tilt and flick off, drag handles, long-press, haptics, and accessible alternatives to dragging. Use when building pull-to-refresh, reorderable lists, swipe to dismiss, drag-and-drop cards or any gesture-driven list on the web, iOS (SwiftUI), Android (Compose) or Flutter. Not for tap or press feedback (see icon-and-button-feedback) or mouse hover (see hover-depth-effects).
+description: Touch and drag motion for apps and mobile web - rubber band at the edges (a 200 px pull stretches about 86 px, then snaps back), momentum after a flick (glides about 500x the release speed), pull to refresh that resists the finger, drag to reorder where the row lifts to 105% and the others make room, swipe-away cards that tilt and flick off, drag handles, haptics, accessible alternatives to dragging. Use when building pull-to-refresh, throwable carousels, overscroll, reorderable lists, swipe to dismiss or any gesture-driven surface on the web, iOS (SwiftUI), Android (Compose) or Flutter. Not for tap or press feedback (see icon-and-button-feedback) or mouse hover (see hover-depth-effects).
 ---
 
 # Gesture and drag motion
 
-When a finger moves something, the thing should feel like it has weight. It resists when pulled past its edge, lifts when picked up, and the things around it make room instead of jumping. Easing and duration tokens come from the `motion-principles` skill.
+When a finger moves something, the thing should feel like it has weight. It keeps gliding when flicked, resists when pulled past its edge, lifts when picked up, and the things around it make room instead of jumping. Easing and duration tokens come from the `motion-principles` skill.
 
 On iOS, Android and Flutter, start from the platform's own pull-to-refresh and reorderable list: they already have the right feel, haptics and accessibility. Build the gestures yourself for the web, or when the design needs something the platform control can't do.
 
@@ -314,6 +314,74 @@ Native apps: for list rows, use the platform's own swipe actions (SwiftUI `.swip
 
 ---
 
+## Rubber band at the edges
+
+**Looks like:** you drag a list or carousel past its end and it still follows, but less and less the farther you pull, like stretching elastic. Let go and it snaps back. Without it, the content stops dead at the edge and the app feels frozen.
+
+**Rule of thumb:** past the edge, the content moves less the farther you pull, never stopping completely and never going past the size of the view. The reel's numbers: a 200 px pull stretches 86 px. Those numbers match the formula widely used to copy iOS scrolling, with a constant of 0.55 and the view's size (here 393 pt, an iPhone's width): (1 − 1 / (200 × 0.55 / 393 + 1)) × 393 ≈ 86.
+
+```js
+// How far content moves when pulled `over` px past its edge. d = the view's size in that direction.
+const rubberBand = (over, d, c = 0.55) =>
+  Math.sign(over) * (1 - 1 / ((Math.abs(over) * c) / d + 1)) * d;
+
+rubberBand(200, 393);   // ≈ 86
+rubberBand(600, 393);   // ≈ 179: still moving, but slowly
+```
+
+This differs from the constant 35% pull to refresh above: the rubber band gets stiffer as you pull, which is what tells the finger "this is the end". You can use it for pull to refresh too. On release, spring back to the edge with the finger's speed (damping around 1, so it doesn't bounce past).
+
+## Momentum after a flick
+
+**Looks like:** you flick a list and it keeps gliding after your finger lifts, slowing down smoothly. The reel's example glides about 1000 px. Without momentum, the content stops the moment you let go, like dragging paper on a table.
+
+**Rule of thumb:** measure the finger's speed over the last ~100 ms before it lifts, then let that speed fade by the same fraction every millisecond. iOS's normal scrolling keeps 0.998 of its speed per millisecond, so the glide is about 500 × the release speed: a firm 2 px/ms (2000 px/s) flick glides about 1000 px.
+
+```js
+const DECEL = 0.998;                                    // speed kept per ms (iOS "normal")
+const glideDistance = v => (v * DECEL) / (1 - DECEL);   // v in px/ms → ≈ v × 499 px
+
+// Where will it land? Use this to pick a snap point before the glide even starts.
+const landing = x + glideDistance(v);
+```
+
+Per frame: `x += v * dt; v *= DECEL ** dt;` and stop when `|v|` drops under about 0.02 px/ms. If the glide runs into an edge, hand its speed to the rubber band and spring back. When the finger lands on a gliding list, stop it where it is (see "Interruptible" in `motion-principles`).
+
+The full throwable carousel (velocity tracking, glide, rubber band while dragging and on impact, catching it mid-glide, reduced motion, click suppression after a drag) is in [references/momentum-and-rubber-band.md](references/momentum-and-rubber-band.md).
+
+**Don't rebuild scrolling.** Native page and list scrolling already has momentum and the right edge effect on every platform. Use `overflow: auto` with `scroll-snap-type` for ordinary carousels, and build this only for surfaces that aren't scroll containers: canvases, maps, card stacks, sheets, custom sliders.
+
+Native, for custom drags:
+
+```swift
+// SwiftUI: predictedEndTranslation already includes the flick's momentum
+.gesture(DragGesture()
+  .onChanged { offset = base + $0.translation.width }
+  .onEnded { value in
+    base = nearestSnap(base + value.predictedEndTranslation.width)
+    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { offset = base }
+  })
+```
+
+```kotlin
+// Jetpack Compose: glide with the platform's decay, then settle
+val x = remember { Animatable(0f) }
+val decay = rememberSplineBasedDecay<Float>()
+val scope = rememberCoroutineScope()
+Modifier.offset { IntOffset(x.value.roundToInt(), 0) }.draggable(
+  state = rememberDraggableState { delta -> scope.launch { x.snapTo(x.value + delta) } },
+  orientation = Orientation.Horizontal,
+  onDragStopped = { velocity ->
+    val target = nearestSnap(decay.calculateTargetValue(x.value, velocity))
+    x.animateTo(target, spring(dampingRatio = 0.8f), initialVelocity = velocity)
+  },
+)
+```
+
+Flutter: scrollables already use `BouncingScrollPhysics` (rubber band) on iOS and the stretch effect on Android. For a custom drag, run a `FrictionSimulation` from `details.velocity.pixelsPerSecond` in `onPanEnd`, then a `SpringSimulation` back to the edge.
+
+---
+
 ## Mobile and tablet notes
 
 - **Haptics on pick-up and drop** make dragging feel physical: SwiftUI `.sensoryFeedback(.selection, trigger: order)` (iOS 17+), Android `view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)`, Flutter `HapticFeedback.selectionClick()`. On the web, `navigator.vibrate` works on Android Chrome only; iOS Safari ignores it.
@@ -330,5 +398,8 @@ Native apps: for list rows, use the platform's own swipe actions (SwiftUI `.swip
   - The reel's frames could not be played in the browser used to read it, so the demos were not seen.
 - Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
   - From the creator's caption: 04 "Swipe away: follows the finger, tilts 12°, flicks off". The video did not play in the browser used to read it, so the demo was not seen. The release distance and speed, the spring back and the code are this plugin's.
+
+- Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/
+  - From the creator's caption: 03 "Momentum: a flick glides 1000 px after your finger lifts" and 04 "Rubber band: a 200 px pull stretches 86 px, then snaps back". The video did not play in the browser used to read it, so the without-and-with demos were not seen. The match with the 0.55 rubber band formula and with iOS's 0.998 deceleration, and all the code, are this plugin's.
 
 The trigger and hold distances, the code and the native snippets are this plugin's interpretation, meant as starting points.
