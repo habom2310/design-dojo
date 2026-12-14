@@ -1,6 +1,6 @@
 ---
 name: overlay-and-loading-transitions
-description: Recipes for things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (fast, then slow, about 350 ms ease-out), dropdowns, menus and popovers that grow out of their trigger, bottom sheets on phones, toasts/snackbars that leave faster than they arrive, and skeletons that cross-fade into real content. Use when building card-to-detail transitions, shared element or container transforms, menus, popovers, sheets, tooltips, toasts, loading states or skeleton screens. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (about 350 ms ease-out), dropdowns, menus and popovers that grow from their trigger, bottom sheets on phones, toasts/snackbars that leave faster than they arrive, skeletons that cross-fade into content, and list rows that cascade in 70 ms apart. Use when building card-to-detail or shared element transitions, menus, popovers, sheets, tooltips, toasts, loading states, staggered list loads or skeleton screens. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Overlay and loading transitions
@@ -184,6 +184,39 @@ Put the skeleton and the content in the same grid cell so they occupy exactly th
 
 Make the skeleton match the real layout (same line count, same image ratio) so the swap does not shift anything. Set `aria-busy="true"` on the region while loading.
 
+## List rows that cascade in
+
+**Looks like:** when a list finishes loading, its rows don't all pop in at once. Each row fades and rises a few pixels, starting about 70 ms after the row above it, so the list pours in from top to bottom.
+
+**Rule of thumb:** about 70 ms between rows, which suits rows taller than a line of text (the general 30 to 50 ms stagger in `motion-principles` is for small items). Cap the cascade at the first 6 to 8 rows and let the rest arrive with the last one, so a long list never makes people wait.
+
+```html
+<ul class="cascade">
+  <li style="--i:0">…</li>
+  <li style="--i:1">…</li>
+  <li style="--i:2">…</li>
+</ul>
+```
+
+```css
+.cascade > li {
+  animation: row-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(min(var(--i, 0), 7) * 70ms);
+}
+@keyframes row-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cascade > li { animation: row-fade 150ms linear both; animation-delay: 0ms; }
+  @keyframes row-fade { from { opacity: 0; } }
+}
+```
+
+```js
+// set the index when rows are rendered (or from your framework's map index)
+list.querySelectorAll(':scope > li').forEach((li, i) => li.style.setProperty('--i', i));
+```
+
+Run the cascade on the first load and when a whole new set arrives (a new filter or page), not when a single row is added or the user scrolls back. Combine it with the skeleton reveal above by starting the cascade when `data-loaded` flips to `true`.
+
 ---
 
 ## Mobile and tablet notes
@@ -193,6 +226,7 @@ Make the skeleton match the real layout (same line count, same image ratio) so t
 - **Safe areas:** toasts and bottom sheets sit above the home indicator and gesture bar. Web: `bottom: calc(24px + env(safe-area-inset-bottom))` with `viewport-fit=cover` in the viewport meta tag.
 - **Platform conventions:** Android has the Snackbar (bottom, optional single action). iOS has no system toast; use a small banner from the top or an inline confirmation. Toasts should be swipeable to dismiss on touch.
 - **Card expand on tablets:** in a two-pane layout (list beside detail), don't zoom the card full-screen; highlight the selected card and cross-fade the detail pane instead.
+- **List cascade:** count the 6 to 8 row cap from the rows that fit on screen, which is fewer on a phone. Rows that load later while scrolling just fade in, without the stagger. Native lists can stagger with a per-row delay (SwiftUI `.animation(.easeOut.delay(Double(index) * 0.07), value: loaded)`).
 
 ## Sources and confidence
 
@@ -202,5 +236,7 @@ Make the skeleton match the real layout (same line count, same image ratio) so t
 
 - Motion Ui Interface (@motion_ui_interface), *"Premium apps aren't faster. They move better."*: https://www.facebook.com/share/r/1DyLF9Jn5u/
   - From the creator's caption: 05 "Card expand: ease-out: fast first, then slow, 350 ms". The reel's frames could not be played in the browser used to read it; the build methods above are this plugin's.
+- Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
+  - From the creator's caption: 03 "List load: rows arrive 70 ms apart". Four rows cascading in is from Facebook's automatic summary. The video did not play in the browser used to read it, so the demo was not seen. The row cap is this plugin's addition.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

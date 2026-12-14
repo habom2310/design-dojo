@@ -1,6 +1,6 @@
 ---
 name: gesture-and-drag-motion
-description: Touch and drag motion for apps and mobile web - pull to refresh that resists the finger (the list moves about 35% of the pull), drag to reorder where the picked-up row lifts to 105% and the others slide out of the way, drag handles, long-press to pick up, haptics, and accessible alternatives to dragging. Use when building or reviewing pull-to-refresh, sortable or reorderable lists, drag-and-drop cards or any gesture-driven list in a web page, iOS (SwiftUI), Android (Jetpack Compose) or Flutter app. Not for tap or press feedback on buttons (see icon-and-button-feedback) or mouse hover effects (see hover-depth-effects).
+description: Touch and drag motion for apps and mobile web - pull to refresh that resists the finger (list moves about 35% of the pull), drag to reorder where the row lifts to 105% and the others make room, swipe-away cards that follow the finger, tilt and flick off, drag handles, long-press, haptics, and accessible alternatives to dragging. Use when building pull-to-refresh, reorderable lists, swipe to dismiss, drag-and-drop cards or any gesture-driven list on the web, iOS (SwiftUI), Android (Compose) or Flutter. Not for tap or press feedback (see icon-and-button-feedback) or mouse hover (see hover-depth-effects).
 ---
 
 # Gesture and drag motion
@@ -258,6 +258,60 @@ ReorderableListView(
 
 Jetpack Compose has no built-in reorderable list. `Modifier.animateItem()` on `LazyColumn` items gives the make-room slide when the list order changes; the drag itself usually comes from a small library (for example `sh.calvin.reorderable`). Lift the dragged row with `Modifier.graphicsLayer { scaleX = 1.05f; scaleY = 1.05f; shadowElevation = 8.dp.toPx() }`.
 
+## Swipe away card
+
+**Looks like:** you drag a card sideways and it sticks to your finger, tilting up to about 12° in the direction you pull. Let go past a point, or with a quick flick, and it flies off screen; let go early and it springs back to the middle.
+
+**Rule of thumb:** follow the finger exactly (no easing while dragging), tie the tilt to how far the card has moved, and decide on release using both distance and speed.
+
+```css
+.swipe-card { touch-action: pan-y; transform-origin: 50% 100%; user-select: none; }
+```
+
+```js
+function swipeable(card, { onDismiss, maxTilt = 12 } = {}) {
+  let startX = 0, dx = 0, lastX = 0, lastT = 0, speed = 0, dragging = false;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  card.addEventListener('pointerdown', (e) => {
+    dragging = true; startX = lastX = e.clientX; lastT = e.timeStamp; dx = 0; speed = 0;
+    card.setPointerCapture(e.pointerId);
+    card.style.transition = 'none';
+  });
+
+  card.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    dx = e.clientX - startX;
+    speed = (e.clientX - lastX) / Math.max(e.timeStamp - lastT, 1);   // px per ms
+    lastX = e.clientX; lastT = e.timeStamp;
+    const tilt = reduce ? 0 : Math.max(-1, Math.min(1, dx / card.offsetWidth)) * maxTilt;
+    card.style.transform = `translateX(${dx}px) rotate(${tilt}deg)`;
+  });
+
+  const release = () => {
+    if (!dragging) return;
+    dragging = false;
+    const w = card.offsetWidth;
+    if (Math.abs(dx) > w * 0.35 || Math.abs(speed) > 0.5) {
+      const dir = Math.sign(dx || speed);
+      card.style.transition = 'transform 250ms cubic-bezier(0.4, 0, 1, 1), opacity 250ms';
+      card.style.transform = `translateX(${dir * w * 1.5}px) rotate(${reduce ? 0 : dir * maxTilt}deg)`;
+      card.style.opacity = '0';
+      card.addEventListener('transitionend', () => onDismiss?.(dir), { once: true });
+    } else {
+      card.style.transition = 'transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1)';   // spring back
+      card.style.transform = '';
+    }
+  };
+  card.addEventListener('pointerup', release);
+  card.addEventListener('pointercancel', release);   // the page scrolled vertically instead
+}
+```
+
+Native apps: for list rows, use the platform's own swipe actions (SwiftUI `.swipeActions`, Compose `SwipeToDismissBox`, Flutter `Dismissible`); build this free, tilting throw for stacks of cards.
+
+`touch-action: pan-y` keeps vertical scrolling working on the page while your code handles the sideways drag. Swiping should be a shortcut, never the only way: give each card a visible button (Dismiss, Archive, Not now) that does the same thing and works from the keyboard.
+
 ---
 
 ## Mobile and tablet notes
@@ -266,6 +320,7 @@ Jetpack Compose has no built-in reorderable list. `Modifier.animateItem()` on `L
 - **Don't fight system gestures.** Keep custom horizontal drags away from the left screen edge (iOS back swipe) and the bottom edge (home indicator, Android gesture bar).
 - **Tablets:** iPad and Android tablets support drag and drop between apps and split-view panes. If a reorderable list holds files or images, consider the platform drag-and-drop APIs (`.draggable` / `.dropDestination` in SwiftUI, `Modifier.dragAndDropSource` in Compose) instead of an in-list reorder only.
 - **Touch targets:** drag handles at least 44×44 pt on iOS and 48×48 dp on Android.
+- **Swipe-away cards:** start a card swipe no closer than about 20 px to the left screen edge on iPhone, where the same swipe means "go back".
 
 ## Sources and confidence
 
@@ -273,5 +328,7 @@ Jetpack Compose has no built-in reorderable list. `Modifier.animateItem()` on `L
   - From the creator's caption: details 02 "Pull to refresh: finger moves 100%, the list only 35%" and 04 "Drag to reorder: lifts to 105%, the others slide out of the way".
   - From Facebook's automatic summary: the labels "resists the pull" and "lifts then makes room", and that the other rows slide after about 200 ms.
   - The reel's frames could not be played in the browser used to read it, so the demos were not seen.
+- Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
+  - From the creator's caption: 04 "Swipe away: follows the finger, tilts 12°, flicks off". The video did not play in the browser used to read it, so the demo was not seen. The release distance and speed, the spring back and the code are this plugin's.
 
 The trigger and hold distances, the code and the native snippets are this plugin's interpretation, meant as starting points.

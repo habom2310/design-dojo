@@ -1,6 +1,6 @@
 ---
 name: hover-depth-effects
-description: Recipes for hover and pointer effects that add depth on the web, and what to do instead on touch screens and in apps - 3D card tilt with a moving glare (credit-card style), avatar group where the hovered face and its neighbours lift, card stack that fans out with a spring, an animated glowing/shimmer border, and iPad/tablet pointer hover. Use when making cards, pricing tiers, product or credit-card previews, team/avatar rows, galleries or featured/AI surfaces feel tactile on hover or mouse move. Not for button or icon press feedback (see icon-and-button-feedback).
+description: Hover and pointer effects that add depth on the web, and what to do instead on touch screens and in apps - 3D card tilt with moving glare, avatar group lift, card stack fan-out with a spring, animated glowing/shimmer border, 3D card flip that lifts halfway, and iPad/tablet pointer hover. Use when making cards, pricing tiers, credit-card previews, avatar rows, galleries, flashcards or featured/AI surfaces feel tactile on hover, mouse move or tap. Not for button or icon press feedback (see icon-and-button-feedback).
 ---
 
 # Hover depth effects
@@ -171,8 +171,66 @@ A surface with an irregular, moving glow around its edge, popular for AI and "fe
 
 To make it feel more "organic" rather than a perfect spin, give the glow layer a different duration (e.g. 6.5 s) from the border, or animate the blur and opacity slowly with an `alternate` keyframe.
 
+## Card flip that lifts halfway
+
+**Looks like:** tapping a card (a flashcard with a word on one side and its translation on the other) turns it 180° around its vertical axis, and halfway through the turn it lifts towards you by about 8%, then settles back down showing the other side.
+
+**Rule of thumb:** rotate the card and scale its wrapper at the same time. The lift peaks at the midpoint, when the card is edge-on, which hides how thin it is and gives the turn weight. It works on tap, so it suits touch screens as well as the mouse.
+
+```html
+<button class="flip" aria-pressed="false">
+  <span class="flip-lift">
+    <span class="flip-inner">
+      <span class="face front">Hola</span>
+      <span class="face back" aria-hidden="true">Hello</span>
+    </span>
+  </span>
+</button>
+```
+
+```css
+.flip { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
+.flip-lift { display: block; perspective: 1000px; }
+.flip-inner {
+  display: grid; transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.face {
+  grid-area: 1 / 1; backface-visibility: hidden;
+  display: grid; place-items: center; min-height: 160px; padding: 24px;
+  border-radius: 16px; background: var(--card, #fff);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.1);
+}
+.back { transform: rotateY(180deg); }
+.flip[aria-pressed="true"] .flip-inner { transform: rotateY(180deg); }
+.flip.is-flipping .flip-lift { animation: flip-lift 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes flip-lift { 50% { transform: scale(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner { transition: none; }
+  .flip.is-flipping .flip-lift { animation: none; }
+}
+```
+
+```js
+document.querySelectorAll('.flip').forEach((card) => {
+  card.addEventListener('click', () => {
+    const flipped = card.getAttribute('aria-pressed') !== 'true';
+    card.setAttribute('aria-pressed', String(flipped));
+    card.querySelector('.front').setAttribute('aria-hidden', String(flipped));
+    card.querySelector('.back').setAttribute('aria-hidden', String(!flipped));
+    card.classList.remove('is-flipping');
+    void card.offsetWidth;                // restart the lift on every flip
+    card.classList.add('is-flipping');
+  });
+});
+```
+
+`backface-visibility` only hides the far side visually, so the `aria-hidden` swap is what keeps screen readers on the side that is showing. Under reduced motion the faces switch instantly; a short opacity cross-fade also works.
+
 ## Mobile and tablet notes
 
+- **Card flip:** works on touch as-is, with the whole card as the tap target. Don't also make a flip card swipeable unless the swipe means something different (such as "next card"), or taps and drags will fight. In SwiftUI, `rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))` plus a `scaleEffect` keyframe gives the same turn and lift.
 Phones have no hover, so nothing important may depend on it.
 
 - **Tilt and glare:** skip on touch. If the card needs life on a phone, use the press-and-spring recipe in `icon-and-button-feedback`, or a slow idle shimmer. Tilting with the phone's motion sensors needs a permission prompt on iOS and usually feels like a gimmick.
@@ -188,5 +246,7 @@ Phones have no hover, so nothing important may depend on it.
 - Charles Liu, *"20 High Craft Transitions AI Won't Do Unless You Ask"* (credits Jakub Antalik as inspiration): https://www.facebook.com/share/r/19kuNJJZxB/
   - Seen directly in the reel's demos: card stack hover with spring overshoot (#9), organic shimmer edge glow (#15).
   - From Facebook's automatic summary of the reel (names seen on screen, details not verified frame by frame): 3D tilt (#1), avatar group hover (#8).
+- Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
+  - From the creator's caption: 05 "Card flip: turns 180°, lifts 8% halfway through". That it is a language flashcard is from Facebook's automatic summary. The video did not play in the browser used to read it, so the demo was not seen. The 600 ms duration and the accessibility handling are this plugin's.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

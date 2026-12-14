@@ -41,14 +41,14 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Press that sinks to 95% and springs back, blurred icon swap, success check, success tick that draws its circle then the tick, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow, touch targets and haptics | "Make the copy button swap to a check when clicked", "Make the buttons in my app feel springy when tapped", "Show a drawn success tick after payment" |
-| [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | 3D tilt with glare, avatar group lift, card stack fan-out, animated glowing border, and what to do instead on touch screens and iPad | "Give these product cards a 3D tilt on hover" |
+| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Press that sinks to 95% and springs back, blurred icon swap, success check, success tick that draws its circle then the tick, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow, add to cart that flies into the cart, submit button that morphs into a spinner then a tick, swinging notification bell, touch targets and haptics | "Make the copy button swap to a check when clicked", "Make the buttons in my app feel springy when tapped", "Show a drawn success tick after payment", "Make Add to cart fly the item into the cart" |
+| [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | 3D tilt with glare, avatar group lift, card stack fan-out, animated glowing border, flashcard flip that lifts halfway, and what to do instead on touch screens and iPad | "Give these product cards a 3D tilt on hover", "Make these flashcards flip when tapped" |
 
 ### Touch and gestures
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [gesture-and-drag-motion](skills/gesture-and-drag-motion/SKILL.md) | Pull to refresh that resists the finger (35% of the pull), drag to reorder where the row lifts to 105% and the others make room, drag handles, haptics, and accessible move buttons | "Add pull to refresh to this feed", "Let people reorder this playlist by dragging" |
+| [gesture-and-drag-motion](skills/gesture-and-drag-motion/SKILL.md) | Pull to refresh that resists the finger (35% of the pull), drag to reorder where the row lifts to 105% and the others make room, swipe-away cards that tilt and flick off, drag handles, haptics, and accessible move buttons | "Add pull to refresh to this feed", "Let people reorder this playlist by dragging", "Let people swipe cards away" |
 
 ### Text and data
 
@@ -60,7 +60,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Card that expands into its detail view (350 ms ease-out), menus and popovers that grow from their trigger, bottom sheets on phones, toasts and snackbars, skeleton to content reveal | "Add a skeleton loader that fades into the real cards", "Make this card open into its detail screen" |
+| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Card that expands into its detail view (350 ms ease-out), menus and popovers that grow from their trigger, bottom sheets on phones, toasts and snackbars, skeleton to content reveal, list rows that cascade in | "Add a skeleton loader that fades into the real cards", "Make this card open into its detail screen" |
 
 ### Colour and theming
 
@@ -95,6 +95,7 @@ Layout patterns (including adaptive phone and tablet layouts), typography, page,
 - **Reel 7:** SmartDuke Technologies, "POV: Two colours look good. The third one makes the design unforgettable" (two base colours plus a spark). https://www.facebook.com/share/r/1JpG25nx9w/
 - **Reel 8:** janm_ux, "Amazing color combos for your next UI" (five four-colour light and dark palettes). https://www.facebook.com/share/r/1ESRWMvmdo/
 - **Reel 9:** Motion Ui Interface, "Premium apps aren't faster. They move better." (six app motion details: press, pull to refresh, rolling number, drag to reorder, card expand, success tick). https://www.facebook.com/share/r/1DyLF9Jn5u/
+- **Reel 10:** Motion Ui Interface, "Six details that make apps feel smooth" (add to cart, morphing submit, list load, swipe away, card flip, notification bell). https://www.facebook.com/share/r/193ZjfYuLh/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 

@@ -1,6 +1,6 @@
 ---
 name: icon-and-button-feedback
-description: Recipes for button, icon and form-control micro-interactions on web and in iOS, Android and Flutter apps - press that sinks to 95% and springs back, blurred icon swap (copy to check), success checkmark, success tick that draws its circle then the tick, self-drawing checkbox, like/heart pop, confetti, gooey plus/FAB menu, error shake, "Learn more" arrow, plus touch targets and haptics. Use when building or polishing buttons, taps, toggles, checkboxes, like buttons, floating action buttons, or success/error feedback after a tap or submit. Not for animated label text (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Button, icon and form-control micro-interactions on web and in iOS, Android and Flutter apps - press that sinks to 95% and springs back, blurred icon swap (copy to check), success check and drawn tick, self-drawing checkbox, like pop, confetti, gooey FAB menu, error shake, learn-more arrow, add-to-cart fly with badge bump, submit button that morphs pill to spinner to tick, swinging notification bell, touch targets and haptics. Use when polishing buttons (copy, like, cart, submit), taps, toggles, checkboxes, FABs, notification icons, or success/error feedback. Not for animated label text (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Icon and button feedback
@@ -20,6 +20,9 @@ Pick the recipe by intent:
 | One button that opens a few actions | Gooey plus reveal |
 | Input rejected | Error shake |
 | Text link with direction | Learn-more arrow |
+| Item added to a cart or basket | Add to cart fly and badge bump |
+| Form sends, waits, then succeeds | Morphing submit button |
+| Something new arrived | Notification bell swing |
 
 ---
 
@@ -420,6 +423,68 @@ The arrow's shaft draws in and the head slides right about 3 px. About 200 ms.
 .learn-more:hover .head, .learn-more:focus-visible .head { transform: translateX(0); }
 ```
 
+## Add to cart: fly to the cart, then bump the badge
+
+**Looks like:** a small copy of the product image lifts off the card, travels along a curved arc into the cart icon and shrinks as it goes. When it lands, the cart's count badge bumps up and settles. About 500 ms for the flight.
+
+**Rule of thumb:** an arc, not a straight line. Move X at a steady pace and Y with an ease-in (like gravity), on two nested elements, and the path curves by itself. Bump the badge only when the item lands, so cause and effect read in order.
+
+```js
+// the core of it: two easings on two nested elements make the arc
+outer.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }],
+  { duration: 500, easing: 'linear', fill: 'forwards' });
+await inner.animate([{ transform: 'translateY(0) scale(1)' }, { transform: `translateY(${dy}px) scale(0.15)` }],
+  { duration: 500, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)', fill: 'forwards' }).finished;
+badge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }],
+  { duration: 250, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+```
+
+Full function (clone, measure, clean up, reduced motion, accessible count) in [references/cart-and-submit.md](references/cart-and-submit.md). The flying copy is decoration only: the cart button's accessible name carries the count ("Cart, 3 items") and a polite live region says "Added to cart". Under reduced motion, skip the flight and keep the badge update.
+
+## Morphing submit button: pill, spinner, tick
+
+**Looks like:** after you press Submit, the wide pill shrinks into a circle (260 px wide down to 64 px), the label fades, a spinner turns inside it, and when the request succeeds the spinner becomes a tick. It is one shape changing the whole time, not a button swapped for a separate spinner.
+
+**Rule of thumb:** keep the same element and change its shape, so the eye never loses it. Reserve the button's full width in the layout so nothing around it shifts while it shrinks. On failure, grow back to the pill and show the error by the field.
+
+```css
+.morph-submit {
+  --h: 64px; width: 260px; height: var(--h); border-radius: calc(var(--h) / 2);
+  overflow: hidden; white-space: nowrap;
+  transition: width 350ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 300ms;
+}
+.morph-submit:not([data-state="idle"]) { width: var(--h); }    /* loading and done */
+.morph-submit[data-state="done"] { background: var(--success, oklch(68% 0.15 150)); }
+```
+
+Full HTML, CSS (label fade, delayed spinner, tick that draws itself), the submit handler with `aria-busy` and a status message, and a SwiftUI version are in [references/cart-and-submit.md](references/cart-and-submit.md).
+
+## Notification bell swing
+
+**Looks like:** when a new notification arrives, the bell swings from its top like a real bell, about 24° each way, each swing smaller than the last, and comes to rest in about 760 ms.
+
+**Rule of thumb:** pivot from the top of the bell, not its centre, and let the swings die down. Ring once per new notification, never on a loop.
+
+```css
+.bell { transform-origin: 50% 8%; }          /* the hanging point */
+.bell.is-ringing { animation: bell-swing 760ms ease-in-out; }
+@keyframes bell-swing {
+  12% { rotate: 24deg; }  27% { rotate: -24deg; }  42% { rotate: 16deg; }
+  57% { rotate: -10deg; } 72% { rotate: 6deg; }    86% { rotate: -2deg; }
+}
+@media (prefers-reduced-motion: reduce) { .bell.is-ringing { animation: none; } }
+```
+
+```js
+function ring(bell) {
+  bell.classList.remove('is-ringing');
+  void bell.offsetWidth;                 // restart if it is already ringing
+  bell.classList.add('is-ringing');
+}
+```
+
+SwiftUI (iOS 18+): `Image(systemName: "bell").symbolEffect(.wiggle, value: unreadCount)` gives a system bell wiggle. The swing is a cue, not the message: update the unread count and the button's accessible name ("Notifications, 2 unread") at the same time.
+
 ---
 
 ## Mobile and tablet notes
@@ -429,6 +494,9 @@ The arrow's shaft draws in and the head slides right about 3 px. About 200 ms.
 - **Haptics:** pair success, like and toggle moments with a light haptic: SwiftUI `.sensoryFeedback(.success, trigger:)` (iOS 17+), Android `view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)` (Android 11+), Flutter `HapticFeedback.lightImpact()`. Web: `navigator.vibrate` works on Android Chrome only.
 - **Platform conventions:** a floating action button is an Android (Material) pattern. On iOS, put the main action in the navigation bar or toolbar, or use a menu, instead of the gooey FAB.
 - **Reduced motion:** iOS `@Environment(\.accessibilityReduceMotion)`, Flutter `MediaQuery.disableAnimationsOf(context)`, Android "Remove animations" (animator duration scale 0). Keep the state change, drop the bounce.
+- **Add to cart on phones:** the cart often sits in a bottom tab bar, so the item drops down to it rather than up. Shorten the flight to about 400 ms when the distance is short, and pair the badge bump with a light haptic in native apps.
+- **Morphing submit on phones:** the 64 px circle is still a comfortable target. If the button is full width, make its slot `width: 100%` and let the circle shrink to the centre.
+- **Notification bell:** don't ring for a notification the system already showed as a banner while the app was open, or one event gives two alerts.
 
 ## Sources and confidence
 
@@ -439,5 +507,8 @@ The arrow's shaft draws in and the head slides right about 3 px. About 200 ms.
 - Motion Ui Interface (@motion_ui_interface), *"Premium apps aren't faster. They move better."*: https://www.facebook.com/share/r/1DyLF9Jn5u/
   - From the creator's caption: 01 "Button press: sinks to 95%, then springs back" and 06 "Success tick: circle first, then the tick, 470 ms".
   - From Facebook's automatic summary: the labels "sinks then springs" and "draws the win", and that the slowed-down press demo bounces back over about 800 ms. The reel's frames could not be played in the browser used to read it, so the demos were not seen. The 280/190 ms split of the tick and the real-speed press timings are this plugin's reading.
+- Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
+  - From the creator's caption: 01 "Add to cart: flies an arc into the cart, badge bumps (500 ms)", 02 "Submit button: pill → spinner → tick, one shape (260 → 64 px)" and 06 "Notification bell: swings ±24°, settles in 760 ms".
+  - From Facebook's automatic summary: the item flies into the cart badge, and the button morphs instead of swapping. The video did not play in the browser used to read it, so the demos were not seen. The easing, the decaying swing angles and the code are this plugin's reading.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.
