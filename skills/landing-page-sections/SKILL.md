@@ -1,6 +1,6 @@
 ---
 name: landing-page-sections
-description: Unslop a landing page hero or an app welcome, onboarding or paywall screen (web, iOS, Android, Flutter) - drop eyebrow badges, stop boxing everything in borders, remove decorative status dots, one primary CTA plus a text link, tight headline leading and spacing that grows down the page, a backdrop that fits the product instead of glow orbs, grain on gradients, a live-looking product shot, a staggered entrance led by the headline, and a gentle 3D parallax on the product shot. Use when building or reviewing a hero, landing or marketing page or first screen. Not for the type scale and line heights (see typography), type and alignment details (see visual-polish-details), palettes (see oklch-color-and-dark-mode) or card hover tilt (see hover-depth-effects).
+description: Unslop a landing page hero or an app welcome, onboarding or paywall screen (web, iOS, Android, Flutter) - drop eyebrow badges, stop boxing everything in borders, remove decorative status dots, one primary CTA plus a text link, tight headline leading and spacing that grows down the page, a backdrop that fits the product instead of glow orbs, grain on gradients, a live-looking product shot, a staggered entrance led by the headline, and a gentle 3D parallax on the product shot. Use when building or reviewing a hero, landing or marketing page or first screen. Not for the type scale and line heights (see typography), type and alignment details (see visual-polish-details), palettes (see color-and-palettes) or card hover tilt (see hover-depth-effects).
 ---
 
 # Landing page sections
@@ -33,7 +33,7 @@ Shared timing tokens (`--ease-out`, `--dur-*`, `--stagger`) come from `motion-pr
 
 **Looks like:** before, there is a border around the nav button, the secondary button, every stat card, the sidebar, the chart and even a big outlined ring behind the hero. After, the same layout reads cleaner with almost no outlines.
 
-**Rule of thumb:** group with spacing and a slight change of surface, not with lines. Keep a border only where it is the only thing separating two surfaces of the same colour (an input, the edge of a product shot on a matching background). When you do need one, make it faint (see "alpha borders" in `oklch-color-and-dark-mode`).
+**Rule of thumb:** group with spacing and a slight change of surface, not with lines. Keep a border only where it is the only thing separating two surfaces of the same colour (an input, the edge of a product shot on a matching background). When you do need one, make it faint (see "alpha borders" in `color-and-palettes`).
 
 ```css
 /* before */
@@ -80,13 +80,12 @@ Shared timing tokens (`--ease-out`, `--dur-*`, `--stagger`) come from `motion-pr
 
 ## 5. Tight leading, spacing that grows down the page
 
-**Looks like:** red measuring marks show the gaps between headline, subhead, buttons and product shot (about 35, 30, 44 and 84 px in the demo). The fix tightens the headline's line height and gives each gap a step on a clear scale.
+**Looks like:** red measuring marks show the gaps between headline, subhead, buttons and product shot (for example 35, 30, 44 and 84 px). The fix tightens the headline's line height and gives each gap a step on a clear scale.
 
-**Rule of thumb:** big display type wants line-height around 1.0–1.1 (body text keeps 1.5). Gaps grow as you move down and out: headline → subhead smallest, subhead → buttons larger, buttons → product shot largest (for example 16, 32, 80 px). Take every value from one spacing scale; two gaps that differ by a few pixels look like a mistake.
+**Rule of thumb:** big display type wants line-height around 1.0–1.1 (body text keeps about 1.6; every level is in `typography`). Gaps grow as you move down and out: headline → subhead smallest, subhead → buttons larger, buttons → product shot largest (for example 16, 32, 80 px). Take every value from one spacing scale; two gaps that differ by a few pixels look like a mistake.
 
 ```css
-:root { --space-2: 8px; --space-4: 16px; --space-8: 32px; --space-12: 48px; --space-20: 80px; }
-
+/* Spacing tokens are the scale from `layout-and-spacing` (--space-N is N × 4px). */
 .hero h1      { line-height: 1.05; letter-spacing: -0.02em; margin-block-end: var(--space-4); }
 .hero .lede   { line-height: 1.5; max-width: 52ch; margin-block-end: var(--space-8); }
 .hero .actions{ margin-block-end: var(--space-20); }
@@ -110,7 +109,7 @@ Tight tracking on big type is covered in `visual-polish-details` (section 13); f
 }
 ```
 
-Mix gradients in OKLCH so they don't go grey in the middle (see `oklch-color-and-dark-mode`).
+Mix gradients in OKLCH so they don't go grey in the middle (see `color-and-palettes`).
 
 ---
 
@@ -162,7 +161,7 @@ Mark changing figures `aria-hidden` or `aria-live="off"` so screen readers aren'
 
 **Looks like:** instead of the whole hero fading in at once, the headline arrives first, then the subhead, then the buttons, then the product shot rises in last.
 
-**Rule of thumb:** the order of the entrance is the order you want people to read. 80–120 ms between hero blocks (they're bigger than list rows, so a little more than the 30–50 ms row stagger), 400–600 ms each, ease-out, 8–16 px of rise. Whole sequence done in under about 1 s.
+**Rule of thumb:** the order of the entrance is the order you want people to read. 80–120 ms between hero blocks (big blocks sit at the top of the stagger scale in `motion-principles`, rule 7), 400–600 ms each, ease-out, 8–16 px of rise. Whole sequence done in under about 1 s.
 
 ```css
 .hero > * {
@@ -240,14 +239,3 @@ if (fine && !reduce) {
 - **Live figures:** pause on Low Power Mode and when the app is in the background.
 - **Reduced motion and text size:** show everything at once without the stagger when reduced motion is on, and check the hero with the largest text size so the headline still wraps cleanly.
 - **Tablets:** in landscape the product shot can sit beside the text (two columns); in portrait stack it under the buttons.
-
----
-
-## Sources and confidence
-
-- Charles Liu, *"10 underrated tips to unslop your website"* (caption "Which of these is your site missing? 🛠️"): https://www.facebook.com/share/r/18j7VErY99/
-  - Seen in the video's before/after demo of a hero for a solar forecasting product: all ten steps in order (eyebrow badge, borders around everything with red boxes marking them, green status dots, bigger headline and CTA with a text-link second action, measured gaps of about 35, 30, 44 and 84 px, glow orbs replaced by a dusk sky, grain on the gradient, figures that tick and an extra row in the dashboard, staggered entrance, 3D parallax on the product shot following the cursor).
-  - On-screen caption words caught (the video played muted and only fragments were read): "If the eyebrows", "around everything", "boxed in", "AI loves", "of them too", "fix the", "If nothing", "the leading", "The generic glow is also", "Smooth gradients", "a bit boring", "The dashboard feels", "everything at once", "to draw emphasis on the headline", "by adding a 3D parallax effect".
-  - Inferred from the demo rather than heard: the exact wording of tips 4 (one clear primary action), 5 (spacing scale) and 8 (live product shot). No automatic summary was shown for this reel.
-
-The build steps, numbers and native snippets are this plugin's interpretation, meant as starting points.

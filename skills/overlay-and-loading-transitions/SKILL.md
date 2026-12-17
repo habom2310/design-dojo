@@ -86,7 +86,7 @@ Option A: scale from the trigger's corner (simplest).
               transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .menu:not([data-open]) { opacity: 0; transform: scale(0.95); pointer-events: none;
-  transition-duration: 160ms; transition-timing-function: cubic-bezier(0.4, 0, 1, 1); }   /* close: 20% shorter, back to the trigger */
+  transition-duration: 160ms; }   /* close: 20% shorter, still ease-out, back to the trigger */
 .menu[data-open] { opacity: 1; transform: none; }
 ```
 
@@ -127,8 +127,6 @@ Using native popovers? `[popover]` with `@starting-style` and `transition-behavi
 [popover]:popover-open { opacity: 1; transform: none; }
 @starting-style { [popover]:popover-open { opacity: 0; transform: scale(0.95); } }
 ```
-
-Close menus about 20% faster than they open (a 200 ms open closes in about 160 ms).
 
 ## Tooltips: animate the first, not the next
 
@@ -307,7 +305,7 @@ Make the skeleton match the real layout (same line count, same image ratio) so t
 
 **Looks like:** when a list finishes loading, its rows don't all pop in at once. Each row fades and rises a few pixels, starting about 70 ms after the row above it, so the list pours in from top to bottom.
 
-**Rule of thumb:** about 70 ms between rows for tall rows and cards. Short rows (one line of text, menu items, settings) need only about 30 ms each; more than that makes a short list feel slow. Cap the cascade at the first 6 to 8 rows and let the rest arrive with the last one, so a long list never makes people wait.
+**Rule of thumb:** about 70 ms between tall rows and cards, about 30 ms between one-line rows (menu items, settings), and only the first 6 to 8 rows cascade; the rest arrive with the last one. These follow the stagger scale in `motion-principles` (rule 7). Don't cascade rows inside a sheet or drawer that is itself sliding in (rule 6 there).
 
 ```html
 <ul class="cascade">
@@ -348,23 +346,3 @@ Run the cascade on the first load and when a whole new set arrives (a new filter
 - **Card expand on tablets:** in a two-pane layout (list beside detail), don't zoom the card full-screen; highlight the selected card and cross-fade the detail pane instead.
 - **Tooltips don't exist on touch.** Label icon buttons with visible text or an accessibility label; a long press can show the name (SwiftUI `.help()` shows on iPad pointer hover; Compose `TooltipBox` opens on long press). On iPad with a trackpad, the same first-waits, next-is-instant rule applies.
 - **List cascade:** count the 6 to 8 row cap from the rows that fit on screen, which is fewer on a phone. Rows that load later while scrolling just fade in, without the stagger. Native lists can stagger with a per-row delay (SwiftUI `.animation(.easeOut.delay(Double(index) * 0.07), value: loaded)`).
-
-## Sources and confidence
-
-- Charles Liu, *"20 High Craft Transitions AI Won't Do Unless You Ask"* (credits Jakub Antalik as inspiration): https://www.facebook.com/share/r/19kuNJJZxB/
-  - Seen directly in the reel's demos: toast open and close (#17).
-  - From Facebook's automatic summary of the reel (names seen on screen, details not verified frame by frame): skeleton loader and reveal (#12), dropdown menu morph (#16).
-
-- Motion Ui Interface (@motion_ui_interface), *"Premium apps aren't faster. They move better."*: https://www.facebook.com/share/r/1DyLF9Jn5u/
-  - From the creator's caption: 05 "Card expand: ease-out: fast first, then slow, 350 ms". The reel's frames could not be played in the browser used to read it; the build methods above are this plugin's.
-- Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
-  - From the creator's caption: 03 "List load: rows arrive 70 ms apart". Four rows cascading in is from Facebook's automatic summary. The video did not play in the browser used to read it, so the demo was not seen. The row cap is this plugin's addition.
-- Motion Ui Interface (@motion_ui_interface), *"Six details make iPhone look expensive."*: https://www.facebook.com/share/r/1A9P6f3P9q/
-  - From the creator's caption: 06 "The island: Morph, don't pop. Alerts grow out of the pill." The video did not play in the browser used to read it, so the demo was not seen; the sizes, spring and content delay above are this plugin's. Details 01 to 05 of the same reel are in `visual-polish-details`.
-
-- Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/
-  - Seen in the video's before/after demos: 2 "Dropdowns at 150–250ms" (600 ms vs 200 ms), 10 "Start popovers at 0.95" (scale(0) → 1 vs scale(0.95) → 1), 11 "Enter from the trigger" (transform-origin centre vs top right), 12 "Exit to the trigger" (centre-origin fade vs exits toward the trigger) and 20 "Reuse the same layoutId" (a disconnected replacement vs the same object expands). Tip 3 "Stagger list rows by 30ms" by name only; its demo was not caught. The code is this plugin's.
-- Charles Liu, *"20 Practical Animation Tips (In under 40 seconds)"*: https://www.facebook.com/reel/1687552099422894
-  - Seen in the video: tip 3 "Don't animate next tooltip" (toolbar with Bold, Italic, Underline, Link; "You already waited once") and tip 5's select at 400 ms vs 180 ms. Tips 2 (start at 0.95, never 0) and 4 (origin-aware popovers, with the Radix and Base UI variables) by name in the video and rule in the creator's caption. The tooltip timing values, the skip window and the code are this plugin's.
-
-The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

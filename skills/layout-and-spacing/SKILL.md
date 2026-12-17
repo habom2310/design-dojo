@@ -15,7 +15,7 @@ A screen where every pixel is filled gives the eye nowhere to start. White space
 | Line length for text | 45 to 75 characters |
 | Out of room | Remove one element before you shrink the gaps |
 
-Spacing tokens below follow the same names as `landing-page-sections` (`--space-N` is N × 4px). Font sizes and line heights come from `typography`; colours from `oklch-color-and-dark-mode`.
+This skill owns the spacing scale (`--space-N` is N × 4px); `landing-page-sections` and the other skills use the same tokens. Font sizes and line heights come from `typography`; colours from `color-and-palettes`.
 
 ---
 
@@ -97,6 +97,7 @@ In design files and native apps, take a screenshot and squint, or blur it: you s
   --space-8: 32px;
   --space-12: 48px;
   --space-16: 64px;
+  --space-20: 80px;
   --space-24: 96px;
 
   /* Screen margins grow with the screen */
@@ -336,15 +337,3 @@ LayoutBuilder(builder: (context, constraints) {
 - **Tablets:** don't stretch a phone layout across the width. Keep text at a readable width (section 4), and use the extra room for margins, a second pane (list and detail) or a grid; check portrait, landscape and split-screen widths.
 - **Platform patterns that already save room:** iOS `Menu` and context menus, Android's top app bar overflow menu, bottom sheets for secondary options, and `DisclosureGroup` or expandable list items for rarely used settings.
 - **Touch targets:** removing gaps never shrinks a target; each tappable item stays at least 44×44 pt (iOS) or 48×48 dp (Android), and adjacent targets keep at least 8 apart.
-
----
-
-## Sources and confidence
-
-- Design Motion, *"Every pixel is filled. The eye has nowhere to start."* (Facebook reel, "5 rules for white space"): https://www.facebook.com/share/r/1CPapoGS8M/
-  - From the creator's caption: all five rules and their numbers: leave 30 to 50% of a screen empty; things close together read as one group (Wertheimer, 1923), space around a group at least 2x the space inside it; give the most important element the most room, at least 2x any other gap; lines of text 45 to 75 characters (Bringhurst), narrow the column instead of filling the width; out of room, remove one element before shrinking the gaps.
-  - Seen in the video: only the opening frame, a 4 × 6 grid of grey tiles filling its frame, labelled "Every pixel is filled." and "empty 0%". The video did not play past that frame in the browser used, so the later demos were not seen. No automatic summary was shown.
-  - The grouping rule (2) is written up in `ux-laws`, section 7; this skill adds the spacing scale that makes it easy to follow.
-  - This plugin's own: the console check, the spacing scale and screen margins, the "two steps up doubles it" shortcut, the 60ch starting point and grid layout, Bringhurst's 66-character ideal, what to remove first, the floors, the code and the native snippets.
-
-The build steps and exact numbers are this plugin's interpretation, meant as starting points.

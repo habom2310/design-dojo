@@ -1,6 +1,6 @@
 # Ready-made four-colour palettes
 
-Five starter palettes for app UI, two light and three dark, from janm_ux's reel *"Amazing color combos for your next UI"*. Each is four colours in fixed roles. They are a starting point: drop one in, check it against the rules in `SKILL.md` (section 9, "Four-colour palettes for app UI"), then tune.
+Five starter palettes for app UI, two light and three dark. Each is four colours in fixed roles. They are a starting point: drop one in, check it against the rules in `SKILL.md` (section 8, "Four-colour palettes for app UI"), then tune.
 
 ## The four roles
 
@@ -11,11 +11,11 @@ Five starter palettes for app UI, two light and three dark, from janm_ux's reel 
 | `--action` | the one colour for the primary button, active tab, selected chip, key label | same | ~10% |
 | `--glow` | a neighbouring hue for ambience: a hero glow, a second data series, a small badge | same | a few touches |
 
-Note the swap in the second role. In the light palettes the dark colour is the text; cards are white or a lighter tint of `--bg`. In the dark palettes the second colour is a surface one step up from the background (section 4: closer layers are lighter) and the text is plain white.
+Note the swap in the second role. In the light palettes the dark colour is the text; cards are white or a lighter tint of `--bg`. In the dark palettes the second colour is a surface one step up from the background (`dark-mode-and-theming`: closer layers are lighter) and the text is plain white.
 
 ## The five palettes
 
-Hex values are from the creator's caption. OKLCH values are converted here, rounded.
+OKLCH values are converted from the hex, rounded.
 
 | Palette | `--bg` | `--contrast` | Accent 1 | Accent 2 |
 | --- | --- | --- | --- | --- |
@@ -26,13 +26,13 @@ Hex values are from the creator's caption. OKLCH values are converted here, roun
 | **Velvet Orchid** (dark) | Night Violet `#0B0614` · `oklch(14% 0.032 300)` | Amethyst Shade `#1E1430` · `oklch(22% 0.054 298)` | Ultra Violet `#9D4EFF` · `oklch(61% 0.247 299)` | Orchid Pink `#E07FC0` · `oklch(72% 0.143 341)` |
 
 What the numbers show:
-- **The neutrals carry the accent's hue.** Lavender Mist, Midnight Ink and Electric Violet all sit at hue 286 to 295; Charcoal, Smoke Shade and Molten Amber at 63 to 73. Only the chroma differs (about 0.01 to 0.05 for the neutrals). That is section 5's "every grey from one hue", applied to the background and text.
+- **The neutrals carry the accent's hue.** Lavender Mist, Midnight Ink and Electric Violet all sit at hue 286 to 295; Charcoal, Smoke Shade and Molten Amber at 63 to 73. Only the chroma differs (about 0.01 to 0.05 for the neutrals). That is section 4's "every grey from one hue", applied to the background and text.
 - **The dark shade is a small step.** Each dark `--contrast` is about 8 to 11 points of OKLCH lightness above its background, a contrast of only 1.1 to 1.2 to 1. Enough to read as a card, not enough to look like a second colour.
 - **The two accents are neighbours, not opposites.** Accent 2 sits 40 to 70 degrees of hue from accent 1 (violet to pink, lime to aqua, amber to ember, ultra violet to orchid). Mocha Cream instead pairs terracotta with a muted twin of itself. Neighbours keep the screen calm; the contrast comes from accent against neutral.
 
 ## Which accent is the action, and its text colour
 
-Pick the action colour by contrast, not by caption order. In the reel's Velvet Orchid mockup the pink, listed second, is the one on the button.
+Pick the action colour by contrast, not by list order. In Velvet Orchid the pink, listed second, is the one on the button.
 
 | Palette | Action colour | Button text | Contrast | Notes |
 | --- | --- | --- | --- | --- |
@@ -95,7 +95,7 @@ One set of role tokens, five palettes behind a `data-palette` attribute. Compone
 
 ## A screen using the roles
 
-The reel shows the same calm-focus app in each palette. This is that layout rebuilt from the roles above:
+The same calm-focus app layout works for every palette. Built from the roles above:
 
 ```html
 <main class="app" data-palette="acid-lime">
@@ -133,12 +133,8 @@ The reel shows the same calm-focus app in each palette. This is that layout rebu
                inline-size: 100%; padding: 0.9rem; border: 0; border-radius: 999px; }
 ```
 
-Where each role lands, as seen in the reel's mockups:
+Where each role lands:
 - **Action:** the primary button, the selected chip's ring and label, small labels ("Calm score", "Focus · Next block"), the score's trend arrow, the active tab icon. Nothing large.
 - **Glow:** the light behind the hero orb and one unselected chip. Ambience, never an action.
 - **Contrast:** in dark palettes the cards, chips and floating tab bar; in light palettes all text and icons.
 - **Background:** everything else.
-
-## Sources and confidence
-
-janm_ux, *"Amazing color combos for your next UI"*: https://www.facebook.com/share/r/1ESRWMvmdo/ — the five palettes, their names, light or dark labels and hex values come from the creator's caption. The swatch strips and the focus-app mockup were seen in the reel for Mocha Cream, Digital Lavender, Acid Lime and Velvet Orchid; Molten Amber was not caught on screen, so its role mapping follows the others. Where each colour lands on the mockup was read from those frames. The OKLCH values, contrast ratios, role names, tokens and rebuilt layout are this plugin's own.

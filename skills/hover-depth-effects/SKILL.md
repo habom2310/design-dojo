@@ -37,7 +37,7 @@ Easing and duration tokens come from the `motion-principles` skill. Skip hover m
 ```
 
 - Big surfaces need less: 1.01 for a wide panel or a hero image, 1.02 for a card, up to about 1.05 only for small things like an avatar or an icon button.
-- Give text inside a scaled card `backface-visibility: hidden` or `will-change: transform` while hovering if it looks blurry in Chrome, and remove `will-change` afterwards.
+- If text inside a scaled card looks blurry or shakes by a pixel in Chrome, see `motion-principles` ("Stop the one-pixel shake"); `backface-visibility: hidden` on the card also helps.
 - The bigger lifts elsewhere in this skill (avatar group, card stack) are deliberate moments on one element; an everyday grid of cards uses this small scale.
 
 ## 3D tilt with glare
@@ -274,7 +274,6 @@ The same applies to scale effects and the tilt above: the element you listen to 
 
 ## Mobile and tablet notes
 
-- **Card flip:** works on touch as-is, with the whole card as the tap target. Don't also make a flip card swipeable unless the swipe means something different (such as "next card"), or taps and drags will fight. In SwiftUI, `rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))` plus a `scaleEffect` keyframe gives the same turn and lift.
 Phones have no hover, so nothing important may depend on it.
 
 - **Hover scale:** skip on touch, where `:hover` sticks after a tap. Use the press sink from `icon-and-button-feedback` instead (95–97% while pressed). On iPad with a pointer, SwiftUI's `.hoverEffect(.lift)` is the native version of this.
@@ -282,20 +281,5 @@ Phones have no hover, so nothing important may depend on it.
 - **Avatar group:** show names on tap (a popover or sheet listing everyone) instead of on hover.
 - **Card stack:** fan out on tap, or show the cards already fanned on small screens.
 - **Glowing border:** works on touch as-is; it isn't a hover effect. Keep it to one surface per screen, and pause it under reduced motion and Low Power Mode where you can detect it.
+- **Card flip:** works on touch as-is, with the whole card as the tap target. Don't also make a flip card swipeable unless the swipe means something different (such as "next card"), or taps and drags will fight. In SwiftUI, `rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))` plus a `scaleEffect` keyframe gives the same turn and lift.
 - **iPad and tablets with a trackpad or mouse do hover.** On the web, `(any-hover: hover)` catches an attached trackpad even when the primary input is touch. In SwiftUI use `.hoverEffect(.lift)` or `.hoverEffect(.highlight)` on iPadOS; in Compose, `Modifier.hoverable` with an `InteractionSource` for ChromeOS and tablets with a mouse.
-
----
-
-## Sources and confidence
-
-- Charles Liu, *"20 High Craft Transitions AI Won't Do Unless You Ask"* (credits Jakub Antalik as inspiration): https://www.facebook.com/share/r/19kuNJJZxB/
-  - Seen directly in the reel's demos: card stack hover with spring overshoot (#9), organic shimmer edge glow (#15).
-  - From Facebook's automatic summary of the reel (names seen on screen, details not verified frame by frame): 3D tilt (#1), avatar group hover (#8).
-- Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
-  - From the creator's caption: 05 "Card flip: turns 180°, lifts 8% halfway through". That it is a language flashcard is from Facebook's automatic summary. The video did not play in the browser used to read it, so the demo was not seen. The 600 ms duration and the accessibility handling are this plugin's.
-- Charles Liu, *"Taste Test (Can you spot the difference?)"* (IB: Emil Kowalski): https://www.facebook.com/share/r/1CS7p1iE1u/
-  - Seen in the video: test 3, a "Design System" card on hover, A labelled "scale 1.05 · 300ms" (wrong) and B "scale 1.02 · 150ms" (right), with the captions "A grows 5%" and "You want 2%". "Too much for a hover effect" and "the sweet spot" are from Facebook's automatic summary. Tests 1 and 2 are in `motion-principles`. The size guidance for panels and small items is this plugin's.
-- Charles Liu, *"20 Practical Animation Tips (In under 40 seconds)"*: https://www.facebook.com/reel/1687552099422894
-  - Seen in the video's demos: tip 8 "Hover parent, move child" (`.box:hover` vs `.box:hover .box-inner`, "otherwise the hover flickers") and tip 12 "No hover on touch screens" (`:hover { scale: 1.05 }` vs `@media (hover: hover)`, "fingers can't hover"); both rules also in the creator's caption. The card markup and values are this plugin's.
-
-The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

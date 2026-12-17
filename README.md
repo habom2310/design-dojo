@@ -1,6 +1,6 @@
 # Design Dojo
 
-Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules, typography, layout and white space, visual polish details, UX laws, form fields and landing page heroes. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
+Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules, typography, layout and white space, visual polish details, UX laws, form fields and landing page heroes. Each skill turns UI/UX tips into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
 
 ### Web, mobile and tablet
 
@@ -8,7 +8,7 @@ Design Dojo is a Claude Code plugin of UI design skills for **websites and for m
 - **iOS, Android and Flutter apps:** where a technique has a native form, the skill gives SwiftUI, Jetpack Compose and Flutter snippets, and says when the platform's own control already does the job.
 - **Mobile and tablet notes:** each skill ends with what changes on touch screens and tablets: touch target sizes, what replaces hover, safe areas, iOS and Android conventions, haptics, reduced motion, text size and two-pane tablet layouts.
 
-The collection grows as new posts are added. See [SOURCES.md](SOURCES.md) for every post and which skill it fed.
+The collection grows as new tips are added. Timings, easing and colour values are starting points; tune them by eye.
 
 ## Install
 
@@ -66,7 +66,8 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | 60-30-10 colour split with one loud accent (two base colours plus a spark, three accent elements max, blur test), five ready-made four-colour app palettes (two light, three dark), greys tinted toward the brand, OKLCH palettes and gradients, one-hue shade ramps (five shades of a brand colour that never clash), eased scrims, greys from one hue, on-brand status colours, tinted shadows, alpha borders, dark mode layers (background, cards, pop-ups) with Apple-style elevated sheets | "Pick an accent colour for this hero so the CTA pops", "Add a third colour to this two-colour brand", "This dashboard looks cheap, fix the colour balance", "Build a colour palette and dark mode for this app", "Make the modal stand out in dark mode", "Give me a ready-made dark palette for this app", "My blues look off together, fix the shades" |
+| [color-and-palettes](skills/color-and-palettes/SKILL.md) | 60-30-10 colour split with one loud accent (two base colours plus a spark, three accent elements max, blur test, console checks), five ready-made four-colour app palettes (two light, three dark), OKLCH palettes and gradients, one-hue shade ramps (five shades of a brand colour that never clash), alpha borders, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows | "Pick an accent colour for this hero so the CTA pops", "Add a third colour to this two-colour brand", "This dashboard looks cheap, fix the colour balance", "Give me a ready-made dark palette for this app", "My blues look off together, fix the shades" |
+| [dark-mode-and-theming](skills/dark-mode-and-theming/SKILL.md) | Dark mode that isn't light mode flipped: layers that get lighter as they come closer (page, cards, pop-ups), Apple-style elevated colours inside sheets and dialogs, Apple's iOS background values, light alpha borders, light and dark token pairs, Material tonal surfaces, dynamic colour and system bars | "Add dark mode to this app", "Make the modal stand out in dark mode", "My dark theme looks flat, fix the surfaces" |
 
 ### Typography
 
@@ -110,38 +111,9 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 | --- | --- | --- |
 | [launch-checklist](skills/launch-checklist/SKILL.md) | A 17-point pre-launch pass, plus share previews (meta tags, OG image), visible focus rings, no sideways scroll on phones, urgency in words not only red, and app release checks (screen sizes, text size, safe areas, VoiceOver and TalkBack) | "Polish this site before I publish it", "Check my app before I submit it to the store" |
 
-### Coming as new posts arrive
+### Coming next
 
 More landing page sections (pricing, features, testimonials), more layout patterns (grids, adaptive phone and tablet layouts), page, route and app navigation transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
-
-### Sources
-
-- **Reel 1:** Charles Liu, "20 High Craft Transitions AI Won't Do Unless You Ask" (inspired by Jakub Antalik). https://www.facebook.com/share/r/19kuNJJZxB/
-- **Reel 2:** Charles Liu, "10 Niche Design Hacks (In under 50 seconds)". https://www.facebook.com/share/r/1CuFzCVHUr/
-- **Reel 3:** Charles Liu, "is your dark mode just your light mode flipped?" (dark mode layers). https://www.facebook.com/share/r/19H14ADfyG/
-- **Reel 4:** Charles Liu, "17 Design Polish Tips to Give Claude (Before you publish)". https://www.facebook.com/share/r/1A5gPBmDXP/
-- **Reel 5:** UIUXMaestro (made by quanovaai), "Color tips to enhance your hero Section" (60-30-10 colour rule). https://www.facebook.com/share/r/18x3fjECGz/
-- **Reel 6:** Design Motion, "Two colors that match. Then a third one shows up at the same size…" (ratio, accent count, blur test). https://www.facebook.com/share/r/1D65cSWVgF/
-- **Reel 7:** SmartDuke Technologies, "POV: Two colours look good. The third one makes the design unforgettable" (two base colours plus a spark). https://www.facebook.com/share/r/1JpG25nx9w/
-- **Reel 8:** janm_ux, "Amazing color combos for your next UI" (five four-colour light and dark palettes). https://www.facebook.com/share/r/1ESRWMvmdo/
-- **Reel 9:** Motion Ui Interface, "Premium apps aren't faster. They move better." (six app motion details: press, pull to refresh, rolling number, drag to reorder, card expand, success tick). https://www.facebook.com/share/r/1DyLF9Jn5u/
-- **Reel 10:** Motion Ui Interface, "Six details that make apps feel smooth" (add to cart, morphing submit, list load, swipe away, card flip, notification bell). https://www.facebook.com/share/r/193ZjfYuLh/
-- **Reel 11:** Motion Ui Interface, "Six laws. Six side-by-side proofs." (closure, figure-ground, banner blindness, Parkinson's law, connectedness, choice overload). https://www.facebook.com/share/v/18uuvxhtHT/
-- **Reel 12:** Motion Ui Interface, "Six details make iPhone look expensive." (frosted glass, concentric corners, optical centre, tight big type, matched icons, alerts that grow out of the pill). https://www.facebook.com/share/r/1A9P6f3P9q/
-- **Reel 13:** Motion Ui Interface, "Six details you feel but never see." (instant press, springs at damping 0.8, momentum, rubber band, interruptible motion, continuous corners). https://www.facebook.com/share/v/1d1ffGoACC/
-- **Reel 14:** Design Motion, "Six rules for an input field" (label outside, 44px and 16px, focus ring, 3:1 border, errors after blur, right keyboard). https://www.facebook.com/share/r/1RUoYPdxra/
-- **Reel 15:** Charles Liu, "20 Ways to Make Beautiful AI Animations". https://www.facebook.com/share/r/1ENVsLhdEx/
-- **Reel 16:** Charles Liu, "10 underrated tips to unslop your website" (hero section fixes). https://www.facebook.com/share/r/18j7VErY99/
-- **Reel 17:** Charles Liu, "Fix headline text wrap" (no lonely last word in headlines). https://www.facebook.com/share/r/1BvBozaKw1/
-- **Reel 18:** Charles Liu, "Design rule in 10 seconds" (one hue per colour family, OKLCH shade formula). https://www.facebook.com/share/r/1CbgmZWAhH/
-- **Reel 19:** Charles Liu, "Design rule in 30 seconds" (type scale from one base size, line height by size). https://www.facebook.com/share/r/1MAcWm3nRu/
-- **Reel 20:** Charles Liu, "Design Rule in 30 Seconds: Law of Proximity for Event Posters". https://www.facebook.com/share/r/151TbBJxwUi/
-- **Reel 21:** Charles Liu, "Taste Test (Can you spot the difference?)" (IB: Emil Kowalski). https://www.facebook.com/share/r/1CS7p1iE1u/
-- **Reel 22:** Charles Liu, "Fonts that don't look AI-made (part 2)". https://www.facebook.com/share/r/1A7UR3XJYy/
-- **Reel 23:** Charles Liu, "20 Practical Animation Tips (In under 40 seconds)". https://www.facebook.com/reel/1687552099422894
-- **Reel 24:** Design Motion, "Every pixel is filled. The eye has nowhere to start." (five rules for white space). https://www.facebook.com/share/r/1CPapoGS8M/
-
-The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
 ## Repo layout
 
@@ -155,17 +127,12 @@ skills/
     references/        # optional longer examples, demos
 templates/
   SKILL.template.md    # starting point for a new skill
-SOURCES.md             # log of every post and the skills it fed
-CONTRIBUTING.md        # how a new post becomes a skill
+CONTRIBUTING.md        # how a new link becomes a skill
 ```
 
-## Adding a new post
+## Adding a new link
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: log the post in `SOURCES.md`, then extend the skill that already covers its topic. A post becomes a new skill only when it brings a new topic; then add it to the catalog above.
-
-## Credits
-
-All techniques belong to their original creators, credited in each skill and in `SOURCES.md`. This repo only collects and re-explains them as implementation notes.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: check the tip isn't already in a skill, then extend the skill that already covers its topic. A link becomes a new skill only when it brings a new topic; then add it to the catalog above.
 
 ## License
 

@@ -155,7 +155,3 @@ struct MorphSubmit: View {
   }
 }
 ```
-
-## Sources and confidence
-
-Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"*: https://www.facebook.com/share/r/193ZjfYuLh/. The arc, the 500 ms flight, the badge bump and the 260 to 64 px morph are from the creator's caption; the demos were not seen. The code is this plugin's build.

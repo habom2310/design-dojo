@@ -1,11 +1,11 @@
 ---
 name: ux-laws
-description: Named UX laws as screen rules for web and iOS, Android and Flutter apps - closure (next carousel card peeks a third), figure-ground (dim behind a dialog to 2.5:1), banner blindness (key info shouldn't look like ads), Parkinson's law (prefill and autofill), connectedness (join flow steps with a line), choice overload (lead with three options), proximity (gaps between groups 2x those inside). Use when designing or reviewing carousels, modals, forms, checkout, pricing, cards, footers or posters. Not for scrim colour (see oklch-color-and-dark-mode), white space or line length (see layout-and-spacing), sheet animation (see overlay-and-loading-transitions) or single text fields (see form-input-fields).
+description: Named UX laws as screen rules for web and iOS, Android and Flutter apps - closure (next carousel card peeks a third), figure-ground (dim behind a dialog to 2.5:1), banner blindness (key info shouldn't look like ads), Parkinson's law (prefill and autofill), connectedness (join flow steps with a line), choice overload (lead with three options), proximity (gaps between groups 2x those inside). Use when designing or reviewing carousels, modals, forms, checkout, pricing, cards, footers or posters. Not for scrim colour (see color-and-palettes), white space or line length (see layout-and-spacing), sheet animation (see overlay-and-loading-transitions) or single text fields (see form-input-fields).
 ---
 
 # UX laws for screens
 
-Each law below is a habit of how people see and decide, with the screen rule it leads to and code that follows the rule. They are about layout and flow, not motion: timings and scrim colours come from `motion-principles` and `oklch-color-and-dark-mode`.
+Each law below is a habit of how people see and decide, with the screen rule it leads to and code that follows the rule. They are about layout and flow, not motion: timings and scrim colours come from `motion-principles` and `color-and-palettes`.
 
 | Law | Screen rule | Number to aim for |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ dialog::backdrop,
 </script>
 ```
 
-Check the number on your own colours: measure the contrast of body text behind the scrim. A dark theme needs a darker or more opaque scrim because the page is already dark, and the dialog itself should be a lighter layer than the page (see dark mode layers in `oklch-color-and-dark-mode`). Fade the scrim in with the dialog using the tokens in `overlay-and-loading-transitions`.
+Check the number on your own colours: measure the contrast of body text behind the scrim. A dark theme needs a darker or more opaque scrim because the page is already dark, and the dialog itself should be a lighter layer than the page (see `dark-mode-and-theming`). Fade the scrim in with the dialog using the tokens in `overlay-and-loading-transitions`.
 
 Native apps: iOS sheets and alerts, Material dialogs and `ModalBottomSheet`, and Flutter's `showDialog` and `showModalBottomSheet` all dim the background already. Use them, and only darken the scrim if the content behind still competes:
 
@@ -409,20 +409,3 @@ For a spacing scale that makes the 2x rule easy, how much of a screen to leave e
 - **Choice overload:** on phones, show one recommended option fully and the others as compact rows; on tablets the three-column plan layout fits in landscape, two columns in portrait.
 - **Proximity:** phones have less room, so shrink both gaps together and keep the ratio (for example 4 and 16 instead of 8 and 24) rather than cutting only the outer one. At the largest text sizes, check the groups still read apart; on tablets in landscape, the extra width can put groups side by side in columns instead of stacking them.
 - **Touch targets:** every card, step and option stays at least 44×44 pt (iOS) or 48×48 dp (Android).
-
----
-
-## Sources and confidence
-
-- Motion Ui Interface (@motion_ui_interface), *"Six laws. Six side-by-side proofs."* (Facebook reel, "six more" UX laws): https://www.facebook.com/share/v/18uuvxhtHT/
-  - From the creator's caption: the six laws, their one-line rules and their numbers (0% vs 32% visible; 17.4:1 to 2.5:1; 30 keys to 7; 3% vs 30% bought).
-  - Not seen: the video did not play in the browser used, so the side-by-side screens themselves were not watched.
-  - This plugin's own: the scrim value that reaches 2.5:1, the code, the native snippets, and the note on the jam study's mixed replication.
-
-- Charles Liu, *"Design Rule in 30 Seconds: Law of Proximity for Event Posters"* (Facebook reel, IB: Rabin Dhungel and uxplaybook.org): https://www.facebook.com/share/r/151TbBJxwUi/ (section 7, proximity)
-  - From the creator's caption: even gaps read as one block; keep space inside a group tight (a date and its time, a label and its field) and space between groups at least 2x that; works on forms, cards, footers and slides.
-  - Seen in the video (muted): the evenly spaced "Two Pianos" poster with date, time and venue tiles, then the grouped version.
-  - From the platform's automatic summary: grouping performers, date and time, and venue into clusters.
-  - This plugin's own: the token values, the squint check, the heading and divider advice, the code and the native snippets.
-
-The build steps and exact numbers are this plugin's interpretation, meant as starting points.

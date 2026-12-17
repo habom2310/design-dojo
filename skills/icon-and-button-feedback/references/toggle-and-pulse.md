@@ -63,7 +63,3 @@ Native: the system switches (SwiftUI `Toggle`, Compose `Switch`, Flutter `Switch
 ```
 
 Re-trigger it the same way as the knob (remove the class, read `offsetWidth`, add it back). Pair it with a light success haptic in apps (see Mobile and tablet notes in the skill). In SwiftUI, `.symbolEffect(.pulse, value:)` or `.bounce` on an SF Symbol does a similar one-off; in Compose and Flutter, draw the ring behind the button with an animated radius and alpha.
-
-## Source
-
-Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/ — tips 5 "Stretch moving knobs 12%" and 8 "Pulse to confirm success". Both names were seen in the video; neither demo was caught, so the switch sizes, timings, ring size and code are this plugin's.

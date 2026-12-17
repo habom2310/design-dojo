@@ -1,6 +1,6 @@
 # Shade ramps: one hue, five shades
 
-From Charles Liu's reel *"Design rule in 10 seconds"* (see Sources in `SKILL.md`). Load this file when someone needs light-to-dark shades of one brand colour (button fills, selected rows, chips, badges), or when a set of blues, greens or any one colour "look fine alone but off together".
+Load this file when someone needs light-to-dark shades of one brand colour (button fills, selected rows, chips, badges), or when a set of blues, greens or any one colour "look fine alone but off together".
 
 ## The rule
 
@@ -8,9 +8,9 @@ From Charles Liu's reel *"Design rule in 10 seconds"* (see Sources in `SKILL.md`
 
 **Rule of thumb:** every shade of one colour family keeps the **same hue**. Only lightness steps, and chroma follows it in a fixed step. If two shades of "the same" colour differ in OKLCH hue by more than a few degrees, pick one hue and redraw the other.
 
-## The shade formula from the reel
+## The shade formula
 
-The reel shows it as a card titled "Shade formula (OKLCH)":
+For a blue at hue 235°:
 
 | Shade | L | C | H |
 | --- | --- | --- | --- |
@@ -20,11 +20,11 @@ The reel shows it as a card titled "Shade formula (OKLCH)":
 | 4 | 0.621 | start + 0.06 | 235° |
 | 5 (darkest) | 0.518 | start + 0.08 | 235° |
 
-- **Hue:** 235°, "keep this consistent!"
+- **Hue:** 235° on every shade; keep it fixed.
 - **Lightness:** −0.103 between shades.
 - **Chroma:** +0.02 with each darker shade.
 
-The card doesn't print the starting chroma. A start of **0.03** reproduces the swatches in the reel closely and keeps all five inside sRGB, so it is used below (this plugin's estimate, not the creator's number).
+Pick the starting chroma for your colour. For this blue, a start of **0.03** gives even, believable swatches and keeps all five inside sRGB, so it is used below.
 
 ```css
 :root {
@@ -87,7 +87,7 @@ Hues within about 5° of each other read as one family. A shade 15° or more awa
 
 ## Ask Claude for a ramp
 
-The creator's tip is to hand the formula over as is. A prompt that works:
+Hand the formula over as is. A prompt that works:
 
 > Make 5 shades of my brand colour in OKLCH. Keep hue at 235. Start at L 0.930 and lower L by 0.103 per shade. Start chroma at 0.03 and raise it by 0.02 per darker shade. Give CSS variables and hex, and the contrast of each against white.
 

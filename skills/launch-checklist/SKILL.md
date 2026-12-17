@@ -57,7 +57,7 @@ Keep important content of the image away from the edges (chat apps crop it), and
 }
 ```
 
-The ring needs 3:1 contrast against what's around it. Check by tabbing through every page once, including menus and dialogs, and make sure focus never lands on something hidden.
+The ring needs 3:1 contrast against what's around it (the field version, with colour values, is in `form-input-fields`). Check by tabbing through every page once, including menus and dialogs, and make sure focus never lands on something hidden.
 
 ## Nothing scrolls sideways
 
@@ -101,7 +101,7 @@ Test at 320px wide. Don't hide the problem with `overflow-x: hidden` on body alo
 .status--danger { color: var(--danger); }
 ```
 
-The same goes for form errors (say what's wrong next to the field), required fields, chart series (add labels or patterns) and online/offline dots.
+The same goes for form errors (said next to the field, see `form-input-fields`), required fields, chart series (add labels or patterns) and online/offline dots.
 
 ---
 
@@ -112,19 +112,19 @@ Run every item over each page. The skill in brackets has the fix.
 1. Each section starts on one or two left edges, not five. (`visual-polish-details`)
 2. Real title, description and preview image when the link is shared. (this skill)
 3. Animations run smoothly; video loops are 24 fps or more. (`motion-principles`)
-4. All greys come from one hue. (`oklch-color-and-dark-mode`)
+4. All greys come from one hue. (`color-and-palettes`)
 5. No button label wraps onto two lines. (`visual-polish-details`)
-6. Gradient fades and scrims have no hard line. (`oklch-color-and-dark-mode`)
+6. Gradient fades and scrims have no hard line. (`color-and-palettes`)
 7. Codes, keys and IDs use slashed zeros. (`visual-polish-details`)
 8. Overlapping items fade as a group. (`motion-principles`)
 9. Active highlights stick out; the text stays on its edge. (`visual-polish-details`)
-10. Every colour, including success and error, comes from the design system. (`oklch-color-and-dark-mode`)
+10. Every colour, including success and error, comes from the design system. (`color-and-palettes`)
 11. Tabbing shows a visible focus ring everywhere. (this skill)
 12. Nothing scrolls sideways at 320px. (this skill)
 13. No thin weights on small text. (`visual-polish-details`)
 14. Urgent states are said in words and icons, not only in red. (this skill)
 15. Full-screen heroes use `100svh`. (`visual-polish-details`)
-16. Shadows on coloured surfaces are tinted, not grey. (`oklch-color-and-dark-mode`)
+16. Shadows on coloured surfaces are tinted, not grey. (`color-and-palettes`)
 17. Quote marks hang outside the text edge. (`visual-polish-details`)
 
 On a landing page or an app's welcome screen, also run the ten hero checks in `landing-page-sections` (eyebrow badge, borders, status dots, one primary action, spacing, backdrop, grain, live product shot, entrance order, parallax).
@@ -139,17 +139,6 @@ Most of the 17 points apply to apps too (alignment, greys, wrapping buttons, red
 - **Text size:** the largest Dynamic Type / font-scale setting. Labels wrap or the layout reflows; nothing is cut off with "…" that matters.
 - **Safe areas:** no content under the notch, Dynamic Island, home indicator or Android gesture bar, in both orientations.
 - **Screen readers:** every icon button has a label in VoiceOver and TalkBack, and the reading order follows the screen. This is the app version of the focus-ring check.
-- **Touch targets:** 44×44 pt (iOS) and 48×48 dp (Android) at minimum.
-- **Dark mode and reduced motion:** switch both on in system settings and walk through every screen.
+- **Touch targets:** 44×44 pt (iOS) and 48×48 dp (Android) at minimum (how to grow a small icon's hit area: `visual-polish-details`, section 17).
+- **Dark mode and reduced motion:** switch both on in system settings and walk through every screen (dark surfaces: `dark-mode-and-theming`; reduced motion: `motion-principles`).
 - **The share preview's app twin:** app icon at every size, launch screen, and store screenshots that show the real UI, instead of Open Graph tags. A mobile web app still needs the tags plus `theme-color` and an `apple-touch-icon`.
-
----
-
-## Sources and confidence
-
-- Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/
-  - Seen directly: all 17 tip names in the reel's on-screen list, and before/after demos for tips 2 (a link preview showing "Create Next App" vs a real title, pitch and photo), 11 (tabbing through a form with no visible focus), 12 (a long Wikipedia URL that makes a phone page wiggle vs one that wraps) and 14 (a red "Due Aug 9" vs "⚠ Past due" with "Pay now").
-  - From the platform's automatic summary: the full list of names in order.
-  - The creator offers his own "polish skill" by comment; this skill was written independently from the reel, not from that file.
-
-The build steps, numbers and code are this plugin's interpretation, meant as starting points.

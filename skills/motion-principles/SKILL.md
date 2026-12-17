@@ -14,8 +14,8 @@ These are the defaults that make small transitions feel designed instead of gene
 3. **Exits are about 20% shorter than entries** (a 250 ms entry leaves in 200 ms). The user already knows what is leaving. Go as low as half for tiny things like tooltips, never longer than the entry.
 4. **Soft = opacity + small blur + a few pixels of movement.** A `blur(4px)` plus 4–8 px of travel is what separates a "crafted" transition from a plain opacity fade. Keep travel small; big slides feel cheap. Even 2 px of blur fixes a cross-fade that still feels off, such as two icons swapping where you briefly see both.
 5. **No bounce on everyday UI.** Menus, buttons, rows, settings and dialogs settle without overshoot. Keep a visible bounce for moments that mean something (a card fanning out, a success state, a like), and use the springy curve or a real spring only there.
-6. **One motion per event.** When a container already moves in (a sidebar, drawer, sheet or panel), its contents arrive with it. Don't also fade or stagger the links inside: the second animation only starts once the first is under way, so the user waits for both. Stagger is for lists that appear on their own (see rule 7).
-7. **Stagger related items by 30–50 ms** (digits, words, menu and list rows, avatars; 30 ms is plenty for rows). A small cluster of 3–5 actions fanning out can use about 70 ms (Motion's `stagger(0.07)`), so the eye follows them in order instead of seeing one block appear. More than ~80 ms per item starts to feel slow.
+6. **One motion per event.** When a container moves in, its contents ride with it; don't also fade or stagger what's inside. Details and code in "One motion per event" below.
+7. **Stagger by item size, and cap it.** Small items (digits, words, one-line menu and list rows, avatars) 30–50 ms apart; tall rows, cards and a cluster of 3–5 actions fanning out about 70 ms (Motion's `stagger(0.07)`); a few big hero blocks 80–120 ms. Past that it feels slow. Cascade only the first 6 to 8 items and let the rest arrive with the last one. Stagger is for things that appear on their own, never for the contents of a moving container (rule 6). Component recipes: list rows in `overlay-and-loading-transitions`, hero blocks in `landing-page-sections`, digits and words in `text-and-number-motion`.
 8. **Always respect reduced motion.** Wrap movement and blur in `prefers-reduced-motion: no-preference` and fall back to a short opacity change.
 9. **Animate cheap properties.** Prefer `transform`, `opacity`, `filter` and `clip-path`. Avoid animating `width`, `height`, `top`, `left` unless you use FLIP or a layout animation library.
 
@@ -71,8 +71,10 @@ Groups in Motion: `animate(".action", { opacity: [0, 1], scale: [0.95, 1] }, { d
 .soft-exit  { animation: soft-out calc(var(--dur-m) * 0.8) var(--ease-out) both; }  /* 20% shorter, still ease-out */
 
 @media (prefers-reduced-motion: reduce) {
-  .soft-enter, .soft-exit { animation-name: fade-only; }
-  @keyframes fade-only { from { opacity: 0; } to { opacity: 1; } }
+  .soft-enter { animation-name: fade-only-in; }
+  .soft-exit  { animation-name: fade-only-out; }
+  @keyframes fade-only-in  { from { opacity: 0; } }
+  @keyframes fade-only-out { to   { opacity: 0; } }
 }
 ```
 
@@ -208,7 +210,7 @@ Keep the gentler `--ease-spring` cubic-bezier for small pops (likes, badges). Us
 
 ## Interruptible: turn around mid-move, never wait
 
-**Looks like:** you open a drawer, change your mind half-way and close it, and it turns around right where it is. In a cheap UI the drawer finishes opening, or the tap is ignored, and you wait (the reel's example: 180 ms) before it obeys.
+**Looks like:** you open a drawer, change your mind half-way and close it, and it turns around right where it is. In a cheap UI the drawer finishes opening, or the tap is ignored, and you wait (180 ms, say) before it obeys.
 
 **Rule of thumb:** every animation can be stopped or reversed at any moment, starting from where the thing is *now* and, for springs, keeping its current speed. Never block input while something animates.
 
@@ -399,17 +401,3 @@ The same tokens, in native terms:
 - **Phones feel motion more:** on a small screen a 300 ms slide covers a large part of the view. Keep travel short and durations at the low end of each range; tablets can use the same values as desktop.
 - **React Native:** `AccessibilityInfo.isReduceMotionEnabled()`; Reanimated's `withSpring` and `withTiming` take the same numbers.
 - **Hardware keyboards on iPad and Android tablets:** arrow-key and Tab focus moves should jump straight to the next item, as on the web. Keep animated highlights for touch and pointer.
-
-## Sources and confidence
-
-From the "shared recipe" that ties together Charles Liu's reel *"20 High Craft Transitions AI Won't Do Unless You Ask"* (inspired by Jakub Antalik): https://www.facebook.com/share/r/19kuNJJZxB/. The timing and easing numbers are starting points chosen to match the reel, not values stated in it; tune them by eye.
-
-Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 3 (24 fps or more) and 8 (fade overlaps as a group). Both tip names and their before/after demos (a 10 fps vs 60 fps hero; an avatar row where fading each face reveals the overlaps) were seen in the reel. The build steps and code are this plugin's interpretation.
-
-Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/ — 02 springs ("damping 0.8, a 1.5% overshoot, then it settles") and 05 interruptible ("turns around mid-move, no 180 ms wait") are from the creator's own caption. The video did not play in the browser used to read it, so the without-and-with demos were not seen. The overshoot maths, the `linear()` curve, the small spring function and the native values are this plugin's.
-
-Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/ — 1 (ease-out for entrances, ease-in vs ease-out at 250 ms), 6 (stagger as details settle: badge trails by 50 ms), 7 (arcs: straight line vs a 32 px arc), 9 (ease-in-out for moves: linear vs ease-in-out at 300 ms), 13 (no bounce on everyday UI: underdamped wobble vs no overshoot), 15 (make exits 20% shorter), 16 (overlap old and new states: out, blank beat, in vs enter and exit overlap) and 17 (masks for reveals and colour: fade and crossfade vs clip content and mask text, on a Notes / Files control). All tip names and the before/after labels were seen in the video, except the demo for 15 (name only). The code and native snippets are this plugin's. Its other tips are in `overlay-and-loading-transitions`, `icon-and-button-feedback` and `gesture-and-drag-motion`.
-
-Charles Liu, *"Taste Test (Can you spot the difference?)"* (IB: Emil Kowalski): https://www.facebook.com/share/r/1CS7p1iE1u/ — test 1 ("Added to cart" toast: ease-out vs ease-in; "anything entering or exiting the screen should use ease-out so it feels snappy") and test 2 (an Acme dashboard sidebar whose links fade in one by one after the panel slides in vs links that arrive with the panel; "the extra wait … just feels annoying"). The A/B demos, the answers and the on-screen captions were seen in the video, which played muted; the spoken reasons are from Facebook's automatic summary. This reel changed the plugin's default exit easing from ease-in to ease-out. The code is this plugin's. Test 3 is in `hover-depth-effects`.
-
-Charles Liu, *"20 Practical Animation Tips (In under 40 seconds)"*: https://www.facebook.com/reel/1687552099422894 — 5 (keep animations fast: a select at 400 ms vs 180 ms, aim under 300 ms), 6 (no animation on key presses), 7 (don't animate frequent UI: an inbox list, "it gets annoying fast"), 13 (custom easing, `cubic-bezier(0.645, 0.045, 0.355, 1)`), 14 (2 px of blur between icons), 15 (stagger a group: `delay: 0` vs `stagger(0.07)` on four buttons), 16 (swap in place: `mode: "sync"` vs `"popLayout"`, "otherwise the icon jumps"), 17 (arcs), 18 (scale and shadow mid-air: `scale: [1, 1.3, 1]`) and 20 (fix shaky animations: `will-change: auto` vs `transform`, "it jumps by a pixel"). All 20 tip names were seen in the video; the before/after demos for 5, 7, 14, 15, 16, 18 and 20 were seen; every tip's rule and values are also in the creator's own caption. The keyboard switch, the quart comparison, the lift keyframes and the layer advice are this plugin's. Tips 1, 2, 10, 11 and 19 repeat rules already here or in `icon-and-button-feedback` and `text-and-number-motion`; the rest are in `overlay-and-loading-transitions`, `hover-depth-effects` and `visual-polish-details`.

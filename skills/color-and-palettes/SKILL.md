@@ -1,9 +1,11 @@
 ---
-name: oklch-color-and-dark-mode
-description: Colour and theming rules for web and iOS/Android/Flutter apps - the 60-30-10 split (two base colours plus one spark accent, three accents max, blur test), ready-made four-colour app palettes, OKLCH palettes, one-hue shade ramps and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and dark mode where closer layers are lighter (Apple elevated sheets, Material surfaces). Use when choosing a palette, brand shades, colour combo, accent or third colour, tokens, theme, dark mode, greys or shadows, or when a screen looks cheap, busy or muddy or one colour's shades clash. Not for animated colour effects (see hover-depth-effects).
+name: color-and-palettes
+description: Colour rules for web and iOS/Android/Flutter apps - the 60-30-10 split (two base colours plus one spark accent, three accents max, blur test), ready-made four-colour app palettes, OKLCH palettes, one-hue shade ramps and gradients, alpha borders, eased scrims, greys from one hue tinted toward the brand, on-brand status colours and tinted shadows. Use when choosing a palette, brand shades, colour combo, accent or third colour, colour tokens, greys or shadows, or when a screen looks cheap, busy or muddy or one colour's shades clash. Not for dark mode surfaces or light/dark themes (see dark-mode-and-theming) or animated colour effects (see hover-depth-effects).
 ---
 
-# Colour: OKLCH, proportion and dark mode
+# Colour and palettes: OKLCH and proportion
+
+How to pick, mix and balance colours. How they stack into surfaces in a dark theme is in `dark-mode-and-theming`.
 
 ---
 
@@ -75,98 +77,9 @@ Use a see-through border instead of a solid hex so it sits naturally on any back
 .card { border: 1px solid var(--border); }
 ```
 
-The same idea works for dividers, input outlines and subtle hover backgrounds (`rgb(0 0 0 / 0.04)`).
+The same idea works for dividers, input outlines and subtle hover backgrounds (`rgb(0 0 0 / 0.04)`). Border strength per layer in a dark theme is in `dark-mode-and-theming`.
 
-## 4. Dark mode depth: lighter means closer
-
-A dark theme is not the light theme flipped. Inverting light mode turns white cards on a pale grey page into near-black cards on a near-white-turned-black page, and every layer ends up the same flat dark. Shadows barely show on dark backgrounds either, so a dark theme needs its own rule for depth: **the closer a layer sits to the user, the lighter its background.**
-
-Think in three layers:
-
-| Layer | Examples | Dark mode | Light mode |
-| --- | --- | --- | --- |
-| Background | page, app shell | darkest | light grey or white |
-| Cards | grouped lists, panels, tiles | a step lighter | white, often with a soft shadow |
-| Pop-ups | sheets, dialogs, menus, popovers, toasts | lightest | white with a stronger shadow |
-
-Light mode shows depth mostly with shadow; dark mode shows it mostly with lightness. That's why the two themes need separate tokens rather than one inverted from the other.
-
-```css
-:root {
-  /* light: depth from shadow */
-  --surface-0: oklch(96.5% 0.004 270);   /* page, pale grey */
-  --surface-1: oklch(100% 0 0);          /* cards, white */
-  --surface-3: oklch(100% 0 0);          /* pop-ups, white */
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06);
-  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.14);
-  --border: rgb(0 0 0 / 0.08);
-}
-:root[data-theme="dark"] {
-  /* dark: depth from lightness */
-  --surface-0: oklch(18% 0.005 270);     /* page (about #141417) */
-  --surface-1: oklch(22% 0.006 270);     /* cards */
-  --surface-2: oklch(26% 0.007 270);     /* raised cards, sidebars */
-  --surface-3: oklch(30% 0.008 270);     /* menus, popovers, dialogs, sheets */
-  --shadow-1: none;
-  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.5);
-  --border: rgb(255 255 255 / 0.10);
-}
-body    { background: var(--surface-0); }
-.card   { background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow-1); }
-.menu,
-.dialog,
-.sheet  { background: var(--surface-3); box-shadow: var(--shadow-3); }
-```
-
-Keep a tiny, consistent chroma and hue in the greys (as above) so the dark theme feels intentional rather than flat black. Steps of about 4% L are visible without looking banded.
-
-### Elevated context: the whole stack moves up when something opens on top
-
-Apple's dark mode uses two sets of background colours, *base* and *elevated*. When a sheet, popover or modal opens, everything inside it switches to the elevated set, so the sheet's own page, cards and inner fields all sit one step lighter than the screen behind it. The sheet reads as closer without needing a heavy shadow, and its inner cards still stand out from the sheet itself.
-
-Do the same on the web by re-pointing the tokens inside any overlay. Components keep using `--surface-0/1/2`; the overlay changes what those mean:
-
-```css
-:root[data-theme="dark"] [data-elevated],
-:root[data-theme="dark"] dialog,
-:root[data-theme="dark"] [popover] {
-  --surface-0: oklch(26% 0.007 270);  /* the sheet's own background */
-  --surface-1: oklch(30% 0.008 270);  /* cards inside the sheet */
-  --surface-2: oklch(34% 0.009 270);  /* fields and rows inside those cards */
-}
-dialog, [popover], .sheet { background: var(--surface-0); }
-```
-
-```html
-<div class="sheet" data-elevated>
-  <h2>Software update</h2>
-  <div class="card">A new version is ready to install.</div>
-</div>
-```
-
-Stacked overlays (a menu opened from inside a dialog) can nest another `[data-elevated]` step, but two levels is usually enough.
-
-### Reference: Apple's iOS background layers
-
-Handy when a design should feel at home next to iOS, or as a sanity check for your own steps. Base values are from Apple's published system colours; the elevated values are the ones commonly reported for iOS and match Apple's gray scale, so check Apple Design Resources if you need them exact.
-
-| Role | Light | Dark, base | Dark, elevated |
-| --- | --- | --- | --- |
-| Background (`systemBackground`) | `#FFFFFF` | `#000000` | `#1C1C1E` |
-| Cards / grouped content (`secondarySystemBackground`) | `#F2F2F7` | `#1C1C1E` | `#2C2C2E` |
-| Content inside cards (`tertiarySystemBackground`) | `#FFFFFF` | `#2C2C2E` | `#3A3A3C` |
-
-For grouped screens like iOS Settings the light theme flips the first two (`systemGroupedBackground` is `#F2F2F7` and the cards are white), while dark mode still steps from black to `#1C1C1E` to `#2C2C2E`. In the web tokens above, prefer a near-black page over pure `#000000` unless you are targeting OLED and true-black on purpose.
-
-### Checklist for a dark theme
-
-- Page darkest, cards lighter, pop-ups lightest; never the same grey for two layers that overlap.
-- Anything opened on top switches to the elevated set.
-- Borders are light alpha (`rgb(255 255 255 / 0.08–0.12)`), not dark lines.
-- Text still meets contrast on the lightest surface, not only on the page.
-- Test with the overlay open over a busy screen; if the sheet blends in, raise its step before adding shadow.
-
-## 5. Every grey from one hue
+## 4. Every grey from one hue
 
 **Looks like:** text, borders, dividers and button fills that feel like one family. A cool slate text colour next to a warm beige divider and a neutral grey button is a common sign of a generated UI.
 
@@ -187,7 +100,7 @@ For grouped screens like iOS Settings the light theme flips the first two (`syst
 
 Search the stylesheet for stray `#ccc`, `gray`, `slate-*` or `zinc-*` values mixed with `stone-*` and swap them for this scale. On a tinted section, derive the greys from the section's own hue.
 
-**Tint toward the brand, a little.** A pure neutral like `#18181B` (`oklch(21% 0.006 286)`) next to a teal accent feels pasted together. Pull a few percent of the accent's hue into the neutrals and the surfaces start to belong to it: `#16201F` is about the same lightness with a trace of teal in it (`oklch(23% 0.014 189)`, labelled "4% teal" in the post). Nobody reads it as teal; the screen just feels on purpose. Warm brands get warm greys, cool brands cool ones.
+**Tint toward the brand, a little.** A pure neutral like `#18181B` (`oklch(21% 0.006 286)`) next to a teal accent feels pasted together. Pull a few percent of the accent's hue into the neutrals and the surfaces start to belong to it: `#16201F` is about the same lightness with a trace of teal in it (`oklch(23% 0.014 189)`, about "4% teal"). Nobody reads it as teal; the screen just feels on purpose. Warm brands get warm greys, cool brands cool ones.
 
 ```css
 :root {
@@ -202,7 +115,7 @@ Search the stylesheet for stray `#ccc`, `gray`, `slate-*` or `zinc-*` values mix
 
 Keep the chroma tiny (about 0.01 to 0.02 in dark themes). Past that the greys read as coloured, and the accent loses its job of being the only colour on screen.
 
-## 6. Eased gradients for fades
+## 5. Eased gradients for fades
 
 **Looks like:** a dark scrim behind a hero title (or a fade at the edge of an image) that melts away with no visible edge. A two-stop linear fade leaves a hard line where it stops.
 
@@ -226,7 +139,7 @@ Keep the chroma tiny (about 0.01 to 0.02 in dark themes). Past that the greys re
 
 Keep the scrim colour as a darker version of the image's own tone (not pure black) so the fade doesn't look grey. Check text contrast at its lightest point.
 
-## 7. Semantic colours in your palette
+## 6. Semantic colours in your palette
 
 **Looks like:** success and error states that still read as green and red but sit in the same mood as the rest of the screen, instead of bright default `#22c55e` and `#ef4444` pasted on top.
 
@@ -246,7 +159,7 @@ Keep the scrim colour as a darker version of the image's own tone (not pure blac
 
 When the project already has a design system, use its tokens for every colour, including states, rather than adding new hex values. Never rely on colour alone to carry the state: pair it with an icon and words (see `launch-checklist`).
 
-## 8. Tint shadows with the surface colour
+## 7. Tint shadows with the surface colour
 
 **Looks like:** a card on a coloured background whose shadow looks like a deeper shade of that background. A black or grey shadow on a coloured surface looks dirty.
 
@@ -264,7 +177,7 @@ When the project already has a design system, use its tokens for every colour, i
 With relative colour syntax you can derive it from any background token: `oklch(from var(--section-bg) calc(l - 0.25) calc(c + 0.02) h / 0.3)`. On white or very light grey, a neutral shadow is fine.
 
 
-## 9. Colour proportion: 60-30-10
+## 8. Colour proportion: 60-30-10
 
 A palette is not only which colours, but how much of each. Give one colour most of the screen, a second colour a clear supporting share, and keep the third, loudest colour rare. **60% main, 30% second, 10% loud.** The 10% does the work: because it's scarce, the eye goes straight to it.
 
@@ -276,7 +189,7 @@ A palette is not only which colours, but how much of each. Give one colour most 
 
 Count by visible area, not by how many tokens use a colour. A full-bleed background in the main colour can be most of the 60 on its own, while the loud colour may appear on only three or four small things.
 
-Three hero sections shown in the post, as worked examples:
+Three hero sections as worked examples:
 
 | Feel | Main 60% | Second 30% | Loud 10% | Loud used on |
 | --- | --- | --- | --- | --- |
@@ -284,9 +197,9 @@ Three hero sections shown in the post, as worked examples:
 | Bold event poster (summer festival) | cobalt blue | snow white | acid lime `#D6FF3D` | "early bird" sticker, ticket button, date highlights |
 | Dark SaaS app (notes app) | midnight black | electric blue `#2F6BFF` | sunset orange | "Try free" and "Get started" buttons, a small label |
 
-The three hex values in code were read from the post; the other colours are named only, so choose your own values for those.
+Only three colours have hex values; the others are named only, so choose your own values for those.
 
-Notice the third row: in a dark theme the main 60% is the dark surface, and the rules from section 4 still apply inside it.
+Notice the third row: in a dark theme the main 60% is the dark surface, and the surface steps in `dark-mode-and-theming` still apply inside it.
 
 ### As tokens
 
@@ -339,7 +252,7 @@ In a product UI the three roles are usually two neutrals and one accent, not thr
 | Role | Dark dashboard example | Share |
 | --- | --- | --- |
 | Main | page background, darkest neutral | 60% |
-| Second | cards and sidebar, a lighter neutral (section 4's surface step) | 30% |
+| Second | cards and sidebar, a lighter neutral (a surface step from `dark-mode-and-theming`) | 30% |
 | Loud | one accent, here teal: the "New report" button and the latest bar in the chart | 10% |
 
 The accent goes only where an action or the newest data is. Everything else, including icons, chart bars and borders, stays in the neutrals.
@@ -380,27 +293,7 @@ A music player example: title, heart, progress bar, shuffle, previous, play and 
 .player__progress  { accent-color: var(--accent); }
 ```
 
-Paste into the console to count accent-coloured elements on screen:
-
-```js
-((accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) => {
-  const probe = Object.assign(document.createElement('i'), { style: `color:${accent}` });
-  document.body.append(probe);
-  const rgb = getComputedStyle(probe).color; probe.remove();
-  const hits = [...document.querySelectorAll('body *')].filter(el => {
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return false;
-    const cs = getComputedStyle(el);
-    const inherited = el.parentElement && getComputedStyle(el.parentElement).color === rgb;
-    return cs.backgroundColor === rgb || cs.borderTopColor === rgb && cs.borderTopWidth !== '0px'
-      || cs.fill === rgb || cs.stroke === rgb || (cs.color === rgb && !inherited);
-  });
-  hits.forEach(el => el.style.outline = '2px dashed magenta');
-  console.log(hits.length, 'accent elements on screen', hits);
-})();
-```
-
-It outlines each hit in magenta. Aim for three or fewer per screen; text that inherits the accent from its parent is counted once.
+A console check that outlines every accent-coloured element is in [references/colour-checks.md](references/colour-checks.md). Aim for three or fewer per screen.
 
 ### The blur test
 
@@ -429,9 +322,9 @@ A quick way to reach a 60-30-10 palette is to build it in two steps. First find 
 3. **Spend the spark on three or four small things.** One word of the headline, the primary button, one badge or sticker, one graphic touch (an arrow, a glow behind the product). Nothing else.
 4. **Swap the spark to change the mood.** Keep the base pair and try other sparks; the same layout reads energetic, trustworthy or playful depending on that one colour.
 
-Three worked examples from the post. Each shows the hero with only the base pair first, then again with the spark added:
+Three worked examples. Each shows the hero with only the base pair first, then again with the spark added:
 
-| Brand | Base pair (main / text) | Spark | Spark used on | Mood the post names |
+| Brand | Base pair (main / text) | Spark | Spark used on | Mood |
 | --- | --- | --- | --- | --- |
 | Running club | clay red `#C15334` / bone white `#F2E8DC` | acid green `#B6FF2E` | second headline word, round "new" badge, primary button, a hand-drawn arrow | unstoppable |
 | Fintech card | midnight navy `#0A0D20` / ice blue `#DCEBFF` | hot coral `#FF5C7A` | last headline word, "open an account" and "get the app" buttons, a small status pill, a soft glow behind the card | bold and trustworthy |
@@ -493,7 +386,7 @@ Two of the three base pairs are one hue at two lightnesses (navy and ice blue, p
 Check contrast before you ship it:
 - **Text on the spark:** use whichever base colour reads better. On the coral above, navy gives about 6.5:1 and white only about 3:1. Lime and lemon need dark text.
 - **The spark as a headline word:** fine as large display type when the sentence still reads without it. Lemon on bubblegum pink is only about 2:1, so in that hero it works as a loud word next to cherry-red words, not for anything people must read.
-- **The base pair itself:** the post's pairs are tuned for big display type (clay red and bone white about 3.8:1, cherry on pink about 2.8:1). Put body text on a higher-contrast pair, such as the dark base colour on a light panel.
+- **The base pair itself:** these pairs are tuned for big display type (clay red and bone white about 3.8:1, cherry on pink about 2.8:1). Put body text on a higher-contrast pair, such as the dark base colour on a light panel.
 
 ### Four-colour palettes for app UI
 
@@ -516,63 +409,9 @@ Five tested starters with hex and OKLCH values, contrast checks, a `data-palette
 
 ### Quick check: measure the split
 
-Paste into the browser console on a finished page to estimate how much of the visible screen each role covers. It samples a grid of points and reads the topmost background or text colour at each one.
-
-```js
-(() => {
-  const roles = ['--color-main', '--color-second', '--color-loud'];
-  const probe = document.createElement('i');
-  document.body.append(probe);
-  const toRgb = (c) => { probe.style.color = c; return getComputedStyle(probe).color; };
-  const css = getComputedStyle(document.documentElement);
-  const target = Object.fromEntries(roles.map(r => [toRgb(css.getPropertyValue(r).trim()), r]));
-  const bgOf = (el) => {
-    for (; el; el = el.parentElement) {
-      const bg = getComputedStyle(el).backgroundColor;
-      if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
-    }
-    return getComputedStyle(document.documentElement).backgroundColor;
-  };
-  const counts = Object.fromEntries(roles.map(r => [r, 0]));
-  let total = 0;
-  for (let y = 4; y < innerHeight; y += 8) for (let x = 4; x < innerWidth; x += 8) {
-    const el = document.elementFromPoint(x, y);
-    if (!el) continue;
-    total++;
-    const role = target[bgOf(el)];
-    if (role) counts[role]++;
-  }
-  probe.remove();
-  console.table(Object.fromEntries(roles.map(r => [r, Math.round(100 * counts[r] / total) + '%'])));
-})();
-```
-
-It counts backgrounds only (text in a colour adds visual weight the numbers won't show), so treat it as a rough guide: aim for main clearly the largest, loud in single digits.
+A console check that estimates how much of the screen each role covers is in [references/colour-checks.md](references/colour-checks.md). Aim for main clearly the largest and loud in single digits.
 
 ## Mobile and tablet notes
 
 - **OKLCH is for designing, not shipping, in native apps.** iOS, Android and Flutter take sRGB or Display P3 values. Build the palette in OKLCH, then export hex (or P3) tokens: Xcode asset catalog colours, Compose `Color(0xFF...)` in a `ColorScheme`, Flutter `ColorScheme`. Keep the OKLCH source next to the tokens so changes stay consistent.
-- **Light and dark pairs:** give every token both appearances (asset catalog "Any / Dark", `darkColorScheme()` in Compose, `ThemeData` with `brightness: Brightness.dark` in Flutter) instead of computing dark mode at runtime.
-- **Elevation in dark mode:** iOS lightens sheets and pop-ups through its elevated background colours; Material 3 uses tonal surface roles (`surfaceContainerLowest` to `surfaceContainerHighest`). Both follow section 4's rule that closer layers are lighter.
-- **Dynamic colour:** Android 12+ can recolour Material apps from the wallpaper. Decide whether your brand accent opts out, and keep the 60-30-10 balance either way.
-- **System bars:** match the status and navigation bars to the top and bottom surfaces. Mobile web: `<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">` plus a dark one.
-
----
-
-## Sources and confidence
-
-Charles Liu, *"10 Niche Design Hacks (In under 50 seconds)"*: https://www.facebook.com/share/r/1CuFzCVHUr/ — tips 2 (alpha borders), 3 (OKLCH palettes), 4 (OKLCH gradients) and 8 (dark mode depth). Tip names were seen in the reel's on-screen list and the rules and CSS come from the creator's own caption. The tonal scale, relative-colour states and surface tokens above are this plugin's expansion of those rules.
-
-Charles Liu, *dark mode layers reel* ("is your dark mode just your light mode flipped?", IB: Dan Liu): https://www.facebook.com/share/r/19H14ADfyG/ — the three-layer rule (backgrounds darkest, cards lighter, pop-ups and sheets brighter so they read as closer) and the point that dark mode isn't an inversion. Seen in the reel's demo (an iOS Settings screen switching between Background, Cards and Pop-ups) and on-screen captions; the creator's caption confirms it. The Apple colour values were behind a "comment for the prompt" offer, so they come from Apple's Human Interface Guidelines instead (base and elevated sets: https://developer.apple.com/design/human-interface-guidelines/dark-mode). The light-mode tokens, elevated CSS and checklist are this plugin's expansion.
-
-Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 4 (all shades the same hue), 6 (eased gradients), 10 (use my design system) and 16 (tint shadows on color). Demos for 4, 6 and 10 were seen in the reel (mixed greys on a coffee card; a scrim fade with a hard line; green and red checkout states reshaded to the page's palette). Tip 16 is known only by its name from the on-screen list and the platform's automatic summary; its rule and CSS here are this plugin's reading of that name.
-
-UIUXMaestro (Facebook page), *"Color tips to enhance your hero Section"*, made by quanovaai: https://www.facebook.com/share/r/18x3fjECGz/ — the 60-30-10 rule (section 9). Seen in the reel: the three palettes with their names and shares, the hex values for forest green, hot pink, acid lime and electric blue, the three hero mockups, and where the loud colour lands in each. The rule itself is in the creator's caption ("60% main color, 30% second, 10% loud. The 10% does the work."), and the narration (eyes go to the pink, the lime stops the scroll, the dark app looks finished) comes from Facebook's automatic summary. The role tokens, rules of thumb and console check are this plugin's expansion.
-
-Design Motion (Facebook page), *"Two colors that match. Then a third one shows up at the same size, and the whole screen looks cheap."*: https://www.facebook.com/share/r/1D65cSWVgF/ — the dark-app version of 60-30-10, "same weight looks cheap" (shrink the third colour to 10%), "count your accent, three max", tinted greys (`#18181B` with 0% tint against `#16201F` with 4% teal) and the blur test (three flat zones). Seen in the reel: all five slides (a dashboard, a finance app going from 40/30/30 to 60/30/10, a music player going from 7 to 2 accent elements, a before/after grey slider with warm and cool options, and a blurred settings screen before and after), their on-screen titles and captions, and the hex values quoted here. The caption sums it up as "a ratio, a count and a blur test". The reel ends by promoting a paid plugin; nothing from that part is used. The CSS, console snippets and the inherited-colour rule in the counter are this plugin's expansion.
-
-SmartDuke Technologies (smartduke.studio), *"POV: Two colours look good. The third one makes the design unforgettable"*: https://www.facebook.com/share/r/1JpG25nx9w/ — the two-colours-then-a-spark method in section 9. Seen in the reel: the three palettes with names and swatches, each hero mockup before and after the spark, and where the spark lands. Hex values for clay red, bone white, acid green, ice blue and hot coral were read on screen; midnight navy, bubblegum pink, cherry red and lemon yellow come from Facebook's automatic summary (on-screen swatches and the summary differ by one digit on a few, for example acid green). The mood words come from the narration via the summary. The method steps, tokens, spark trial, badge and glow CSS and contrast notes are this plugin's expansion.
-
-janm_ux, *"Amazing color combos for your next UI"*: https://www.facebook.com/share/r/1ESRWMvmdo/ — the five four-colour palettes in `references/palettes.md` and the four-role structure in section 9. Palette names, light or dark labels and hex values come from the creator's caption; the swatches and the app mockup in four of the five palettes were seen in the reel, which is where the role of each colour was read. The OKLCH analysis (shared hue, small shade step, neighbouring accents), contrast checks, tokens and sample screen are this plugin's expansion.
-
-Charles Liu, *"Design rule in 10 seconds"* (one hue, vary shades; IB: Dan Liu and Josh Puckett): https://www.facebook.com/share/r/1CbgmZWAhH/ — the one-hue-per-family rule in section 1 and the shade formula in `references/shade-ramps.md`. Seen in the reel (muted): the side-by-side Gmail sidebars labelled "Colors have different hues" and "Colors have the same hue", and the "Shade formula" card with L 0.930, 0.827, 0.724, 0.621, 0.518, hue 235° ("keep this consistent!"), lightness −0.103 and chroma +0.02 per darker shade. The rule is in the creator's caption ("if your blues each look fine alone but off together, check their hue"); the narration comes from Facebook's automatic summary. The starting chroma of 0.03, hex values, contrast table, console check, prompt and native notes are this plugin's.
+- **Dark mode, light/dark token pairs, dynamic colour and system bars:** see `dark-mode-and-theming`. If Android's dynamic colour recolours the app, keep the 60-30-10 balance either way.

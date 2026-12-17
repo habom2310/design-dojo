@@ -1,6 +1,6 @@
 ---
 name: visual-polish-details
-description: Static layout and typography rules that make web pages and iOS/Android screens look finished - concentric border radius, squircle corners, icon stroke matched to text, optical centring, tight tracking on big type, no lonely last word in headlines (orphans; text-wrap balance and pretty), frosted glass bars, masked scroller edges, 100svh heroes, safe areas, product shots on tint, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, 44px hit areas around small icons, slashed zeros, no thin small text. Use when polishing layout, alignment, icons, headings, line breaks, tab bars, buttons or app screens. Not about font sizes, type scale or line height (see typography), colour (see oklch-color-and-dark-mode), animation, or composing a whole hero (see landing-page-sections).
+description: Static layout and typography rules that make web pages and iOS/Android screens look finished - concentric border radius, squircle corners, icon stroke matched to text, optical centring, tight tracking on big type, no lonely last word in headlines (orphans; text-wrap balance and pretty), frosted glass bars, masked scroller edges, 100svh heroes, safe areas, product shots on tint, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, 44px hit areas around small icons, slashed zeros, no thin small text. Use when polishing layout, alignment, icons, headings, line breaks, tab bars, buttons or app screens. Not about font sizes, type scale or line height (see typography), colour (see color-and-palettes), animation, or composing a whole hero (see landing-page-sections).
 ---
 
 # Visual polish details
@@ -47,7 +47,7 @@ import { ArrowRight } from 'lucide-react';
 
 Smaller icons need relatively thicker strokes to look the same weight; Lucide's `absoluteStrokeWidth` keeps strokes constant when resizing.
 
-**Check by eye, not by number.** The stroke should look as thick as the vertical strokes of the letters beside it. Bold, iOS-style labels can need a heavier line than the table suggests: the iPhone example credited in Sources below uses 2.4px strokes so the icons sit at the same weight as the bold text around them. Zoom in on a screenshot and compare the icon's line to a letter's stem.
+**Check by eye, not by number.** The stroke should look as thick as the vertical strokes of the letters beside it. Bold, iOS-style labels can need a heavier line than the table suggests: an iPhone-style tab bar can need 2.4px strokes so the icons sit at the same weight as the bold text around them. Zoom in on a screenshot and compare the icon's line to a letter's stem.
 
 ## 3. Masked edges on scrolling rows
 
@@ -202,7 +202,7 @@ Also check contrast: small text needs at least 4.5:1 against its background.
 
 **Looks like:** the play triangle in a round button looks dead centre. Centred by its bounding box, the same triangle looks pushed to the left, because most of its mass sits near the flat side.
 
-**Rule of thumb:** nudge lopsided shapes toward their point until they look centred. For a right-pointing triangle of width `w`, its centre of mass sits `w/6` left of the box centre; a shift of about half to all of that looks right. The reel's demo moves its play icon 11px right.
+**Rule of thumb:** nudge lopsided shapes toward their point until they look centred. For a right-pointing triangle of width `w`, its centre of mass sits `w/6` left of the box centre; a shift of about half to all of that looks right. On a large play button that can be around 11px to the right.
 
 ```css
 .play-button { display: grid; place-items: center; width: 72px; aspect-ratio: 1; border-radius: 50%; }
@@ -220,7 +220,7 @@ Image("play").offset(x: 3)   // nudge toward the point, tuned by eye
 
 **Looks like:** a large clock, balance or hero headline whose letters sit snugly together. At default spacing, big text looks loose and airy, as if each digit stood alone.
 
-**Rule of thumb:** the bigger the text, the tighter the tracking. Body text keeps the font's default; headings and big numbers get negative letter spacing. The reel's lock-screen clock is tracked −6px. In CSS, use `em` so the amount scales with the size:
+**Rule of thumb:** the bigger the text, the tighter the tracking. Body text keeps the font's default; headings and big numbers get negative letter spacing. A lock-screen-sized clock can take around −6px. In CSS, use `em` so the amount scales with the size:
 
 ```css
 h1, .display { letter-spacing: -0.02em; }          /* ~32px and up */
@@ -250,7 +250,7 @@ Text(time, style: const TextStyle(fontSize: 96, letterSpacing: -4, fontFeatures:
 
 **Looks like:** a tab bar or top bar that lets the content scroll underneath it as a soft, blurred glow. A solid bar cuts the screen off; a see-through bar without blur makes its labels hard to read over busy content.
 
-**Rule of thumb:** a translucent background plus a strong backdrop blur. The reel uses a 30px blur behind the tab bar. Keep the bar's own fill partly opaque so its text and icons stay readable, and give it a hairline edge so it separates from content of the same colour.
+**Rule of thumb:** a translucent background plus a strong backdrop blur. Around 30px of blur behind a tab bar works well. Keep the bar's own fill partly opaque so its text and icons stay readable, and give it a hairline edge so it separates from content of the same colour.
 
 ```css
 .tab-bar {
@@ -413,19 +413,3 @@ Flutter's `IconButton` is 48 × 48 by default; keep `materialTapTargetSize: Mate
 - **Optical centring and tracking at large text sizes:** check the play icon and big numbers at the largest Dynamic Type or font-scale setting too; a fixed pixel nudge or letter spacing can look wrong once the text grows.
 - **No lonely last words at every size:** a headline that wraps cleanly on a phone can leave an orphan on a tablet, in landscape, at the largest text size or in another language. Use the wrap settings in section 16 instead of manual line breaks, and check the longest translation.
 - **Tablets:** keep text columns at a readable width (45 to 75 characters; see `layout-and-spacing`, section 4), and use the extra width for a second pane or a grid, not wider paragraphs. Test portrait, landscape and split-screen sizes.
-
----
-
-## Sources and confidence
-
-Charles Liu, *"10 Niche Design Hacks (In under 50 seconds)"*: https://www.facebook.com/share/r/1CuFzCVHUr/ — tips 1 (concentric radius), 5 (matched icon weight), 6 (masked edges), 9 (full-height sections) and 10 (product shots on white). Tip names 1–8 were seen in the reel's on-screen list; every rule and its CSS comes from the creator's own caption. The table values, scroll-aware fade and unit notes above are this plugin's expansion of those rules.
-
-Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: https://www.facebook.com/share/r/1A5gPBmDXP/ — tips 1 (fewer alignment lines), 5 (buttons on one line), 7 (slashed zeros in code), 9 (highlights stick out), 13 (no thin small text), 15 (full screens in svh) and 17 (hang the quote marks). Demos for 9, 13, 15 and 17 were seen in the reel (a sidebar whose active row jumps sideways; "Free shipping" in thin vs regular; 100dvh vs 100svh on a phone hero; a pull quote with the mark hung outside). Tips 1, 5 and 7 are known only by their names from the on-screen list and the platform's automatic summary; their rules and CSS here are this plugin's reading of those names.
-
-Motion Ui Interface (@motion_ui_interface), *"Six details make iPhone look expensive."*: https://www.facebook.com/share/r/1A9P6f3P9q/ — 01 frosted glass (30px blur behind the tab bar), 02 concentric corners (36 − 12 = 24), 03 optical centre (play icon +11px), 04 tight big type (clock tracked −6px) and 05 matched icons (2.4px strokes) are all from the creator's own caption; 06 (alerts that grow out of the pill) is in `overlay-and-loading-transitions`. The video did not play in the browser used to read it, so the switched-off and switched-on demos were not seen. The `w/6` maths, the `em` ranges, the fallbacks and the native snippets are this plugin's.
-
-Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/ — 06 continuous corners ("the curve ramps in, no jump") is from the creator's own caption; the reel's other five details live in `icon-and-button-feedback`, `motion-principles` and `gesture-and-drag-motion`. The video did not play in the browser used to read it, so the demo was not seen. The CSS, fallbacks and native snippets are this plugin's.
-
-Charles Liu, *"Fix Headline Text Wrap in 20 Seconds: Avoid One Word Line Breaks"* (Facebook reel, "Design rule in 20 seconds", IB: Josh Puckett): https://www.facebook.com/share/r/1BvBozaKw1/ — section 16 (no lonely last word). The rule (move a word down yourself on a slide or post; on a site let text wrap do it, now also in Figma's type settings) is from the creator's own caption. Part of the video was seen, muted: the bakery notice with "repair" and "counter." boxed as orphans and the Figma text box being edited. The Auto to Pretty (paragraphs) and Balance (headlines) setting, the CSS mention and the "day", "June" and "Kill" examples come from the platform's automatic summary. The CSS notes, the non-breaking-space advice and the native snippets are this plugin's.
-
-Charles Liu, *"20 Practical Animation Tips (In under 40 seconds)"*: https://www.facebook.com/reel/1687552099422894 — section 17 (tip 9, "Enlarge small tap areas"). The demo (a Messages header whose bell is `width: 24px` vs `min-width: 44px`, "44px tap targets") was seen in the video, and the `::before` hit area is from the creator's own caption. The centring code, the platform sizes and the native snippets are this plugin's.

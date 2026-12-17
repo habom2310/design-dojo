@@ -5,7 +5,7 @@ description: Type system rules for web and iOS, Android and Flutter apps - a typ
 
 # Typography
 
-Most text looks off because the sizes were guessed one by one: 20, 18, 16, 15, 14, each a pixel or two from the next, so nothing reads as a clear level. A type scale fixes that with one base size and two ratios, and a matching line height for each size. Section 3 covers choosing the typeface itself. Small type details (tracking, line breaks, weights) live in `visual-polish-details`; colours come from `oklch-color-and-dark-mode`.
+Most text looks off because the sizes were guessed one by one: 20, 18, 16, 15, 14, each a pixel or two from the next, so nothing reads as a clear level. A type scale fixes that with one base size and two ratios, and a matching line height for each size. Section 3 covers choosing the typeface itself. Small type details (tracking, line breaks, weights) live in `visual-polish-details`; colours come from `color-and-palettes`.
 
 ---
 
@@ -209,21 +209,3 @@ React Native takes `lineHeight` in points, not a ratio: multiply it yourself (`{
 - **Phones:** the top step is the one to rein in on narrow screens (clamp it, or use 36 instead of 54 for the main title).
 - **Typeface in apps:** the system font (SF Pro, Roboto) is the safe default for dense app UI and settings screens; a chosen face from section 3 earns its place in headings, onboarding and brand moments first. If you use it for body text too, check it at the largest text size setting.
 - **Tablets:** keep the same scale; give body text a readable line length (45 to 75 characters; see `layout-and-spacing`, section 4) instead of making the text bigger.
-
----
-
-## Sources and confidence
-
-- Charles Liu, *"Type Scale Design Rule: Set Font Sizes and Line Height in 30 Seconds"* ("Design rule in 30 seconds", IB: Josh Puckett), Facebook reel: https://www.facebook.com/share/r/1MAcWm3nRu/
-  - From the caption: stop guessing font sizes; once sizes are set, bigger text gets tighter line height: headlines 110%, subheadings 130%, body 160%.
-  - From the automatic summary: one base size (16px body), larger sizes by multiplying by 1.5, smaller sizes by dividing by 1.2; the recipe card with headings at 24 and 36px and captions at 13 and 11px.
-  - Seen in the video (played muted, in part): the guessed sizes 20, 18, 16, 15, 14 against the scale 36, 24, 16 (marked base), 13, 11, and the "Leek and white bean soup" recipe card before and after.
-  - This plugin's own: the role table, the 54px hero step and clamp, line heights for small text, the CSS, Tailwind and native snippets, and the mobile notes.
-
-- Charles Liu, *"Fonts that don't look AI-made (part 2)"*, Facebook reel: https://www.facebook.com/share/r/1A7UR3XJYy/
-  - From the caption: the four moods and their six fonts each (clean Swiss, friendly, a bit of personality, techy), and the six AI-looking fonts to skip. Font names are spelled as in the caption; the automatic summary reads some differently (Suisse for Switzer, Arial for Areal, Stichpunkt for Strichpunkt).
-  - Seen in the video (played muted, in part): the "FONTS" title cards with the friendly, personality and techy font tiles matching the caption.
-  - Part 1 of the list has not been added yet.
-  - This plugin's own: how to use the list (one family, pairing, fallback), the licence notes, the CSS and bundling snippets, and the mobile notes.
-
-The build steps and exact numbers are this plugin's interpretation, meant as starting points.

@@ -5,7 +5,7 @@ description: Text input field rules for web and iOS, Android and Flutter apps - 
 
 # Form input fields
 
-The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it: a label that stays, a size that fits fingers and stops zoom, a focus ring you can't miss, a border you can see, errors at the right moment, and the right keyboard. Colours use the tokens from `oklch-color-and-dark-mode`; there's no motion here beyond the ring appearing.
+The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it: a label that stays, a size that fits fingers and stops zoom, a focus ring you can't miss, a border you can see, errors at the right moment, and the right keyboard. Colours use the tokens from `color-and-palettes`; there's no motion here beyond the ring appearing.
 
 One field with all six rules:
 
@@ -119,7 +119,7 @@ The ring colour needs 3:1 against the page background. The teal above on a near-
 }
 ```
 
-Tint the grey toward the brand hue as in `oklch-color-and-dark-mode`; keep the lightness that gives 3:1.
+Tint the grey toward the brand hue as in `color-and-palettes`; keep the lightness that gives 3:1.
 
 ---
 
@@ -266,14 +266,3 @@ Wrap sign-in fields in an `AutofillGroup` in Flutter so the password manager off
 - **Focus ring on touch:** a tapped field shows the ring too, which is right; it tells people which field the keyboard is typing into.
 - **Errors for screen readers:** VoiceOver and TalkBack read the label, value and the described-by error; make sure the error appears in the accessibility tree (Compose `supportingText` and Flutter `errorText` do this).
 - **Tablets:** in landscape, keep fields at a readable width (about 360 to 480 px) rather than stretching them across the screen; two short fields (first and last name) can sit side by side.
-
----
-
-## Sources and confidence
-
-- Design Motion, *"The component your users touch most is probably the one that looks cheapest. Six rules for an input field"* (Facebook reel, promoting the creator's paid UX Engine plugin): https://www.facebook.com/share/r/1RUoYPdxra/
-  - Seen in the video: label outside ("hint gone" vs "label stays", `<label for="email">`), 44px tall and 16px text (a 14px field zooms the page), a real focus ring ("border: shade only" vs "2px ring, 2px offset", `outline: 2px solid teal; outline-offset: 2px`), errors after blur ("typing: no error", then "Enter a valid email" under the field, `onBlur={validate}`, `aria-describedby="email-error"`), right type and keyboard (`type="text"` vs `type="email" autocomplete="email"` with the `@` key and the saved email suggested).
-  - From the caption only: the 3:1 border rule; its demo wasn't caught on screen.
-  - This plugin's own: the contrast table and colour values, re-checking errors on input after the first blur, the input type table, the native snippets and the mobile notes.
-
-The build steps and exact numbers are this plugin's interpretation, meant as starting points.

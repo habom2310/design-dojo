@@ -88,23 +88,30 @@ Library option: **NumberFlow** (`@number-flow/react`, `number-flow` web componen
 
 A label changes state ("Pay now" → "Processing" → "Transaction completed") with a soft blur between old and new text, and the button resizes smoothly instead of snapping.
 
-- Old text: to opacity 0, `blur(4px)`, up 4 px, about 150 ms.
+- Old text: to opacity 0, `blur(4px)`, up 4 px, about 150 ms, ease-out like the entry.
 - New text: from `blur(4px)` and 4 px down to sharp, about 250 ms.
 - Animate the container's width so the button grows or shrinks with the text.
+- Old and new overlap rather than taking turns, so there's never an empty button (why: `motion-principles`, "Overlap the old and new states").
 
 Vanilla (measures the new width and animates it):
 
 ```js
-async function swapLabel(button, nextText) {
+function swapLabel(button, nextText) {
+  // The button needs position: relative, so the outgoing copy can sit on top of the label.
   const label = button.querySelector('.label');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const from = button.getBoundingClientRect().width;
 
-  await label.animate(
+  // Old text leaves from a copy laid over the label, while the new text arrives: no blank beat.
+  const ghost = label.cloneNode(true);
+  ghost.setAttribute('aria-hidden', 'true');
+  Object.assign(ghost.style, { position: 'absolute', left: label.offsetLeft + 'px', top: label.offsetTop + 'px' });
+  button.appendChild(ghost);
+  ghost.animate(
     [{ opacity: 1, filter: 'blur(0)', transform: 'none' },
      { opacity: 0, filter: reduce ? 'none' : 'blur(4px)', transform: reduce ? 'none' : 'translateY(-4px)' }],
-    { duration: 150, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
-  ).finished;
+    { duration: 150, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
+  ).finished.then(() => ghost.remove());
 
   label.textContent = nextText;
   const to = button.getBoundingClientRect().width;
@@ -139,7 +146,7 @@ Put `aria-live="polite"` on a wrapper if the state change is important for scree
 
 ## Staggered text reveal
 
-A greeting or headline ("Morning, Charles") fades up, and the second line trails just behind the first.
+A greeting or headline ("Morning, Sam") fades up, and the second line trails just behind the first.
 
 ```css
 .reveal > * { opacity: 0; animation: line-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
@@ -213,7 +220,7 @@ function clearWithDissolve(input) {
   const anims = words.map((w, i) => w.animate(
     [{ opacity: 1, filter: 'blur(0)', transform: 'none', textShadow: '0 2px 8px rgb(0 0 0 / 0.25)' },
      { opacity: 0, filter: 'blur(4px)', transform: 'translateY(-6px)', textShadow: '0 2px 8px rgb(0 0 0 / 0)' }],
-    { duration: 300, delay: i * 30, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+    { duration: 300, delay: i * 30, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
   ));
   Promise.all(anims.map(a => a.finished)).then(() => overlay.remove());
 }
@@ -229,15 +236,3 @@ Skip the overlay when `prefers-reduced-motion: reduce` is set and just clear the
 - **Tabular digits everywhere:** SwiftUI `.monospacedDigit()`, Compose `fontFeatureSettings = "tnum"`, Flutter `FontFeature.tabularFigures()`, so a rolling number never shifts sideways.
 - **Announce the final value, once:** iOS `UIAccessibility.post(notification: .announcement, argument:)` or an `.accessibilityValue`, Android `liveRegion` semantics in Compose, Flutter `SemanticsService.announce`. Don't announce every digit.
 - **Loading text on phones:** prefer a shimmer label or skeleton to a bare spinner for waits over about a second; keep it within the safe area so it isn't hidden behind the notch or home indicator.
-
-## Sources and confidence
-
-- Charles Liu, *"20 High Craft Transitions AI Won't Do Unless You Ask"* (credits Jakub Antalik as inspiration): https://www.facebook.com/share/r/19kuNJJZxB/
-  - Seen directly in the reel's demos: text state swaps (#3).
-  - From Facebook's automatic summary of the reel (names seen on screen, details not verified frame by frame): number pop-in (#2), input clear with dissolve (#11), text reveal (#13), shimmer text (#14).
-
-- Motion Ui Interface (@motion_ui_interface), *"Premium apps aren't faster. They move better."*: https://www.facebook.com/share/r/1DyLF9Jn5u/
-  - From the creator's caption: 03 "Rolling number: digits roll into place, 100 ms apart".
-  - From Facebook's automatic summary: "rolls, don't jump", with digits going from $486 to $529. The reel's frames could not be played in the browser used to read it.
-
-The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

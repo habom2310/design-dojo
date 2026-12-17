@@ -112,7 +112,7 @@ SwiftUI `ButtonStyle.isPressed`, Compose `collectIsPressedAsState()` and Flutter
 
 ## Blurred icon swap
 
-Stack both icons in the same cell. The outgoing icon shrinks, blurs and fades; the incoming one does the reverse. About 200 ms, ease-out. The blur is what hides the moment where the two shapes overlap.
+Stack both icons in the same cell. The outgoing icon shrinks, blurs and fades; the incoming one does the reverse. About 200 ms, ease-out. The blur (the small blur of `motion-principles`, rule 4) is what hides the moment where the two shapes overlap.
 
 ```html
 <button class="icon-swap" aria-label="Copy" data-state="idle">
@@ -187,64 +187,7 @@ Same recipe as the icon swap, with a slightly longer entry (about 300 ms) and th
 }
 ```
 
-```swift
-// SwiftUI
-struct TickShape: Shape {
-  func path(in r: CGRect) -> Path {
-    var p = Path()
-    p.move(to: CGPoint(x: r.width * 0.29, y: r.height * 0.52))
-    p.addLine(to: CGPoint(x: r.width * 0.42, y: r.height * 0.65))
-    p.addLine(to: CGPoint(x: r.width * 0.71, y: r.height * 0.35))
-    return p
-  }
-}
-struct SuccessTick: View {
-  @State private var circle: CGFloat = 0
-  @State private var tick: CGFloat = 0
-  var body: some View {
-    let style = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
-    ZStack {
-      Circle().trim(from: 0, to: circle).stroke(.green, style: style).rotationEffect(.degrees(-90))
-      TickShape().trim(from: 0, to: tick).stroke(.green, style: style)
-    }
-    .frame(width: 52, height: 52)
-    .onAppear {
-      withAnimation(.easeInOut(duration: 0.28)) { circle = 1 }
-      withAnimation(.easeOut(duration: 0.19).delay(0.28)) { tick = 1 }
-    }
-    .sensoryFeedback(.success, trigger: tick == 1)   // iOS 17+
-  }
-}
-```
-
-```kotlin
-// Jetpack Compose
-@Composable
-fun SuccessTick(color: Color) {
-  val circle = remember { Animatable(0f) }
-  val tick = remember { Animatable(0f) }
-  LaunchedEffect(Unit) {
-    circle.animateTo(1f, tween(280, easing = FastOutSlowInEasing))
-    tick.animateTo(1f, tween(190, easing = LinearOutSlowInEasing))
-  }
-  Canvas(Modifier.size(52.dp)) {
-    val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-    inset(stroke.width / 2) {
-      drawArc(color, startAngle = -90f, sweepAngle = 360f * circle.value, useCenter = false, style = stroke)
-    }
-    val path = Path().apply {
-      moveTo(size.width * 0.29f, size.height * 0.52f)
-      lineTo(size.width * 0.42f, size.height * 0.65f)
-      lineTo(size.width * 0.71f, size.height * 0.35f)
-    }
-    val measure = PathMeasure().apply { setPath(path, false) }
-    val part = Path().also { measure.getSegment(0f, measure.length * tick.value, it, true) }
-    drawPath(part, color, style = stroke)
-  }
-}
-```
-
-In Flutter, draw both with a `CustomPainter` and `PathMetric.extractPath(0, length * t)`, driven by one `AnimationController` of 470 ms with two `Interval`s (0–0.6 for the circle, 0.6–1.0 for the tick). Save this for moments that deserve it (payment done, upload finished); a small inline action still wants the quicker icon swap.
+Native versions (SwiftUI `trim`, Compose `PathMeasure`, Flutter `PathMetric`) are in [references/drawn-tick.md](references/drawn-tick.md). Save this for moments that deserve it (payment done, upload finished); a small inline action still wants the quicker icon swap.
 
 ## Toggle knob stretch and success pulse
 
@@ -405,7 +348,7 @@ The arrow's shaft draws in and the head slides right about 3 px. About 200 ms.
 
 **Looks like:** a small copy of the product image lifts off the card, travels along a curved arc into the cart icon and shrinks as it goes. When it lands, the cart's count badge bumps up and settles. About 500 ms for the flight.
 
-**Rule of thumb:** an arc, not a straight line. Move X at a steady pace and Y with an ease-in (like gravity), on two nested elements, and the path curves by itself. Bump the badge only when the item lands, so cause and effect read in order.
+**Rule of thumb:** an arc, not a straight line (why: `motion-principles`, "Move along an arc"). Move X at a steady pace and Y with an ease-in (gravity, the one place ease-in belongs), on two nested elements, and the path curves by itself. Bump the badge only when the item lands, so cause and effect read in order.
 
 ```js
 // the core of it: two easings on two nested elements make the arc
@@ -467,7 +410,7 @@ SwiftUI (iOS 18+): `Image(systemName: "bell").symbolEffect(.wiggle, value: unrea
 
 ## Mobile and tablet notes
 
-- **Touch targets:** at least 44×44 pt on iOS and 48×48 dp on Android, even when the icon is 20 px. Pad the button, not the icon.
+- **Touch targets:** at least 44×44 pt on iOS and 48×48 dp on Android, even when the icon is 20 px. Pad the button, not the icon (hit-area recipe in `visual-polish-details`).
 - **No hover on touch:** the learn-more arrow and any hover-only reveal must show their final state by default on touch screens (`@media (hover: none)`). The press-and-spring recipe is the touch equivalent of a hover cue.
 - **Haptics:** pair success, like and toggle moments with a light haptic: SwiftUI `.sensoryFeedback(.success, trigger:)` (iOS 17+), Android `view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)` (Android 11+), Flutter `HapticFeedback.lightImpact()`. Web: `navigator.vibrate` works on Android Chrome only.
 - **Platform conventions:** a floating action button is an Android (Material) pattern. On iOS, put the main action in the navigation bar or toolbar, or use a menu, instead of the gooey FAB.
@@ -475,23 +418,3 @@ SwiftUI (iOS 18+): `Image(systemName: "bell").symbolEffect(.wiggle, value: unrea
 - **Add to cart on phones:** the cart often sits in a bottom tab bar, so the item drops down to it rather than up. Shorten the flight to about 400 ms when the distance is short, and pair the badge bump with a light haptic in native apps.
 - **Morphing submit on phones:** the 64 px circle is still a comfortable target. If the button is full width, make its slot `width: 100%` and let the circle shrink to the centre.
 - **Notification bell:** don't ring for a notification the system already showed as a banner while the app was open, or one event gives two alerts.
-
-## Sources and confidence
-
-- Charles Liu, *"20 High Craft Transitions AI Won't Do Unless You Ask"* (credits Jakub Antalik as inspiration): https://www.facebook.com/share/r/19kuNJJZxB/
-  - Seen directly in the reel's demos: gooey plus reveal (#5), checkbox check (#20).
-  - From Facebook's automatic summary of the reel (names seen on screen, details not verified frame by frame): icon swap (#6), success check (#7), confetti burst (#4), error shake (#10), like button (#18), learn-more hover (#19).
-- Charles Liu, *"10 Niche Design Hacks (In under 50 seconds)"*, tip 7 "Blurred icon swaps", with CSS from the creator's caption: https://www.facebook.com/share/r/1CuFzCVHUr/
-- Motion Ui Interface (@motion_ui_interface), *"Premium apps aren't faster. They move better."*: https://www.facebook.com/share/r/1DyLF9Jn5u/
-  - From the creator's caption: 01 "Button press: sinks to 95%, then springs back" and 06 "Success tick: circle first, then the tick, 470 ms".
-  - From Facebook's automatic summary: the labels "sinks then springs" and "draws the win", and that the slowed-down press demo bounces back over about 800 ms. The reel's frames could not be played in the browser used to read it, so the demos were not seen. The 280/190 ms split of the tick and the real-speed press timings are this plugin's reading.
-- Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
-  - From the creator's caption: 01 "Add to cart: flies an arc into the cart, badge bumps (500 ms)", 02 "Submit button: pill → spinner → tick, one shape (260 → 64 px)" and 06 "Notification bell: swings ±24°, settles in 760 ms".
-  - From Facebook's automatic summary: the item flies into the cart badge, and the button morphs instead of swapping. The video did not play in the browser used to read it, so the demos were not seen. The easing, the decaying swing angles and the code are this plugin's reading.
-
-- Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/
-  - From the creator's caption: 01 "Press feedback: moves the moment you touch, 0 ms, not 120 ms". The video did not play in the browser used to read it, so the without-and-with demo was not seen. The web rules and code are this plugin's.
-
-- Charles Liu, *"20 Ways to Make Beautiful AI Animations"*: https://www.facebook.com/share/r/1ENVsLhdEx/ — seen in the video: 4 "Scale to 0.97 on press" (no feedback vs scale(0.97), 150 ms) and 18 "Crossfade icons + blur" (hard replacement vs scale + opacity + blur, as in the icon swap). Tips 5 (knob stretch 12%) and 8 (success pulse) by name only.
-
-The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

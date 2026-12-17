@@ -11,6 +11,37 @@ On iOS, Android and Flutter, start from the platform's own pull-to-refresh and r
 
 ---
 
+## Follow the finger 1:1 while it's held
+
+**Looks like:** a slider knob (or a dragged card, sheet or map) sits exactly under the finger the whole time. In the cheap version the knob runs a short eased animation to every new pointer position, so it trails behind like it's on a rubber leash.
+
+**Rule of thumb:** while the finger or mouse is down, set the position directly on every move event, with no transition or tween. Animate only after release (settling to a snap point, springing back, gliding with momentum).
+
+```css
+.slider .knob { transition: translate 200ms var(--ease-out); }   /* for clicks and release */
+.slider.is-dragging .knob { transition: none; }                  /* held: track the pointer */
+```
+
+```js
+knob.addEventListener('pointerdown', e => {
+  knob.setPointerCapture(e.pointerId);
+  slider.classList.add('is-dragging');
+});
+knob.addEventListener('pointermove', e => {
+  if (!slider.classList.contains('is-dragging')) return;
+  const r = slider.getBoundingClientRect();
+  const x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
+  knob.style.translate = `${x}px 0`;
+});
+knob.addEventListener('pointerup', () => slider.classList.remove('is-dragging'));
+```
+
+Native: in SwiftUI, set the offset inside `DragGesture.onChanged` with no `withAnimation` (animate only in `onEnded`); in Compose, `snapTo` in the drag callback, as in the momentum snippet below; in Flutter, `setState` from `onPanUpdate` without an implicit animation widget around the position. For a real `<input type="range">` or native slider, the platform already does this.
+
+Every gesture below starts from this rule.
+
+---
+
 ## Pull to refresh that resists the pull
 
 **Looks like:** you drag the top of a list down and it follows the finger, but slower, as if on a stretchy band. Let go past a point and it holds open while a spinner turns, then springs back.
@@ -96,7 +127,7 @@ function pullToRefresh(feed, refresh) {
 pullToRefresh(document.getElementById('feed'), () => fetch('/api/feed').then(/* render */));
 ```
 
-Always give a second way to refresh (a refresh button, or refresh on focus) for mouse, keyboard and switch users. The 64 px trigger and 48 px hold are this plugin's starting points; tune them so the trigger needs a deliberate pull.
+Always give a second way to refresh (a refresh button, or refresh on focus) for mouse, keyboard and switch users. The 64 px trigger and 48 px hold are starting points; tune them so the trigger needs a deliberate pull.
 
 **Native apps:** use the system control, which already resists and springs.
 
@@ -294,7 +325,7 @@ function swipeable(card, { onDismiss, maxTilt = 12 } = {}) {
     const w = card.offsetWidth;
     if (Math.abs(dx) > w * 0.35 || Math.abs(speed) > 0.5) {
       const dir = Math.sign(dx || speed);
-      card.style.transition = 'transform 250ms cubic-bezier(0.4, 0, 1, 1), opacity 250ms';
+      card.style.transition = 'transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 250ms';   // ease-out: keeps the flick's speed
       card.style.transform = `translateX(${dir * w * 1.5}px) rotate(${reduce ? 0 : dir * maxTilt}deg)`;
       card.style.opacity = '0';
       card.addEventListener('transitionend', () => onDismiss?.(dir), { once: true });
@@ -314,38 +345,11 @@ Native apps: for list rows, use the platform's own swipe actions (SwiftUI `.swip
 
 ---
 
-## Follow the finger 1:1 while it's held
-
-**Looks like:** a slider knob (or a dragged card, sheet or map) sits exactly under the finger the whole time. In the cheap version the knob runs a short eased animation to every new pointer position, so it trails behind like it's on a rubber leash.
-
-**Rule of thumb:** while the finger or mouse is down, set the position directly on every move event, with no transition or tween. Animate only after release (settling to a snap point, springing back, gliding with momentum).
-
-```css
-.slider .knob { transition: translate 200ms var(--ease-out); }   /* for clicks and release */
-.slider.is-dragging .knob { transition: none; }                  /* held: track the pointer */
-```
-
-```js
-knob.addEventListener('pointerdown', e => {
-  knob.setPointerCapture(e.pointerId);
-  slider.classList.add('is-dragging');
-});
-knob.addEventListener('pointermove', e => {
-  if (!slider.classList.contains('is-dragging')) return;
-  const r = slider.getBoundingClientRect();
-  const x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
-  knob.style.translate = `${x}px 0`;
-});
-knob.addEventListener('pointerup', () => slider.classList.remove('is-dragging'));
-```
-
-Native: in SwiftUI, set the offset inside `DragGesture.onChanged` with no `withAnimation` (animate only in `onEnded`); in Compose, `snapTo` in the drag callback, as in the momentum snippet below; in Flutter, `setState` from `onPanUpdate` without an implicit animation widget around the position. For a real `<input type="range">` or native slider, the platform already does this.
-
 ## Rubber band at the edges
 
 **Looks like:** you drag a list or carousel past its end and it still follows, but less and less the farther you pull, like stretching elastic. Let go and it snaps back. Without it, the content stops dead at the edge and the app feels frozen.
 
-**Rule of thumb:** past the edge, the content moves less the farther you pull, never stopping completely and never going past the size of the view. The reel's numbers: a 200 px pull stretches 86 px. Those numbers match the formula widely used to copy iOS scrolling, with a constant of 0.55 and the view's size (here 393 pt, an iPhone's width): (1 − 1 / (200 × 0.55 / 393 + 1)) × 393 ≈ 86.
+**Rule of thumb:** past the edge, the content moves less the farther you pull, never stopping completely and never going past the size of the view. For example, a 200 px pull stretches about 86 px. That matches the formula widely used to copy iOS scrolling, with a constant of 0.55 and the view's size (here 393 pt, an iPhone's width): (1 − 1 / (200 × 0.55 / 393 + 1)) × 393 ≈ 86.
 
 ```js
 // How far content moves when pulled `over` px past its edge. d = the view's size in that direction.
@@ -360,7 +364,7 @@ This differs from the constant 35% pull to refresh above: the rubber band gets s
 
 ## Momentum after a flick
 
-**Looks like:** you flick a list and it keeps gliding after your finger lifts, slowing down smoothly. The reel's example glides about 1000 px. Without momentum, the content stops the moment you let go, like dragging paper on a table.
+**Looks like:** you flick a list and it keeps gliding after your finger lifts, slowing down smoothly. A firm flick glides about 1000 px. Without momentum, the content stops the moment you let go, like dragging paper on a table.
 
 **Rule of thumb:** measure the finger's speed over the last ~100 ms before it lifts, then let that speed fade by the same fraction every millisecond. iOS's normal scrolling keeps 0.998 of its speed per millisecond, so the glide is about 500 × the release speed: a firm 2 px/ms (2000 px/s) flick glides about 1000 px.
 
@@ -416,20 +420,3 @@ Flutter: scrollables already use `BouncingScrollPhysics` (rubber band) on iOS an
 - **Tablets:** iPad and Android tablets support drag and drop between apps and split-view panes. If a reorderable list holds files or images, consider the platform drag-and-drop APIs (`.draggable` / `.dropDestination` in SwiftUI, `Modifier.dragAndDropSource` in Compose) instead of an in-list reorder only.
 - **Touch targets:** drag handles at least 44×44 pt on iOS and 48×48 dp on Android.
 - **Swipe-away cards:** start a card swipe no closer than about 20 px to the left screen edge on iPhone, where the same swipe means "go back".
-
-## Sources and confidence
-
-- Motion Ui Interface (@motion_ui_interface), *"Premium apps aren't faster. They move better."* (6 motion details): https://www.facebook.com/share/r/1DyLF9Jn5u/
-  - From the creator's caption: details 02 "Pull to refresh: finger moves 100%, the list only 35%" and 04 "Drag to reorder: lifts to 105%, the others slide out of the way".
-  - From Facebook's automatic summary: the labels "resists the pull" and "lifts then makes room", and that the other rows slide after about 200 ms.
-  - The reel's frames could not be played in the browser used to read it, so the demos were not seen.
-- Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
-  - From the creator's caption: 04 "Swipe away: follows the finger, tilts 12°, flicks off". The video did not play in the browser used to read it, so the demo was not seen. The release distance and speed, the spring back and the code are this plugin's.
-
-- Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/
-  - From the creator's caption: 03 "Momentum: a flick glides 1000 px after your finger lifts" and 04 "Rubber band: a 200 px pull stretches 86 px, then snaps back". The video did not play in the browser used to read it, so the without-and-with demos were not seen. The match with the 0.55 rubber band formula and with iOS's 0.998 deceleration, and all the code, are this plugin's.
-
-- Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/
-  - Seen in the video: 14 "Don't tween while held" (a slider knob that tweens while held vs direct pointer tracking). Tip 19 "Rubber band past bounds" by name only; it matches the rubber band section above.
-
-The trigger and hold distances, the code and the native snippets are this plugin's interpretation, meant as starting points.
