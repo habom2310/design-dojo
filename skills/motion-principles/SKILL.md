@@ -1,6 +1,6 @@
 ---
 name: motion-principles
-description: Shared timing, easing, spring and reduced-motion tokens for any animation on web (CSS/JS) and in SwiftUI, Compose and Flutter apps - ease-out for entering and leaving, ease-in-out for moves, exits 20% shorter, one motion per event (no stagger inside a sliding sidebar), no bounce on everyday UI, springs at damping 0.8, interruptible motion, arcs instead of straight paths, details settling 50 ms late, overlapping state swaps, clip and mask reveals, 60-120 fps, group fades. Use when adding, tuning or reviewing animation, when motion feels cheap, choppy, linear, laggy or slow, or when asked about duration, easing, springs, interrupting or reduced motion. Not a recipe for a specific component.
+description: Shared timing, easing, spring and reduced-motion tokens for any animation on web (CSS/JS) and in SwiftUI, Compose and Flutter apps - UI motion under 300 ms, ease-out for entering and leaving, ease-in-out for moves, custom curves over CSS keywords, exits 20% shorter, one motion per event, when not to animate (arrow-key moves, UI used all day), no bounce on everyday UI, springs at damping 0.8, interruptible motion, arcs that lift at the peak, details settling 50 ms late, overlapping state swaps, clip and mask reveals, will-change against 1px shake, 60-120 fps. Use when adding, tuning or reviewing animation, when motion feels cheap, choppy, linear, laggy or slow, or when asked about duration, easing, springs, interrupting or reduced motion. Not a recipe for a specific component.
 ---
 
 # Motion principles for crafted UI
@@ -10,12 +10,12 @@ These are the defaults that make small transitions feel designed instead of gene
 ## Core rules
 
 1. **Ease out for anything entering or leaving the screen, ease-in-out for moves.** Ease-out starts fast, so the UI reacts the instant the user acts: a toast after "Add to cart", a menu closing, a sheet dismissed. Ease-in starts slowly, so the same 250 ms reads as lag before anything happens; keep it for physics (a falling confetti piece, the drop of an item flying into a cart), never for UI the user just triggered. Something already on screen that moves from A to B speeds up and slows down (`ease-in-out`), because it starts from rest and stops at rest. `linear` is for progress bars and loops only.
-2. **Small things move fast.** 150–250 ms for icons, hovers and toggles. 300–450 ms for panels, cards and text blocks.
+2. **Small things move fast, and most UI stays under 300 ms.** 150–250 ms for icons, hovers, toggles, menus and selects: a select that opens in 180 ms feels faster than the same select at 400 ms. Only things that travel far (panels, sheets, cards opening into a page, text blocks) get 300–450 ms.
 3. **Exits are about 20% shorter than entries** (a 250 ms entry leaves in 200 ms). The user already knows what is leaving. Go as low as half for tiny things like tooltips, never longer than the entry.
-4. **Soft = opacity + small blur + a few pixels of movement.** A `blur(4px)` plus 4–8 px of travel is what separates a "crafted" transition from a plain opacity fade. Keep travel small; big slides feel cheap.
+4. **Soft = opacity + small blur + a few pixels of movement.** A `blur(4px)` plus 4–8 px of travel is what separates a "crafted" transition from a plain opacity fade. Keep travel small; big slides feel cheap. Even 2 px of blur fixes a cross-fade that still feels off, such as two icons swapping where you briefly see both.
 5. **No bounce on everyday UI.** Menus, buttons, rows, settings and dialogs settle without overshoot. Keep a visible bounce for moments that mean something (a card fanning out, a success state, a like), and use the springy curve or a real spring only there.
 6. **One motion per event.** When a container already moves in (a sidebar, drawer, sheet or panel), its contents arrive with it. Don't also fade or stagger the links inside: the second animation only starts once the first is under way, so the user waits for both. Stagger is for lists that appear on their own (see rule 7).
-7. **Stagger related items by 30–50 ms** (digits, words, menu and list rows, avatars; 30 ms is plenty for rows). More than ~80 ms per item starts to feel slow.
+7. **Stagger related items by 30–50 ms** (digits, words, menu and list rows, avatars; 30 ms is plenty for rows). A small cluster of 3–5 actions fanning out can use about 70 ms (Motion's `stagger(0.07)`), so the eye follows them in order instead of seeing one block appear. More than ~80 ms per item starts to feel slow.
 8. **Always respect reduced motion.** Wrap movement and blur in `prefers-reduced-motion: no-preference` and fall back to a short opacity change.
 9. **Animate cheap properties.** Prefer `transform`, `opacity`, `filter` and `clip-path`. Avoid animating `width`, `height`, `top`, `left` unless you use FLIP or a layout animation library.
 
@@ -43,6 +43,17 @@ These are the defaults that make small transitions feel designed instead of gene
 ```
 
 Spring equivalent in Motion (Framer Motion): `{ type: "spring", stiffness: 300, damping: 20 }`.
+
+### Custom curves, not the CSS keywords
+
+The built-in keywords (`ease`, `ease-in`, `ease-out`, `ease-in-out`) are gentle compromises and make motion look default. Use the tokens above, or try a named curve and judge it by eye. For moves, the classic "ease in out cubic" `cubic-bezier(0.645, 0.045, 0.355, 1)` is a good first try (it is almost the same as `--ease-in-out` here); compare it with `cubic-bezier(0.77, 0, 0.175, 1)` (quart, more dramatic) before settling. Keep one curve per job across the product, so it feels consistent.
+
+```js
+// Motion: the same curve as an array
+animate(el, { x: 240 }, { duration: 0.3, ease: [0.645, 0.045, 0.355, 1] });
+```
+
+Groups in Motion: `animate(".action", { opacity: [0, 1], scale: [0.95, 1] }, { delay: stagger(0.07) })`, or `staggerChildren: 0.07` on a parent variant in React.
 
 ## The reusable "soft enter / soft exit" pair
 
@@ -74,6 +85,31 @@ For staggering, set an index on each child and delay by it:
 ```js
 document.querySelectorAll('.stagger > *').forEach((el, i) => el.style.setProperty('--i', i));
 ```
+
+## Know when not to animate
+
+Some motion is a cost, not a delight. Skip it in three places.
+
+**Things the keyboard moves.** In a command palette, list or grid where arrow keys move the highlight, the highlight jumps straight to the new row. Someone pressing the down arrow five times a second should never wait for a slide to catch up. Keep the animation for the mouse if you like:
+
+```js
+// Mark how the list is being driven; the CSS turns transitions off for keys.
+list.addEventListener('keydown', () => list.dataset.input = 'keyboard');
+list.addEventListener('pointermove', () => list.dataset.input = 'pointer');
+```
+
+```css
+.list .highlight { transition: translate 150ms var(--ease-out); }
+.list[data-input="keyboard"] .highlight { transition: none; }
+```
+
+**UI people use all day.** An inbox row, a table row or a sidebar item that's hovered hundreds of times a day gets an instant colour change, not a 200 ms fade or a lift: the animation is charming once and annoying by the tenth email. Save hover motion for things people meet now and then (a pricing card, a marketing tile).
+
+```css
+.inbox-row:hover { background: var(--row-hover); }   /* no transition: changes on the frame */
+```
+
+**The second tooltip.** Once one tooltip is open, the next one shows at once with no delay and no animation: the user already waited once. The recipe is in `overlay-and-loading-transitions`.
 
 ## Keep motion smooth: 24 fps is the floor, 60 is the goal
 
@@ -240,6 +276,18 @@ Native frameworks do this for you if you let them: SwiftUI animations retarget a
 @keyframes along { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 ```
 
+**At the peak, lift it.** A thing that flies (a photo dropped into an album, an item into a cart) also grows to about 1.3× its size and casts a bigger, softer shadow at the middle of the trip, then shrinks back as it lands. It reads as being picked up and set down, instead of sliding flat across the page. Put the lift on the innermost element so it runs alongside the two travel curves:
+
+```css
+.flying .fly-y > .thumb { animation: lift-mid 450ms var(--ease-in-out) both; }
+@keyframes lift-mid {
+  0%, 100% { scale: 1;   box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  50%      { scale: 1.3; box-shadow: 0 16px 28px rgb(0 0 0 / 0.22); }
+}
+```
+
+In Motion: `animate={{ scale: [1, 1.3, 1] }}` with the same duration as the move. Under reduced motion, drop the lift with the flight.
+
 Native: SwiftUI and Compose can drive x and y with two separate animations (two `withAnimation` blocks with different curves, or two `Animatable`s); in Flutter, move along a quadratic Bézier with `Path` + `PathMetric.getTangentForOffset`. Under reduced motion, cross-fade at the destination instead of flying. The add-to-cart flight in `icon-and-button-feedback` is one use of this.
 
 ## Details settle a beat after the main object
@@ -268,7 +316,7 @@ SwiftUI: `.animation(.snappy.delay(0.05), value: shown)` on the badge; Compose: 
 .swap > :not([data-active]) { opacity: 0; filter: blur(var(--blur-soft)); translate: 0 4px; }
 ```
 
-In React with Motion, use `<AnimatePresence mode="popLayout">` (or the default `sync`) rather than `mode="wait"`, which plays the exit, then the gap, then the entry. SwiftUI's `.contentTransition(.opacity)` and Compose's `Crossfade` / `AnimatedContent` already overlap; in Flutter, `AnimatedSwitcher` overlaps by default.
+In React with Motion, use `<AnimatePresence mode="popLayout">` when one element replaces another in the same spot (a bookmark icon turning into a filled one): the leaving element is popped out of the layout, so the new one takes its place right away. With the default `sync`, both sit in the layout during the swap and the new one jumps into position when the old one is removed. Avoid `mode="wait"`, which plays the exit, then the gap, then the entry. SwiftUI's `.contentTransition(.opacity)` and Compose's `Crossfade` / `AnimatedContent` already overlap; in Flutter, `AnimatedSwitcher` overlaps by default.
 
 ## Reveal with a clip or a mask, not a fade
 
@@ -299,6 +347,21 @@ In React with Motion, use `<AnimatePresence mode="popLayout">` (or the default `
 
 The real buttons sit in the first label layer for clicks and screen readers; the clipped copy is `aria-hidden`. In SwiftUI, put the light labels in an overlay with `.mask { Capsule().matchedGeometryEffect(...) }`; in Compose, draw the light layer with `Modifier.drawWithContent { clipRect(...) { this@drawWithContent.drawContent() } }`; in Flutter, a `ClipRect` with a custom clipper. Native segmented controls (`Picker(.segmented)`, Material `SegmentedButton`, `CupertinoSlidingSegmentedControl`) are fine as they are.
 
+## Stop the one-pixel shake: `will-change: transform`
+
+**Looks like:** a panel or card slides or scales, and at the start or end it jumps by one pixel, or its edge shivers while it moves. The browser draws the element on the main page at rest and moves it to the graphics card (GPU) only while it animates. The two snap to pixels differently, so you see a jump at the hand-over.
+
+**Rule of thumb:** on an element that animates `transform` and shakes, add `will-change: transform` so it stays on its own GPU layer the whole time, before, during and after.
+
+```css
+.drawer, .sheet, .flying .thumb { will-change: transform; }
+```
+
+- Use it only on the few elements that animate and show the problem. Every layer costs memory; `* { will-change: transform }` makes a page slower.
+- For something that animates rarely, add it just before the animation and remove it after (`el.style.willChange = 'transform'`, then `'auto'` on `transitionend`).
+- Text on its own layer can look slightly softer on some screens. If it does, move the text by whole pixels or round the final position.
+- Native apps don't need this: SwiftUI, Compose and Flutter already draw animations on the GPU. In Flutter, a `RepaintBoundary` around a moving widget stops it repainting its neighbours.
+
 ## Review checklist
 
 - [ ] Every animated property is `transform`, `opacity`, `filter` or `clip-path` (or uses FLIP/layout animation).
@@ -306,7 +369,11 @@ The real buttons sit in the first label layer for clicks and screen readers; the
 - [ ] Content inside a sliding panel, drawer, sheet or dialog does not animate in on its own.
 - [ ] Diagonal travel bends on an arc; small attached details settle ~50 ms after their parent.
 - [ ] State swaps overlap (no blank beat); colour changes under a moving shape use a clip, not a colour fade.
-- [ ] Nothing small takes longer than ~250 ms; nothing at all blocks input longer than ~450 ms.
+- [ ] Nothing small takes longer than ~250 ms, most UI stays under 300 ms; nothing at all blocks input longer than ~450 ms.
+- [ ] Keyboard-driven highlights and rows used all day change instantly; only the first tooltip in a group animates.
+- [ ] Curves are named tokens or tuned `cubic-bezier()` values, not the bare CSS keywords.
+- [ ] One element replacing another in place uses `popLayout` (or a stacked swap), so nothing jumps.
+- [ ] Anything that shakes by a pixel while moving has `will-change: transform`, and only those elements do.
 - [ ] Everyday UI has no bounce; overshoot is used on at most one or two meaningful moments per screen.
 - [ ] Things that travel use a spring around damping 0.8 (about 1.5% overshoot), not a dead stop or a wobble.
 - [ ] Every animation can be reversed mid-move from where it is; no input waits for an animation to finish.
@@ -331,6 +398,7 @@ The same tokens, in native terms:
 - **120 Hz screens:** recent iPhones, iPads and many Android phones refresh up to 120 times a second. Drive custom animation from the display (`requestAnimationFrame`, `TimelineView`/`CADisplayLink`, `withFrameNanos`, `Ticker`) rather than fixed 16 ms steps, so it stays smooth at any rate.
 - **Phones feel motion more:** on a small screen a 300 ms slide covers a large part of the view. Keep travel short and durations at the low end of each range; tablets can use the same values as desktop.
 - **React Native:** `AccessibilityInfo.isReduceMotionEnabled()`; Reanimated's `withSpring` and `withTiming` take the same numbers.
+- **Hardware keyboards on iPad and Android tablets:** arrow-key and Tab focus moves should jump straight to the next item, as on the web. Keep animated highlights for touch and pointer.
 
 ## Sources and confidence
 
@@ -343,3 +411,5 @@ Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see
 Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/ — 1 (ease-out for entrances, ease-in vs ease-out at 250 ms), 6 (stagger as details settle: badge trails by 50 ms), 7 (arcs: straight line vs a 32 px arc), 9 (ease-in-out for moves: linear vs ease-in-out at 300 ms), 13 (no bounce on everyday UI: underdamped wobble vs no overshoot), 15 (make exits 20% shorter), 16 (overlap old and new states: out, blank beat, in vs enter and exit overlap) and 17 (masks for reveals and colour: fade and crossfade vs clip content and mask text, on a Notes / Files control). All tip names and the before/after labels were seen in the video, except the demo for 15 (name only). The code and native snippets are this plugin's. Its other tips are in `overlay-and-loading-transitions`, `icon-and-button-feedback` and `gesture-and-drag-motion`.
 
 Charles Liu, *"Taste Test (Can you spot the difference?)"* (IB: Emil Kowalski): https://www.facebook.com/share/r/1CS7p1iE1u/ — test 1 ("Added to cart" toast: ease-out vs ease-in; "anything entering or exiting the screen should use ease-out so it feels snappy") and test 2 (an Acme dashboard sidebar whose links fade in one by one after the panel slides in vs links that arrive with the panel; "the extra wait … just feels annoying"). The A/B demos, the answers and the on-screen captions were seen in the video, which played muted; the spoken reasons are from Facebook's automatic summary. This reel changed the plugin's default exit easing from ease-in to ease-out. The code is this plugin's. Test 3 is in `hover-depth-effects`.
+
+Charles Liu, *"20 Practical Animation Tips (In under 40 seconds)"*: https://www.facebook.com/reel/1687552099422894 — 5 (keep animations fast: a select at 400 ms vs 180 ms, aim under 300 ms), 6 (no animation on key presses), 7 (don't animate frequent UI: an inbox list, "it gets annoying fast"), 13 (custom easing, `cubic-bezier(0.645, 0.045, 0.355, 1)`), 14 (2 px of blur between icons), 15 (stagger a group: `delay: 0` vs `stagger(0.07)` on four buttons), 16 (swap in place: `mode: "sync"` vs `"popLayout"`, "otherwise the icon jumps"), 17 (arcs), 18 (scale and shadow mid-air: `scale: [1, 1.3, 1]`) and 20 (fix shaky animations: `will-change: auto` vs `transform`, "it jumps by a pixel"). All 20 tip names were seen in the video; the before/after demos for 5, 7, 14, 15, 16, 18 and 20 were seen; every tip's rule and values are also in the creator's own caption. The keyboard switch, the quart comparison, the lift keyframes and the layer advice are this plugin's. Tips 1, 2, 10, 11 and 19 repeat rules already here or in `icon-and-button-feedback` and `text-and-number-motion`; the rest are in `overlay-and-loading-transitions`, `hover-depth-effects` and `visual-polish-details`.

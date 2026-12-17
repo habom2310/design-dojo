@@ -1,6 +1,6 @@
 ---
 name: overlay-and-loading-transitions
-description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (one shared element, about 350 ms ease-out), dropdowns, menus and popovers that grow from their trigger from scale 0.95 and shrink back into it, alerts that grow out of a pill, bottom sheets, toasts/snackbars that leave faster than they arrive, skeletons that cross-fade into content, list rows that cascade in. Use when building card-to-detail or shared element transitions, menus, popovers, sheets, tooltips, toasts, status pills, loading states, staggered lists or skeletons. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (one shared element, about 350 ms ease-out), dropdowns, menus and popovers that grow from their trigger from scale 0.95 and shrink back into it, alerts that grow out of a pill, tooltip groups where only the first waits and animates, bottom sheets, toasts/snackbars that leave faster than they arrive, skeletons that cross-fade into content, list rows that cascade in. Use when building card-to-detail or shared element transitions, menus, popovers, sheets, tooltips, toasts, status pills, loading states, staggered lists or skeletons. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Overlay and loading transitions
@@ -90,7 +90,17 @@ Option A: scale from the trigger's corner (simplest).
 .menu[data-open] { opacity: 1; transform: none; }
 ```
 
-If the menu flips above the trigger (collision handling), flip the origin too (`bottom left`). Floating UI and Radix expose the placement so you can set the origin from it, e.g. Radix sets `--radix-dropdown-menu-content-transform-origin`.
+If the menu flips above the trigger (collision handling), flip the origin too (`bottom left`). Component libraries work out the origin for you, including after a flip, and hand it over as a CSS variable. Use it instead of a fixed corner:
+
+```css
+/* Radix: one variable per component (popover, dropdown-menu, select, tooltip, hover-card, context-menu) */
+.PopoverContent      { transform-origin: var(--radix-popover-content-transform-origin); }
+.DropdownMenuContent { transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
+/* Base UI: set on the positioner, read on the popup */
+.Popup               { transform-origin: var(--transform-origin); }
+```
+
+With Floating UI on its own, read the final `placement` from `computePosition` and set the origin from it (`bottom-start` becomes `top left`).
 
 Option B: reveal with `clip-path` from the button's size to the menu's size, which reads as the button itself expanding.
 
@@ -119,6 +129,38 @@ Using native popovers? `[popover]` with `@starting-style` and `transition-behavi
 ```
 
 Close menus about 20% faster than they open (a 200 ms open closes in about 160 ms).
+
+## Tooltips: animate the first, not the next
+
+**Looks like:** on a toolbar (Bold, Italic, Underline, Link), the first tooltip waits a moment and fades in. Slide the pointer to the next button and its tooltip is there at once, no wait and no fade. In the cheap version every button makes you wait and watch the fade again.
+
+**Rule of thumb:** the first tooltip in a group gets a short delay (about 400–600 ms) and a quick enter (about 150 ms, from `scale(0.97)` and opacity 0). While a tooltip is open, or for about 300 ms after one closes, the next one shows with no delay and no animation. The user already waited once.
+
+```js
+let lastClosed = 0;
+const SKIP_MS = 300;
+
+function showTip(tip) {
+  const instant = document.querySelector('.tip[data-open]') || performance.now() - lastClosed < SKIP_MS;
+  tip.toggleAttribute('data-instant', !!instant);
+  clearTimeout(tip._t);
+  tip._t = setTimeout(() => tip.setAttribute('data-open', ''), instant ? 0 : 500);
+}
+function hideTip(tip) {
+  clearTimeout(tip._t);
+  if (tip.hasAttribute('data-open')) lastClosed = performance.now();
+  tip.removeAttribute('data-open');
+}
+```
+
+```css
+.tip { opacity: 0; transform: scale(0.97); transform-origin: var(--origin, bottom center);
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+.tip[data-open] { opacity: 1; transform: none; }
+.tip[data-instant] { transition: none; }
+```
+
+Radix does the timing for you (`Tooltip.Provider` with `delayDuration` and `skipDelayDuration`) and marks the open state as `data-state="delayed-open"` or `"instant-open"`; style only `delayed-open` with the animation. Show the tooltip on keyboard focus too, without the delay.
 
 ## Toast in and out
 
@@ -304,6 +346,7 @@ Run the cascade on the first load and when a whole new set arrives (a new filter
 - **Platform conventions:** Android has the Snackbar (bottom, optional single action). iOS has no system toast; use a small banner from the top or an inline confirmation. Toasts should be swipeable to dismiss on touch.
 - **Pill alerts:** place the pill below the top safe area, never over the notch or Dynamic Island. On iPad and large screens, a pill at the top centre of the window still works; keep it to the width of its message rather than the window.
 - **Card expand on tablets:** in a two-pane layout (list beside detail), don't zoom the card full-screen; highlight the selected card and cross-fade the detail pane instead.
+- **Tooltips don't exist on touch.** Label icon buttons with visible text or an accessibility label; a long press can show the name (SwiftUI `.help()` shows on iPad pointer hover; Compose `TooltipBox` opens on long press). On iPad with a trackpad, the same first-waits, next-is-instant rule applies.
 - **List cascade:** count the 6 to 8 row cap from the rows that fit on screen, which is fewer on a phone. Rows that load later while scrolling just fade in, without the stagger. Native lists can stagger with a per-row delay (SwiftUI `.animation(.easeOut.delay(Double(index) * 0.07), value: loaded)`).
 
 ## Sources and confidence
@@ -321,5 +364,7 @@ Run the cascade on the first load and when a whole new set arrives (a new filter
 
 - Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/
   - Seen in the video's before/after demos: 2 "Dropdowns at 150–250ms" (600 ms vs 200 ms), 10 "Start popovers at 0.95" (scale(0) → 1 vs scale(0.95) → 1), 11 "Enter from the trigger" (transform-origin centre vs top right), 12 "Exit to the trigger" (centre-origin fade vs exits toward the trigger) and 20 "Reuse the same layoutId" (a disconnected replacement vs the same object expands). Tip 3 "Stagger list rows by 30ms" by name only; its demo was not caught. The code is this plugin's.
+- Charles Liu, *"20 Practical Animation Tips (In under 40 seconds)"*: https://www.facebook.com/reel/1687552099422894
+  - Seen in the video: tip 3 "Don't animate next tooltip" (toolbar with Bold, Italic, Underline, Link; "You already waited once") and tip 5's select at 400 ms vs 180 ms. Tips 2 (start at 0.95, never 0) and 4 (origin-aware popovers, with the Radix and Base UI variables) by name in the video and rule in the creator's caption. The tooltip timing values, the skip window and the code are this plugin's.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

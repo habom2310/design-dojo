@@ -1,6 +1,6 @@
 {
   "name": "design-dojo",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "UI design skills for Claude across web, mobile and tablet apps: crafted transitions, micro-interactions, touch gestures, colour, typography, visual polish, UX laws, form fields, landing page heroes and pre-launch rules, collected from UI/UX posts and turned into copy-paste recipes for CSS/JS, SwiftUI, Jetpack Compose and Flutter.",
   "author": {
     "name": "habom2310"

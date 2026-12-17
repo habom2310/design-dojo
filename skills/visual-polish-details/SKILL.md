@@ -1,6 +1,6 @@
 ---
 name: visual-polish-details
-description: Static layout and typography rules that make web pages and iOS/Android screens look finished - concentric border radius, squircle corners, icon stroke matched to text, optical centring, tight tracking on big type, no lonely last word in headlines (orphans; text-wrap balance and pretty), frosted glass bars, masked scroller edges, 100svh heroes, safe areas, product shots on tint, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, slashed zeros, no thin small text. Use when polishing layout, alignment, icons, headings, line breaks, tab bars, buttons or app screens. Not about font sizes, type scale or line height (see typography), colour (see oklch-color-and-dark-mode), animation, or composing a whole hero (see landing-page-sections).
+description: Static layout and typography rules that make web pages and iOS/Android screens look finished - concentric border radius, squircle corners, icon stroke matched to text, optical centring, tight tracking on big type, no lonely last word in headlines (orphans; text-wrap balance and pretty), frosted glass bars, masked scroller edges, 100svh heroes, safe areas, product shots on tint, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, 44px hit areas around small icons, slashed zeros, no thin small text. Use when polishing layout, alignment, icons, headings, line breaks, tab bars, buttons or app screens. Not about font sizes, type scale or line height (see typography), colour (see oklch-color-and-dark-mode), animation, or composing a whole hero (see landing-page-sections).
 ---
 
 # Visual polish details
@@ -364,6 +364,44 @@ label.lineBreakStrategy = .standard
 
 Flutter has no balance or pretty setting. For a short headline, join the last two words with a non-breaking space (`'\u00A0'`) when building the string, or let the title wrap in a narrower `ConstrainedBox`; check it at the largest text size.
 
+## 17. Small icons, 44px hit areas
+
+**Looks like:** a 24px bell icon in a header. The icon can stay small, but the area that answers a tap or click should be at least 44 × 44 px. With only 24px, people miss it and tap the row underneath.
+
+**Rule of thumb:** keep the icon its design size and grow the invisible hit area around it. Padding works when the layout allows it; when it doesn't, add a `::before` that sticks out past the icon, so the layout doesn't move.
+
+```css
+.icon-button { position: relative; inline-size: 24px; block-size: 24px; }
+.icon-button::before {
+  content: ""; position: absolute;
+  inset: 50% auto auto 50%; translate: -50% -50%;
+  inline-size: max(100%, 44px); block-size: max(100%, 44px);   /* min 44 × 44 around the icon */
+}
+```
+
+- Leave at least a few pixels between neighbouring hit areas so they don't overlap; if two would, space the icons apart.
+- Check it in DevTools by giving `::before` a temporary outline.
+- Apple asks for 44 × 44 pt and Material for 48 × 48 dp; WCAG 2.2 sets 24 × 24 CSS px as the bare minimum.
+
+Native apps:
+
+```swift
+// SwiftUI: small symbol, 44 pt tap area
+Button(action: openInbox) {
+  Image(systemName: "bell")
+    .frame(minWidth: 44, minHeight: 44)   // grow the label, not the button's outside
+    .contentShape(Rectangle())            // the empty space answers taps too
+}
+```
+
+```kotlin
+// Compose: Material 3 IconButton is already 48 dp; for a custom clickable icon:
+Icon(Icons.Outlined.Notifications, null,
+  Modifier.minimumInteractiveComponentSize().clickable(onClick = openInbox))
+```
+
+Flutter's `IconButton` is 48 × 48 by default; keep `materialTapTargetSize: MaterialTapTargetSize.padded` in the theme, and wrap custom `GestureDetector` icons in a `SizedBox(width: 48, height: 48)` with `behavior: HitTestBehavior.opaque`.
+
 ## Mobile and tablet notes
 
 - **Safe areas:** keep text and buttons out of the notch, Dynamic Island, rounded corners and home indicator. Web: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` and `padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)`. SwiftUI and Compose (`WindowInsets.safeDrawing`) and Flutter (`SafeArea`) give you the insets; let backgrounds run under them, keep content inside.
@@ -389,3 +427,5 @@ Motion Ui Interface (@motion_ui_interface), *"Six details make iPhone look expen
 Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/ — 06 continuous corners ("the curve ramps in, no jump") is from the creator's own caption; the reel's other five details live in `icon-and-button-feedback`, `motion-principles` and `gesture-and-drag-motion`. The video did not play in the browser used to read it, so the demo was not seen. The CSS, fallbacks and native snippets are this plugin's.
 
 Charles Liu, *"Fix Headline Text Wrap in 20 Seconds: Avoid One Word Line Breaks"* (Facebook reel, "Design rule in 20 seconds", IB: Josh Puckett): https://www.facebook.com/share/r/1BvBozaKw1/ — section 16 (no lonely last word). The rule (move a word down yourself on a slide or post; on a site let text wrap do it, now also in Figma's type settings) is from the creator's own caption. Part of the video was seen, muted: the bakery notice with "repair" and "counter." boxed as orphans and the Figma text box being edited. The Auto to Pretty (paragraphs) and Balance (headlines) setting, the CSS mention and the "day", "June" and "Kill" examples come from the platform's automatic summary. The CSS notes, the non-breaking-space advice and the native snippets are this plugin's.
+
+Charles Liu, *"20 Practical Animation Tips (In under 40 seconds)"*: https://www.facebook.com/reel/1687552099422894 — section 17 (tip 9, "Enlarge small tap areas"). The demo (a Messages header whose bell is `width: 24px` vs `min-width: 44px`, "44px tap targets") was seen in the video, and the `::before` hit area is from the creator's own caption. The centring code, the platform sizes and the native snippets are this plugin's.

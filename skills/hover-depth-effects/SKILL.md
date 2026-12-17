@@ -1,6 +1,6 @@
 ---
 name: hover-depth-effects
-description: Hover and pointer effects that add depth on the web, and what to do instead on touch screens and in apps - subtle card hover scale (2% in 150 ms, not 5% in 300 ms), 3D card tilt with moving glare, avatar group lift, card stack fan-out with a spring, animated glowing/shimmer border, 3D card flip that lifts halfway, and iPad/tablet pointer hover. Use when making cards, pricing tiers, credit-card previews, avatar rows, galleries, flashcards or featured/AI surfaces feel tactile on hover, mouse move or tap. Not for button or icon press feedback (see icon-and-button-feedback).
+description: Hover and pointer effects that add depth on the web, and what to do instead on touch screens and in apps - subtle card hover scale (2% in 150 ms, not 5% in 300 ms), 3D card tilt with moving glare, avatar group lift, card stack fan-out with a spring, animated glowing/shimmer border, 3D card flip that lifts halfway, and iPad/tablet pointer hover. Use when making cards, pricing tiers, credit-card previews, avatar rows, galleries, flashcards or featured/AI surfaces feel tactile on hover, mouse move or tap, or when a hover effect flickers at the edge (hover the parent, move the child). Not for button or icon press feedback (see icon-and-button-feedback).
 ---
 
 # Hover depth effects
@@ -13,7 +13,9 @@ Hover effects should respond to the pointer, stay subtle, and settle back smooth
 }
 ```
 
-Easing and duration tokens come from the `motion-principles` skill.
+Fingers can't hover. On a phone, a tap fires `:hover` and the style sticks until you tap somewhere else, so a card scaled to 1.05 stays big after you've scrolled past it. Keeping hover styles inside `(hover: hover) and (pointer: fine)` means touch screens never see them.
+
+Easing and duration tokens come from the `motion-principles` skill. Skip hover motion on things people use all day (inbox and table rows): an instant colour change is enough there, as `motion-principles` explains.
 
 ---
 
@@ -249,6 +251,27 @@ document.querySelectorAll('.flip').forEach((card) => {
 
 `backface-visibility` only hides the far side visually, so the `aria-hidden` swap is what keeps screen readers on the side that is showing. Under reduced motion the faces switch instantly; a short opacity cross-fade also works.
 
+## Hover the parent, move the child
+
+**Looks like:** a card lifts or shifts when the pointer is over it. In the broken version, with the pointer near the edge, the card moves out from under the pointer, loses its hover, drops back under the pointer, gains hover again and flickers back and forth.
+
+**Rule of thumb:** put `:hover` on an element that never moves, and move a child inside it. The parent keeps the hit area fixed while the visible part travels.
+
+```html
+<a class="card" href="/plans/pro"><div class="card-inner">…</div></a>
+```
+
+```css
+/* Before: .card:hover { transform: translateY(-6px); }  moves the hover target itself */
+.card { display: block; }                                   /* fixed hit area, never transformed */
+.card-inner { transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .card-inner { transform: translateY(-6px) scale(1.02); box-shadow: 0 12px 24px rgb(0 0 0 / 0.12); }
+}
+```
+
+The same applies to scale effects and the tilt above: the element you listen to stays put; only its contents move.
+
 ## Mobile and tablet notes
 
 - **Card flip:** works on touch as-is, with the whole card as the tap target. Don't also make a flip card swipeable unless the swipe means something different (such as "next card"), or taps and drags will fight. In SwiftUI, `rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))` plus a `scaleEffect` keyframe gives the same turn and lift.
@@ -272,5 +295,7 @@ Phones have no hover, so nothing important may depend on it.
   - From the creator's caption: 05 "Card flip: turns 180°, lifts 8% halfway through". That it is a language flashcard is from Facebook's automatic summary. The video did not play in the browser used to read it, so the demo was not seen. The 600 ms duration and the accessibility handling are this plugin's.
 - Charles Liu, *"Taste Test (Can you spot the difference?)"* (IB: Emil Kowalski): https://www.facebook.com/share/r/1CS7p1iE1u/
   - Seen in the video: test 3, a "Design System" card on hover, A labelled "scale 1.05 · 300ms" (wrong) and B "scale 1.02 · 150ms" (right), with the captions "A grows 5%" and "You want 2%". "Too much for a hover effect" and "the sweet spot" are from Facebook's automatic summary. Tests 1 and 2 are in `motion-principles`. The size guidance for panels and small items is this plugin's.
+- Charles Liu, *"20 Practical Animation Tips (In under 40 seconds)"*: https://www.facebook.com/reel/1687552099422894
+  - Seen in the video's demos: tip 8 "Hover parent, move child" (`.box:hover` vs `.box:hover .box-inner`, "otherwise the hover flickers") and tip 12 "No hover on touch screens" (`:hover { scale: 1.05 }` vs `@media (hover: hover)`, "fingers can't hover"); both rules also in the creator's caption. The card markup and values are this plugin's.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.
