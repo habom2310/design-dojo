@@ -1,6 +1,6 @@
 ---
 name: ux-laws
-description: Named UX laws as screen rules for web and iOS, Android and Flutter apps - closure (next carousel card peeks about a third), figure-ground (dim behind a dialog to about 2.5:1), banner blindness (key messages shouldn't look like ads), Parkinson's law (prefill and autofill forms), connectedness (join flow steps with a line), choice overload (lead with about three options), proximity (gaps between groups at least 2x those inside). Use when designing or reviewing carousels, modals, forms, checkout, steppers, pricing, cards, footers, posters or slides. Not for scrim colour (see oklch-color-and-dark-mode), sheet animation (see overlay-and-loading-transitions) or single text fields (see form-input-fields).
+description: Named UX laws as screen rules for web and iOS, Android and Flutter apps - closure (next carousel card peeks a third), figure-ground (dim behind a dialog to 2.5:1), banner blindness (key info shouldn't look like ads), Parkinson's law (prefill and autofill), connectedness (join flow steps with a line), choice overload (lead with three options), proximity (gaps between groups 2x those inside). Use when designing or reviewing carousels, modals, forms, checkout, pricing, cards, footers or posters. Not for scrim colour (see oklch-color-and-dark-mode), white space or line length (see layout-and-spacing), sheet animation (see overlay-and-loading-transitions) or single text fields (see form-input-fields).
 ---
 
 # UX laws for screens
@@ -394,6 +394,8 @@ Column(
 ```
 
 iOS grouped lists (`List` with `Section`) and Material list subheaders already group by space; use them before building your own.
+
+For a spacing scale that makes the 2x rule easy, how much of a screen to leave empty, and how much room the main element gets, see `layout-and-spacing`.
 
 ---
 

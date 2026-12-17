@@ -208,7 +208,7 @@ React Native takes `lineHeight` in points, not a ratio: multiply it yourself (`{
 - **Text size settings:** tie every style to Dynamic Type (`relativeTo:`) or `sp` so the whole scale grows together; at the largest settings, let headings wrap rather than shrink.
 - **Phones:** the top step is the one to rein in on narrow screens (clamp it, or use 36 instead of 54 for the main title).
 - **Typeface in apps:** the system font (SF Pro, Roboto) is the safe default for dense app UI and settings screens; a chosen face from section 3 earns its place in headings, onboarding and brand moments first. If you use it for body text too, check it at the largest text size setting.
-- **Tablets:** keep the same scale; give body text a readable line length (see `visual-polish-details` for tablet line lengths) instead of making the text bigger.
+- **Tablets:** keep the same scale; give body text a readable line length (45 to 75 characters; see `layout-and-spacing`, section 4) instead of making the text bigger.
 
 ---
 

@@ -21,7 +21,7 @@ How this shows up in a skill:
 
 Users never pick a skill by hand: Claude reads every skill's `description` and loads the ones that match the request. So the collection stays useful only if skills are few, clearly separated, and well described.
 
-- **Grow by topic, not by post.** A new post almost always extends an existing skill. It becomes a new skill only when it brings a topic none of the current skills cover (for example the first post about layouts or page transitions).
+- **Grow by topic, not by post.** A new post almost always extends an existing skill. It becomes a new skill only when it brings a topic none of the current skills cover (for example the first post about page transitions).
 - **Aim for about 10 to 20 skills.** Past that, Claude has more look-alike descriptions to choose between and picks less reliably. Before adding skill number 15 or so, look for two skills that could merge.
 - **No overlap.** Each technique lives in exactly one skill. When two skills sit close together (shimmer text and shimmer border, skeleton loaders and loading text), each description ends with a "Not for … (see …)" pointer to the other.
 - **Split into plugins when it gets big.** If the collection outgrows one plugin, this repo's `marketplace.json` can list several plugins from the same repo (for example `design-dojo-motion`, `design-dojo-color`, `design-dojo-layout`), each with its own `skills/` folder, so people install only what they want.
@@ -54,11 +54,12 @@ Group by what a developer would be doing when they need it, not by which post it
 | Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices, grouping by spacing | `ux-laws` |
 | One text field: labels, size, focus ring, border contrast, validation timing, keyboard type | `form-input-fields` |
 | Hero sections, landing page and marketing page sections, app welcome, onboarding and paywall screens | `landing-page-sections` |
-| Something new (page transitions, scroll effects, layouts, a full component…) | a **new skill** |
+| White space, spacing scale, screen margins, line length, page and screen layouts (including adaptive phone and tablet layouts) | `layout-and-spacing` |
+| Something new (page transitions, scroll effects, a full component…) | a **new skill** |
 
 Create a new skill when the topic would add more than ~3 techniques to an existing skill that don't share its trigger, or when an existing `SKILL.md` would pass ~500 lines (move long examples to `references/` first).
 
-Likely future skills: `page-and-route-transitions` (including app navigation transitions), `scroll-driven-animation`, `layout-patterns` (including adaptive phone and tablet layouts), `component-recipes` (or more `form-…` skills for selects, checkboxes and whole forms).
+Likely future skills: `page-and-route-transitions` (including app navigation transitions), `scroll-driven-animation`, `component-recipes` (or more `form-…` skills for selects, checkboxes and whole forms).
 
 ## 3. Write
 

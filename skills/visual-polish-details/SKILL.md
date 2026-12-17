@@ -412,7 +412,7 @@ Flutter's `IconButton` is 48 × 48 by default; keep `materialTapTargetSize: Mate
 - **Frosted bars on iOS and iPadOS** are the system default for tab bars, navigation bars and toolbars; only build your own for custom chrome. Honour Reduce Transparency (materials do this for you).
 - **Optical centring and tracking at large text sizes:** check the play icon and big numbers at the largest Dynamic Type or font-scale setting too; a fixed pixel nudge or letter spacing can look wrong once the text grows.
 - **No lonely last words at every size:** a headline that wraps cleanly on a phone can leave an orphan on a tablet, in landscape, at the largest text size or in another language. Use the wrap settings in section 16 instead of manual line breaks, and check the longest translation.
-- **Tablets:** cap text columns at about 60–75 characters (`max-width: 65ch`), and use the extra width for a second pane or a grid, not wider paragraphs. Test portrait, landscape and split-screen sizes.
+- **Tablets:** keep text columns at a readable width (45 to 75 characters; see `layout-and-spacing`, section 4), and use the extra width for a second pane or a grid, not wider paragraphs. Test portrait, landscape and split-screen sizes.
 
 ---
 

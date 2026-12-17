@@ -1,6 +1,6 @@
 # Design Dojo
 
-Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules, typography, visual polish details, UX laws, form fields and landing page heroes. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
+Design Dojo is a Claude Code plugin of UI design skills for **websites and for mobile and tablet apps**: crafted transitions, micro-interactions, touch gestures, colour rules, typography, layout and white space, visual polish details, UX laws, form fields and landing page heroes. Each skill is built from a UI/UX post (reel, article, thread) and turned into practical guidance with copy-paste code, so Claude can apply it when you build or review a UI.
 
 ### Web, mobile and tablet
 
@@ -74,6 +74,12 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 | --- | --- | --- |
 | [typography](skills/typography/SKILL.md) | A type scale from one base size instead of guessed font sizes (16px body, ×1.5 up to 24 and 36, ÷1.2 down to 13 and 11), size tokens and text styles per role, line height that tightens as text grows (headlines 110%, subheadings 130%, body 160%), and typefaces that don't look AI-made, sorted by mood (Swiss, friendly, characterful, techy mono), with SwiftUI, Compose and Flutter text styles | "Set up a type scale for this site", "My headings and body text all look the same size, fix the hierarchy", "Give my Flutter app a proper text theme", "What line height should my headlines use?", "Pick a font for this site that doesn't look AI-generated" |
 
+### Layout and spacing
+
+| Skill | What it's for | Try asking |
+| --- | --- | --- |
+| [layout-and-spacing](skills/layout-and-spacing/SKILL.md) | Five white space rules: leave 30 to 50% of a screen empty (with a console check), a spacing scale where two steps up doubles the gap, screen margins by device, the most room (2x any other gap) around the one element each screen is for, text lines of 45 to 75 characters by narrowing the column (readable width in UIKit, SwiftUI, Compose and Flutter), and removing an element before shrinking the gaps when space runs out | "This dashboard feels crowded, fix the spacing", "My article stretches across the whole screen, make it readable", "Set up spacing tokens for this app", "The toolbar doesn't fit on small phones, what should go?" |
+
 ### Visual polish
 
 | Skill | What it's for | Try asking |
@@ -106,7 +112,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 ### Coming as new posts arrive
 
-More landing page sections (pricing, features, testimonials), layout patterns (including adaptive phone and tablet layouts), page, route and app navigation transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
+More landing page sections (pricing, features, testimonials), more layout patterns (grids, adaptive phone and tablet layouts), page, route and app navigation transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
 
 ### Sources
 
@@ -129,6 +135,11 @@ More landing page sections (pricing, features, testimonials), layout patterns (i
 - **Reel 17:** Charles Liu, "Fix headline text wrap" (no lonely last word in headlines). https://www.facebook.com/share/r/1BvBozaKw1/
 - **Reel 18:** Charles Liu, "Design rule in 10 seconds" (one hue per colour family, OKLCH shade formula). https://www.facebook.com/share/r/1CbgmZWAhH/
 - **Reel 19:** Charles Liu, "Design rule in 30 seconds" (type scale from one base size, line height by size). https://www.facebook.com/share/r/1MAcWm3nRu/
+- **Reel 20:** Charles Liu, "Design Rule in 30 Seconds: Law of Proximity for Event Posters". https://www.facebook.com/share/r/151TbBJxwUi/
+- **Reel 21:** Charles Liu, "Taste Test (Can you spot the difference?)" (IB: Emil Kowalski). https://www.facebook.com/share/r/1CS7p1iE1u/
+- **Reel 22:** Charles Liu, "Fonts that don't look AI-made (part 2)". https://www.facebook.com/share/r/1A7UR3XJYy/
+- **Reel 23:** Charles Liu, "20 Practical Animation Tips (In under 40 seconds)". https://www.facebook.com/reel/1687552099422894
+- **Reel 24:** Design Motion, "Every pixel is filled. The eye has nowhere to start." (five rules for white space). https://www.facebook.com/share/r/1CPapoGS8M/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
