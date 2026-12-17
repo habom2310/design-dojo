@@ -1,6 +1,6 @@
 ---
 name: ux-laws
-description: Named UX laws as screen rules for web and iOS, Android and Flutter apps - closure (let the next carousel card peek about a third), figure-ground (dim what's behind a dialog or sheet to about 2.5:1), banner blindness (important messages shouldn't look like ads), Parkinson's law (prefill and autofill forms, 30 keystrokes to 7), connectedness (join checkout steps with a line), choice overload (lead with about three options). Use when designing or reviewing carousels, modals, promo banners, forms, sign-up, checkout, steppers or pricing pages. Not for scrim colour (see oklch-color-and-dark-mode), sheet animation (see overlay-and-loading-transitions) or single text fields (see form-input-fields).
+description: Named UX laws as screen rules for web and iOS, Android and Flutter apps - closure (next carousel card peeks about a third), figure-ground (dim behind a dialog to about 2.5:1), banner blindness (key messages shouldn't look like ads), Parkinson's law (prefill and autofill forms), connectedness (join flow steps with a line), choice overload (lead with about three options), proximity (gaps between groups at least 2x those inside). Use when designing or reviewing carousels, modals, forms, checkout, steppers, pricing, cards, footers, posters or slides. Not for scrim colour (see oklch-color-and-dark-mode), sheet animation (see overlay-and-loading-transitions) or single text fields (see form-input-fields).
 ---
 
 # UX laws for screens
@@ -15,6 +15,7 @@ Each law below is a habit of how people see and decide, with the screen rule it 
 | Parkinson's law | Fill in what you already know | 30 keystrokes down to about 7 |
 | Connectedness | Connect the steps of a flow | One line through every step |
 | Choice overload | Show fewer options up front | About 3, with one recommended |
+| Proximity | Space by group, not evenly | Gap between groups at least 2x the gap inside one |
 
 ---
 
@@ -295,6 +296,107 @@ The same idea works for anything that belongs together: a timeline of order upda
 
 ---
 
+## 7. Proximity: space by group, not evenly
+
+**Looks like:** an event poster where the performers sit together, the date sits right on top of its time, and the venue sits with its address, with clear air between those three clusters. The evenly spaced version of the same poster reads as one long list.
+
+**Rule of thumb:** things that sit close together are seen as belonging together. Even gaps tell people every line belongs with every other line, so the whole thing reads as one block. Keep the space inside a group tight (a date and its time, a label and its field, a title and its subtitle) and make the space between groups at least twice that. Then the structure shows at a glance, before anyone reads a word. It works the same on forms, cards, footers, menus and slides.
+
+Use two spacing tokens, not one, and let the outer one be at least double the inner one:
+
+```css
+:root {
+  --space-in: 8px;    /* inside a group: date + time, label + field */
+  --space-out: 24px;  /* between groups: at least 2x --space-in (3x is fine) */
+}
+
+.stack { display: grid; gap: var(--space-out); }   /* the groups */
+.group { display: grid; gap: var(--space-in); }    /* lines inside one group */
+```
+
+```html
+<!-- Event poster or event card -->
+<article class="stack">
+  <div class="group">
+    <h2>Two Pianos</h2>
+    <p>Name One · Name Two</p>
+  </div>
+  <div class="group">
+    <p>Saturday 20 February</p>
+    <p>Concert 19:30</p>
+  </div>
+  <div class="group">
+    <p>Venue name</p>
+    <p>14 Water Row</p>
+  </div>
+</article>
+```
+
+```css
+/* A form: label hugs its own field, fields stand apart, sections stand further apart */
+.field   { display: grid; gap: 6px; }                 /* label to field */
+.fields  { display: grid; gap: 20px; }                /* field to field: 3x */
+.section + .section { margin-top: 40px; }             /* section to section: 2x again */
+```
+
+- **Check:** squint or blur the screenshot. You should count the groups, not the lines. If everything blurs into one grey slab, the gaps are too even.
+- **Fix the label gap first:** a label equally far from the field above and below it is the most common proximity bug in forms. It should be clearly closer to its own field (see `form-input-fields`).
+- **Space before lines:** use the gap to group before adding dividers or boxes. A divider or border is a stronger signal (connectedness and common region); keep it for when space alone isn't enough.
+- **Headings belong to what follows:** more space above a heading than below it, so it groups with its own content, not the section before.
+- **Footers and menus:** link columns tight inside, wide gutters between columns; in a list menu, group related actions and separate the groups with a larger gap.
+
+Native apps: nest a tight stack inside a loose one.
+
+```swift
+// SwiftUI
+VStack(alignment: .leading, spacing: 24) {          // between groups
+  VStack(alignment: .leading, spacing: 4) {         // inside a group
+    Text("Saturday 20 February").font(.headline)
+    Text("Concert 19:30").foregroundStyle(.secondary)
+  }
+  VStack(alignment: .leading, spacing: 4) {
+    Text("Venue name").font(.headline)
+    Text("14 Water Row").foregroundStyle(.secondary)
+  }
+}
+```
+
+```kotlin
+// Jetpack Compose
+Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {   // between groups
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {  // inside a group
+    Text("Saturday 20 February", style = MaterialTheme.typography.titleMedium)
+    Text("Concert 19:30", style = MaterialTheme.typography.bodyMedium)
+  }
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Text("Venue name", style = MaterialTheme.typography.titleMedium)
+    Text("14 Water Row", style = MaterialTheme.typography.bodyMedium)
+  }
+}
+```
+
+```dart
+// Flutter (3.27+ has Column.spacing; on older versions use SizedBox gaps)
+Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  spacing: 24, // between groups
+  children: [
+    Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
+      Text('Saturday 20 February', style: Theme.of(context).textTheme.titleMedium),
+      Text('Concert 19:30'),
+    ]),
+    Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
+      Text('Venue name', style: Theme.of(context).textTheme.titleMedium),
+      const Text('14 Water Row'),
+    ]),
+  ],
+)
+```
+
+iOS grouped lists (`List` with `Section`) and Material list subheaders already group by space; use them before building your own.
+
+---
+
 ## Mobile and tablet notes
 
 - **Closure:** on phones, size carousel cards at about 75 to 85% of the screen width; on tablets, show two or three cards plus a peek. Never rely on swipe alone: add page dots or a "See all" for VoiceOver and TalkBack users, who move through cards one by one.
@@ -303,6 +405,7 @@ The same idea works for anything that belongs together: a timeline of order upda
 - **Parkinson's law:** on phones every keystroke costs more. Set content types so iOS offers the saved email and the code from Messages, and Android's autofill service offers saved details; open the number pad for numbers.
 - **Connectedness:** on narrow phones, a horizontal stepper with labels gets cramped past four steps; show "Step 2 of 5" with a progress line, or stack the steps vertically.
 - **Choice overload:** on phones, show one recommended option fully and the others as compact rows; on tablets the three-column plan layout fits in landscape, two columns in portrait.
+- **Proximity:** phones have less room, so shrink both gaps together and keep the ratio (for example 4 and 16 instead of 8 and 24) rather than cutting only the outer one. At the largest text sizes, check the groups still read apart; on tablets in landscape, the extra width can put groups side by side in columns instead of stacking them.
 - **Touch targets:** every card, step and option stays at least 44×44 pt (iOS) or 48×48 dp (Android).
 
 ---
@@ -313,5 +416,11 @@ The same idea works for anything that belongs together: a timeline of order upda
   - From the creator's caption: the six laws, their one-line rules and their numbers (0% vs 32% visible; 17.4:1 to 2.5:1; 30 keys to 7; 3% vs 30% bought).
   - Not seen: the video did not play in the browser used, so the side-by-side screens themselves were not watched.
   - This plugin's own: the scrim value that reaches 2.5:1, the code, the native snippets, and the note on the jam study's mixed replication.
+
+- Charles Liu, *"Design Rule in 30 Seconds: Law of Proximity for Event Posters"* (Facebook reel, IB: Rabin Dhungel and uxplaybook.org): https://www.facebook.com/share/r/151TbBJxwUi/ (section 7, proximity)
+  - From the creator's caption: even gaps read as one block; keep space inside a group tight (a date and its time, a label and its field) and space between groups at least 2x that; works on forms, cards, footers and slides.
+  - Seen in the video (muted): the evenly spaced "Two Pianos" poster with date, time and venue tiles, then the grouped version.
+  - From the platform's automatic summary: grouping performers, date and time, and venue into clusters.
+  - This plugin's own: the token values, the squint check, the heading and divider advice, the code and the native snippets.
 
 The build steps and exact numbers are this plugin's interpretation, meant as starting points.

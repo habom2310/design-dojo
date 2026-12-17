@@ -50,7 +50,7 @@ Group by what a developer would be doing when they need it, not by which post it
 | Colour, palettes, greys, gradients, shadows, theming, dark mode | `oklch-color-and-dark-mode` |
 | Small layout, alignment and typography rules | `visual-polish-details` |
 | Pre-launch or pre-release checks for sites and apps | `launch-checklist` |
-| Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices | `ux-laws` |
+| Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices, grouping by spacing | `ux-laws` |
 | One text field: labels, size, focus ring, border contrast, validation timing, keyboard type | `form-input-fields` |
 | Hero sections, landing page and marketing page sections, app welcome, onboarding and paywall screens | `landing-page-sections` |
 | Something new (page transitions, scroll effects, layouts, typography, a full component…) | a **new skill** |
