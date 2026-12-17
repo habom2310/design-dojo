@@ -1,6 +1,6 @@
 ---
 name: landing-page-sections
-description: Unslop a landing page hero or an app welcome, onboarding or paywall screen (web, iOS, Android, Flutter) - drop eyebrow badges, stop boxing everything in borders, remove decorative status dots, one primary CTA plus a text link, tight headline leading and spacing that grows down the page, a backdrop that fits the product instead of glow orbs, grain on gradients, a live-looking product shot, a staggered entrance led by the headline, and a gentle 3D parallax on the product shot. Use when building or reviewing a hero, landing or marketing page or first screen. Not for type and alignment details (see visual-polish-details), palettes (see oklch-color-and-dark-mode) or card hover tilt (see hover-depth-effects).
+description: Unslop a landing page hero or an app welcome, onboarding or paywall screen (web, iOS, Android, Flutter) - drop eyebrow badges, stop boxing everything in borders, remove decorative status dots, one primary CTA plus a text link, tight headline leading and spacing that grows down the page, a backdrop that fits the product instead of glow orbs, grain on gradients, a live-looking product shot, a staggered entrance led by the headline, and a gentle 3D parallax on the product shot. Use when building or reviewing a hero, landing or marketing page or first screen. Not for the type scale and line heights (see typography), type and alignment details (see visual-polish-details), palettes (see oklch-color-and-dark-mode) or card hover tilt (see hover-depth-effects).
 ---
 
 # Landing page sections
@@ -92,7 +92,7 @@ Shared timing tokens (`--ease-out`, `--dur-*`, `--stagger`) come from `motion-pr
 .hero .actions{ margin-block-end: var(--space-20); }
 ```
 
-Tight tracking on big type is covered in `visual-polish-details` (section 13).
+Tight tracking on big type is covered in `visual-polish-details` (section 13); font sizes and line heights for every text level are in `typography`.
 
 ---
 
