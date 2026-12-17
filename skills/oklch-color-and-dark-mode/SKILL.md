@@ -1,6 +1,6 @@
 ---
 name: oklch-color-and-dark-mode
-description: Colour and theming rules for web and iOS/Android/Flutter apps - the 60-30-10 split (two base colours plus one spark accent, three accent elements max, blur test), ready-made four-colour light and dark app palettes, OKLCH palettes and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and dark mode where closer layers are lighter (Apple elevated sheets, Material tonal surfaces). Use when choosing a palette, colour combo, accent or third colour, tokens, theme, dark mode, greys or shadows, or when a screen looks cheap, flat, busy or muddy. Not for animated colour effects (see hover-depth-effects).
+description: Colour and theming rules for web and iOS/Android/Flutter apps - the 60-30-10 split (two base colours plus one spark accent, three accents max, blur test), ready-made four-colour app palettes, OKLCH palettes, one-hue shade ramps and gradients, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows, alpha borders, and dark mode where closer layers are lighter (Apple elevated sheets, Material surfaces). Use when choosing a palette, brand shades, colour combo, accent or third colour, tokens, theme, dark mode, greys or shadows, or when a screen looks cheap, busy or muddy or one colour's shades clash. Not for animated colour effects (see hover-depth-effects).
 ---
 
 # Colour: OKLCH, proportion and dark mode
@@ -42,6 +42,8 @@ A tonal scale for one brand hue: keep H, step L, and lower C near the very light
   --brand-900: oklch(28% 0.08 var(--brand-h));
 }
 ```
+
+**One hue per colour family.** When several shades of one colour sit together (a light blue button, a blue selected row, a blue chip) and look fine alone but off together, their hues differ. Keep H identical across the family and change only L, with chroma in a fixed step. A five-shade formula (hue 235, L 0.930 down by 0.103 per shade, C up by 0.02 per darker shade), its contrast table, a console check that finds the shade that drifted, and a prompt for generating a ramp are in [references/shade-ramps.md](references/shade-ramps.md).
 
 Derive states with relative colour syntax instead of hand-picking:
 
@@ -572,3 +574,5 @@ Design Motion (Facebook page), *"Two colors that match. Then a third one shows u
 SmartDuke Technologies (smartduke.studio), *"POV: Two colours look good. The third one makes the design unforgettable"*: https://www.facebook.com/share/r/1JpG25nx9w/ — the two-colours-then-a-spark method in section 9. Seen in the reel: the three palettes with names and swatches, each hero mockup before and after the spark, and where the spark lands. Hex values for clay red, bone white, acid green, ice blue and hot coral were read on screen; midnight navy, bubblegum pink, cherry red and lemon yellow come from Facebook's automatic summary (on-screen swatches and the summary differ by one digit on a few, for example acid green). The mood words come from the narration via the summary. The method steps, tokens, spark trial, badge and glow CSS and contrast notes are this plugin's expansion.
 
 janm_ux, *"Amazing color combos for your next UI"*: https://www.facebook.com/share/r/1ESRWMvmdo/ — the five four-colour palettes in `references/palettes.md` and the four-role structure in section 9. Palette names, light or dark labels and hex values come from the creator's caption; the swatches and the app mockup in four of the five palettes were seen in the reel, which is where the role of each colour was read. The OKLCH analysis (shared hue, small shade step, neighbouring accents), contrast checks, tokens and sample screen are this plugin's expansion.
+
+Charles Liu, *"Design rule in 10 seconds"* (one hue, vary shades; IB: Dan Liu and Josh Puckett): https://www.facebook.com/share/r/1CbgmZWAhH/ — the one-hue-per-family rule in section 1 and the shade formula in `references/shade-ramps.md`. Seen in the reel (muted): the side-by-side Gmail sidebars labelled "Colors have different hues" and "Colors have the same hue", and the "Shade formula" card with L 0.930, 0.827, 0.724, 0.621, 0.518, hue 235° ("keep this consistent!"), lightness −0.103 and chroma +0.02 per darker shade. The rule is in the creator's caption ("if your blues each look fine alone but off together, check their hue"); the narration comes from Facebook's automatic summary. The starting chroma of 0.03, hex values, contrast table, console check, prompt and native notes are this plugin's.

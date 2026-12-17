@@ -66,7 +66,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | 60-30-10 colour split with one loud accent (two base colours plus a spark, three accent elements max, blur test), five ready-made four-colour app palettes (two light, three dark), greys tinted toward the brand, OKLCH palettes and gradients, eased scrims, greys from one hue, on-brand status colours, tinted shadows, alpha borders, dark mode layers (background, cards, pop-ups) with Apple-style elevated sheets | "Pick an accent colour for this hero so the CTA pops", "Add a third colour to this two-colour brand", "This dashboard looks cheap, fix the colour balance", "Build a colour palette and dark mode for this app", "Make the modal stand out in dark mode", "Give me a ready-made dark palette for this app" |
+| [oklch-color-and-dark-mode](skills/oklch-color-and-dark-mode/SKILL.md) | 60-30-10 colour split with one loud accent (two base colours plus a spark, three accent elements max, blur test), five ready-made four-colour app palettes (two light, three dark), greys tinted toward the brand, OKLCH palettes and gradients, one-hue shade ramps (five shades of a brand colour that never clash), eased scrims, greys from one hue, on-brand status colours, tinted shadows, alpha borders, dark mode layers (background, cards, pop-ups) with Apple-style elevated sheets | "Pick an accent colour for this hero so the CTA pops", "Add a third colour to this two-colour brand", "This dashboard looks cheap, fix the colour balance", "Build a colour palette and dark mode for this app", "Make the modal stand out in dark mode", "Give me a ready-made dark palette for this app", "My blues look off together, fix the shades" |
 
 ### Visual polish
 
@@ -120,6 +120,8 @@ More landing page sections (pricing, features, testimonials), layout patterns (i
 - **Reel 14:** Design Motion, "Six rules for an input field" (label outside, 44px and 16px, focus ring, 3:1 border, errors after blur, right keyboard). https://www.facebook.com/share/r/1RUoYPdxra/
 - **Reel 15:** Charles Liu, "20 Ways to Make Beautiful AI Animations". https://www.facebook.com/share/r/1ENVsLhdEx/
 - **Reel 16:** Charles Liu, "10 underrated tips to unslop your website" (hero section fixes). https://www.facebook.com/share/r/18j7VErY99/
+- **Reel 17:** Charles Liu, "Fix headline text wrap" (no lonely last word in headlines). https://www.facebook.com/share/r/1BvBozaKw1/
+- **Reel 18:** Charles Liu, "Design rule in 10 seconds" (one hue per colour family, OKLCH shade formula). https://www.facebook.com/share/r/1CbgmZWAhH/
 
 The full log of posts and which skill each one fed is in [SOURCES.md](SOURCES.md). Each skill ends with a "Sources and confidence" note saying which parts were seen directly in the post and which came from an automatic summary. Timings and easing values are starting points; tune them by eye.
 
