@@ -72,7 +72,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius (inner = outer minus padding), continuous squircle corners, icon stroke weight, optical centring of play icons, tight tracking on big numbers, frosted glass tab bars, masked scroll edges, 100svh heroes, safe areas, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text, tablet line lengths | "Line up this sidebar and hero so nothing looks off", "Make my app's tab bar and clock look as polished as iOS" |
+| [visual-polish-details](skills/visual-polish-details/SKILL.md) | Concentric radius (inner = outer minus padding), continuous squircle corners, icon stroke weight, optical centring of play icons, tight tracking on big numbers, no one-word last lines in headlines (text-wrap balance and pretty), frosted glass tab bars, masked scroll edges, 100svh heroes, safe areas, product shots on white, fewer alignment edges, highlights that stick out, hanging quotes, one-line buttons, slashed zeros, no thin small text, tablet line lengths | "Line up this sidebar and hero so nothing looks off", "Make my app's tab bar and clock look as polished as iOS", "Stop my headlines ending on one lonely word" |
 
 ### UX laws and flows
 
