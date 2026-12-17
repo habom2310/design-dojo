@@ -1,6 +1,6 @@
 ---
 name: motion-principles
-description: Shared timing, easing, spring and reduced-motion tokens for any animation on web (CSS/JS) and in SwiftUI, Compose and Flutter apps - ease-out for entrances, ease-in-out for moves, exits 20% shorter, no bounce on everyday UI, springs at damping 0.8, interruptible motion, arcs instead of straight paths, details settling 50 ms late, overlapping state swaps, clip and mask reveals, 60-120 fps, group fades. Use when adding, tuning or reviewing animation, when motion feels cheap, choppy, linear, laggy or slow, or when asked about duration, easing, springs, interrupting or reduced motion. Load alongside the recipe skills here. Not a recipe for a specific component.
+description: Shared timing, easing, spring and reduced-motion tokens for any animation on web (CSS/JS) and in SwiftUI, Compose and Flutter apps - ease-out for entering and leaving, ease-in-out for moves, exits 20% shorter, one motion per event (no stagger inside a sliding sidebar), no bounce on everyday UI, springs at damping 0.8, interruptible motion, arcs instead of straight paths, details settling 50 ms late, overlapping state swaps, clip and mask reveals, 60-120 fps, group fades. Use when adding, tuning or reviewing animation, when motion feels cheap, choppy, linear, laggy or slow, or when asked about duration, easing, springs, interrupting or reduced motion. Not a recipe for a specific component.
 ---
 
 # Motion principles for crafted UI
@@ -9,22 +9,23 @@ These are the defaults that make small transitions feel designed instead of gene
 
 ## Core rules
 
-1. **Ease out for arrivals, ease in for exits, ease-in-out for moves.** Things entering decelerate into place; things leaving accelerate away. Something already on screen that moves from A to B speeds up and slows down (`ease-in-out`), because it starts from rest and stops at rest. `linear` is for progress bars and loops only.
+1. **Ease out for anything entering or leaving the screen, ease-in-out for moves.** Ease-out starts fast, so the UI reacts the instant the user acts: a toast after "Add to cart", a menu closing, a sheet dismissed. Ease-in starts slowly, so the same 250 ms reads as lag before anything happens; keep it for physics (a falling confetti piece, the drop of an item flying into a cart), never for UI the user just triggered. Something already on screen that moves from A to B speeds up and slows down (`ease-in-out`), because it starts from rest and stops at rest. `linear` is for progress bars and loops only.
 2. **Small things move fast.** 150–250 ms for icons, hovers and toggles. 300–450 ms for panels, cards and text blocks.
 3. **Exits are about 20% shorter than entries** (a 250 ms entry leaves in 200 ms). The user already knows what is leaving. Go as low as half for tiny things like tooltips, never longer than the entry.
 4. **Soft = opacity + small blur + a few pixels of movement.** A `blur(4px)` plus 4–8 px of travel is what separates a "crafted" transition from a plain opacity fade. Keep travel small; big slides feel cheap.
 5. **No bounce on everyday UI.** Menus, buttons, rows, settings and dialogs settle without overshoot. Keep a visible bounce for moments that mean something (a card fanning out, a success state, a like), and use the springy curve or a real spring only there.
-6. **Stagger related items by 30–50 ms** (digits, words, menu and list rows, avatars; 30 ms is plenty for rows). More than ~80 ms per item starts to feel slow.
-7. **Always respect reduced motion.** Wrap movement and blur in `prefers-reduced-motion: no-preference` and fall back to a short opacity change.
-8. **Animate cheap properties.** Prefer `transform`, `opacity`, `filter` and `clip-path`. Avoid animating `width`, `height`, `top`, `left` unless you use FLIP or a layout animation library.
+6. **One motion per event.** When a container already moves in (a sidebar, drawer, sheet or panel), its contents arrive with it. Don't also fade or stagger the links inside: the second animation only starts once the first is under way, so the user waits for both. Stagger is for lists that appear on their own (see rule 7).
+7. **Stagger related items by 30–50 ms** (digits, words, menu and list rows, avatars; 30 ms is plenty for rows). More than ~80 ms per item starts to feel slow.
+8. **Always respect reduced motion.** Wrap movement and blur in `prefers-reduced-motion: no-preference` and fall back to a short opacity change.
+9. **Animate cheap properties.** Prefer `transform`, `opacity`, `filter` and `clip-path`. Avoid animating `width`, `height`, `top`, `left` unless you use FLIP or a layout animation library.
 
 ## Tokens (copy into your stylesheet)
 
 ```css
 :root {
   /* Easing */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);      /* arrivals */
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);           /* exits */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);      /* anything entering or leaving */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);           /* gravity and falls only, not UI exits */
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* moves from A to B */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* gentle overshoot, special moments only */
 
@@ -56,7 +57,7 @@ Spring equivalent in Motion (Framer Motion): `{ type: "spring", stiffness: 300, 
 }
 
 .soft-enter { animation: soft-in var(--dur-m) var(--ease-out) both; }
-.soft-exit  { animation: soft-out calc(var(--dur-m) * 0.8) var(--ease-in) both; }   /* 20% shorter */
+.soft-exit  { animation: soft-out calc(var(--dur-m) * 0.8) var(--ease-out) both; }  /* 20% shorter, still ease-out */
 
 @media (prefers-reduced-motion: reduce) {
   .soft-enter, .soft-exit { animation-name: fade-only; }
@@ -119,6 +120,28 @@ Check it in DevTools (Performance panel, or Rendering > Frame Rendering Stats). 
 ```
 
 For an enter animation, animate the wrapper (`.avatars { animation: soft-in var(--dur-m) var(--ease-out) both; }`). If items must still stagger in, stagger their `transform` only and keep the opacity change on the wrapper. The same applies to disabled states: dim the whole control, not each piece inside it.
+
+## One motion per event: don't animate inside a moving container
+
+**Looks like:** a dashboard's sidebar slides open. In the slow version the panel slides in and then its links (Home, Projects, Team, Settings) fade in one by one, so the menu is usable only after both. In the better version the links ride in with the panel and are ready the moment it lands.
+
+**Rule of thumb:** one event, one motion. If the parent already moves, its children don't get their own entrance. The extra animation adds wait, not polish, and on something opened many times a day it just feels annoying.
+
+```css
+/* Before: panel slides, then the links cascade on top of it */
+.sidebar.is-open { animation: slide-in 300ms var(--ease-out) both; }
+.sidebar.is-open .nav-link { animation: soft-in 200ms var(--ease-out) both;
+                             animation-delay: calc(var(--i) * 60ms); }
+
+/* After: the links are part of the panel */
+.sidebar.is-open { animation: slide-in 300ms var(--ease-out) both; }
+.sidebar .nav-link { animation: none; }
+@keyframes slide-in { from { transform: translateX(-100%); } }
+```
+
+The same goes for a sheet's buttons and a dialog's fields: animate the surface once. Stagger is still right for a list that appears on its own in a space that was empty (search results, a feed after loading), where nothing else is moving.
+
+In SwiftUI, apply the `.transition(.move(edge: .leading))` to the sidebar container only, not `.transition` on each row; in Compose, wrap the whole drawer content in one `AnimatedVisibility`; in Flutter, slide the `Drawer` and leave its `ListTile`s static.
 
 ## Springs: damping 0.8, about 1.5% overshoot
 
@@ -279,7 +302,8 @@ The real buttons sit in the first label layer for clicks and screen readers; the
 ## Review checklist
 
 - [ ] Every animated property is `transform`, `opacity`, `filter` or `clip-path` (or uses FLIP/layout animation).
-- [ ] Entries use `--ease-out`, exits use `--ease-in` and are about 20% shorter, moves use `--ease-in-out`; nothing uses `linear` except progress and loops.
+- [ ] Entries and exits use `--ease-out` (exits about 20% shorter), moves use `--ease-in-out`; `--ease-in` appears only for gravity-like falls; nothing uses `linear` except progress and loops.
+- [ ] Content inside a sliding panel, drawer, sheet or dialog does not animate in on its own.
 - [ ] Diagonal travel bends on an arc; small attached details settle ~50 ms after their parent.
 - [ ] State swaps overlap (no blank beat); colour changes under a moving shape use a clip, not a colour fade.
 - [ ] Nothing small takes longer than ~250 ms; nothing at all blocks input longer than ~450 ms.
@@ -299,7 +323,7 @@ The same tokens, in native terms:
 | Token | SwiftUI | Jetpack Compose | Flutter |
 | --- | --- | --- | --- |
 | `--ease-out`, 300 ms | `.easeOut(duration: 0.3)` | `tween(300, easing = LinearOutSlowInEasing)` | `Curves.easeOutCubic`, `Duration(milliseconds: 300)` |
-| `--ease-in`, 150 ms | `.easeIn(duration: 0.15)` | `tween(150, easing = FastOutLinearInEasing)` | `Curves.easeInCubic` |
+| Exit: `--ease-out`, 200 ms | `.easeOut(duration: 0.2)` | `tween(200, easing = LinearOutSlowInEasing)` | `Curves.easeOutCubic` |
 | `--ease-spring` | `.spring(response: 0.35, dampingFraction: 0.7)` or `.snappy` | `spring(dampingRatio = Spring.DampingRatioMediumBouncy)` | `Curves.easeOutBack` |
 | Reduced motion | `@Environment(\.accessibilityReduceMotion)` | animator duration scale is 0 when "Remove animations" is on | `MediaQuery.disableAnimationsOf(context)` |
 
@@ -317,3 +341,5 @@ Charles Liu, *"17 Design Polish Tips to Give Claude (Before you publish)"*: http
 Motion Ui Interface (@motion_ui_interface), *"Six details you feel but never see."*: https://www.facebook.com/share/v/1d1ffGoACC/ — 02 springs ("damping 0.8, a 1.5% overshoot, then it settles") and 05 interruptible ("turns around mid-move, no 180 ms wait") are from the creator's own caption. The video did not play in the browser used to read it, so the without-and-with demos were not seen. The overshoot maths, the `linear()` curve, the small spring function and the native values are this plugin's.
 
 Charles Liu, *"20 Ways to Make Beautiful AI Animations (In under 60 seconds)"*: https://www.facebook.com/share/r/1ENVsLhdEx/ — 1 (ease-out for entrances, ease-in vs ease-out at 250 ms), 6 (stagger as details settle: badge trails by 50 ms), 7 (arcs: straight line vs a 32 px arc), 9 (ease-in-out for moves: linear vs ease-in-out at 300 ms), 13 (no bounce on everyday UI: underdamped wobble vs no overshoot), 15 (make exits 20% shorter), 16 (overlap old and new states: out, blank beat, in vs enter and exit overlap) and 17 (masks for reveals and colour: fade and crossfade vs clip content and mask text, on a Notes / Files control). All tip names and the before/after labels were seen in the video, except the demo for 15 (name only). The code and native snippets are this plugin's. Its other tips are in `overlay-and-loading-transitions`, `icon-and-button-feedback` and `gesture-and-drag-motion`.
+
+Charles Liu, *"Taste Test (Can you spot the difference?)"* (IB: Emil Kowalski): https://www.facebook.com/share/r/1CS7p1iE1u/ — test 1 ("Added to cart" toast: ease-out vs ease-in; "anything entering or exiting the screen should use ease-out so it feels snappy") and test 2 (an Acme dashboard sidebar whose links fade in one by one after the panel slides in vs links that arrive with the panel; "the extra wait … just feels annoying"). The A/B demos, the answers and the on-screen captions were seen in the video, which played muted; the spoken reasons are from Facebook's automatic summary. This reel changed the plugin's default exit easing from ease-in to ease-out. The code is this plugin's. Test 3 is in `hover-depth-effects`.

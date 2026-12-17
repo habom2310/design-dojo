@@ -1,6 +1,6 @@
 ---
 name: hover-depth-effects
-description: Hover and pointer effects that add depth on the web, and what to do instead on touch screens and in apps - 3D card tilt with moving glare, avatar group lift, card stack fan-out with a spring, animated glowing/shimmer border, 3D card flip that lifts halfway, and iPad/tablet pointer hover. Use when making cards, pricing tiers, credit-card previews, avatar rows, galleries, flashcards or featured/AI surfaces feel tactile on hover, mouse move or tap. Not for button or icon press feedback (see icon-and-button-feedback).
+description: Hover and pointer effects that add depth on the web, and what to do instead on touch screens and in apps - subtle card hover scale (2% in 150 ms, not 5% in 300 ms), 3D card tilt with moving glare, avatar group lift, card stack fan-out with a spring, animated glowing/shimmer border, 3D card flip that lifts halfway, and iPad/tablet pointer hover. Use when making cards, pricing tiers, credit-card previews, avatar rows, galleries, flashcards or featured/AI surfaces feel tactile on hover, mouse move or tap. Not for button or icon press feedback (see icon-and-button-feedback).
 ---
 
 # Hover depth effects
@@ -16,6 +16,27 @@ Hover effects should respond to the pointer, stay subtle, and settle back smooth
 Easing and duration tokens come from the `motion-principles` skill.
 
 ---
+
+## Hover scale: 2% in 150 ms
+
+**Looks like:** the pointer moves onto a card (a "Design System" tile in a component library) and it grows just enough to feel alive, then settles back when the pointer leaves. Overdone, the card swells 5% over 300 ms and feels slow and bloated; it lags behind the pointer and pushes into its neighbours.
+
+**Rule of thumb:** scale 1.02 over about 150 ms with ease-out. Hover is a hint, not an event: keep it small and fast so it follows the pointer, and let a shadow or border change do the rest of the work.
+
+```css
+.card { transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover { transform: scale(1.02); box-shadow: 0 8px 24px oklch(0 0 0 / 0.08); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .card:hover { box-shadow: 0 8px 24px oklch(0 0 0 / 0.08); }   /* depth without movement */
+}
+```
+
+- Big surfaces need less: 1.01 for a wide panel or a hero image, 1.02 for a card, up to about 1.05 only for small things like an avatar or an icon button.
+- Give text inside a scaled card `backface-visibility: hidden` or `will-change: transform` while hovering if it looks blurry in Chrome, and remove `will-change` afterwards.
+- The bigger lifts elsewhere in this skill (avatar group, card stack) are deliberate moments on one element; an everyday grid of cards uses this small scale.
 
 ## 3D tilt with glare
 
@@ -233,6 +254,7 @@ document.querySelectorAll('.flip').forEach((card) => {
 - **Card flip:** works on touch as-is, with the whole card as the tap target. Don't also make a flip card swipeable unless the swipe means something different (such as "next card"), or taps and drags will fight. In SwiftUI, `rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))` plus a `scaleEffect` keyframe gives the same turn and lift.
 Phones have no hover, so nothing important may depend on it.
 
+- **Hover scale:** skip on touch, where `:hover` sticks after a tap. Use the press sink from `icon-and-button-feedback` instead (95–97% while pressed). On iPad with a pointer, SwiftUI's `.hoverEffect(.lift)` is the native version of this.
 - **Tilt and glare:** skip on touch. If the card needs life on a phone, use the press-and-spring recipe in `icon-and-button-feedback`, or a slow idle shimmer. Tilting with the phone's motion sensors needs a permission prompt on iOS and usually feels like a gimmick.
 - **Avatar group:** show names on tap (a popover or sheet listing everyone) instead of on hover.
 - **Card stack:** fan out on tap, or show the cards already fanned on small screens.
@@ -248,5 +270,7 @@ Phones have no hover, so nothing important may depend on it.
   - From Facebook's automatic summary of the reel (names seen on screen, details not verified frame by frame): 3D tilt (#1), avatar group hover (#8).
 - Motion Ui Interface (@motion_ui_interface), *"Six details that make apps feel smooth"* (6 more micro-interactions): https://www.facebook.com/share/r/193ZjfYuLh/
   - From the creator's caption: 05 "Card flip: turns 180°, lifts 8% halfway through". That it is a language flashcard is from Facebook's automatic summary. The video did not play in the browser used to read it, so the demo was not seen. The 600 ms duration and the accessibility handling are this plugin's.
+- Charles Liu, *"Taste Test (Can you spot the difference?)"* (IB: Emil Kowalski): https://www.facebook.com/share/r/1CS7p1iE1u/
+  - Seen in the video: test 3, a "Design System" card on hover, A labelled "scale 1.05 · 300ms" (wrong) and B "scale 1.02 · 150ms" (right), with the captions "A grows 5%" and "You want 2%". "Too much for a hover effect" and "the sweet spot" are from Facebook's automatic summary. Tests 1 and 2 are in `motion-principles`. The size guidance for panels and small items is this plugin's.
 
 The build steps and exact numbers are this plugin's interpretation of the demos, meant as starting points.

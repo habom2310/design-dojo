@@ -122,14 +122,14 @@ Close menus about 20% faster than they open (a 200 ms open closes in about 160 m
 
 ## Toast in and out
 
-A "Changes saved" toast slides in from below with ease-out (about 350 ms) and leaves faster with ease-in (about 180 ms).
+A "Changes saved" toast slides in from below with ease-out (about 350 ms) and leaves faster, still with ease-out (about 180 ms), so it starts moving the moment it is dismissed. See `motion-principles` rule 1.
 
 ```css
 .toast {
   position: fixed; bottom: 24px; left: 50%; translate: -50% 0;
   animation: toast-in 350ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.toast.is-leaving { animation: toast-out 180ms cubic-bezier(0.4, 0, 1, 1) both; }
+.toast.is-leaving { animation: toast-out 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes toast-in  { from { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(4px); } }
 @keyframes toast-out { to   { opacity: 0; transform: translateY(8px) scale(0.98); filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) {
