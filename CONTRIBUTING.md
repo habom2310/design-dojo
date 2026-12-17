@@ -49,7 +49,7 @@ Group by what a developer would be doing when they need it, not by which post it
 | Card-to-detail expands, menus, popovers, sheets, toasts, dialogs, loading states | `overlay-and-loading-transitions` |
 | Colour, palettes, greys, gradients, shadows, theming, dark mode | `oklch-color-and-dark-mode` |
 | Small layout, alignment and type details: tracking, line breaks, weights, icons | `visual-polish-details` |
-| Font sizes, type scale, text styles and line height | `typography` |
+| Choosing fonts and typefaces, font sizes, type scale, text styles and line height | `typography` |
 | Pre-launch or pre-release checks for sites and apps | `launch-checklist` |
 | Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices, grouping by spacing | `ux-laws` |
 | One text field: labels, size, focus ring, border contrast, validation timing, keyboard type | `form-input-fields` |

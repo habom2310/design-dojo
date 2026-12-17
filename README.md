@@ -72,7 +72,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [typography](skills/typography/SKILL.md) | A type scale from one base size instead of guessed font sizes (16px body, ×1.5 up to 24 and 36, ÷1.2 down to 13 and 11), size tokens and text styles per role, and line height that tightens as text grows (headlines 110%, subheadings 130%, body 160%), with SwiftUI, Compose and Flutter text styles | "Set up a type scale for this site", "My headings and body text all look the same size, fix the hierarchy", "Give my Flutter app a proper text theme", "What line height should my headlines use?" |
+| [typography](skills/typography/SKILL.md) | A type scale from one base size instead of guessed font sizes (16px body, ×1.5 up to 24 and 36, ÷1.2 down to 13 and 11), size tokens and text styles per role, line height that tightens as text grows (headlines 110%, subheadings 130%, body 160%), and typefaces that don't look AI-made, sorted by mood (Swiss, friendly, characterful, techy mono), with SwiftUI, Compose and Flutter text styles | "Set up a type scale for this site", "My headings and body text all look the same size, fix the hierarchy", "Give my Flutter app a proper text theme", "What line height should my headlines use?", "Pick a font for this site that doesn't look AI-generated" |
 
 ### Visual polish
 

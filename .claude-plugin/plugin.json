@@ -1,11 +1,11 @@
 {
   "name": "design-dojo",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "UI design skills for Claude across web, mobile and tablet apps: crafted transitions, micro-interactions, touch gestures, colour, typography, visual polish, UX laws, form fields, landing page heroes and pre-launch rules, collected from UI/UX posts and turned into copy-paste recipes for CSS/JS, SwiftUI, Jetpack Compose and Flutter.",
   "author": {
     "name": "habom2310"
   },
   "repository": "https://github.com/habom2310/design-dojo",
   "license": "MIT",
-  "keywords": ["web-design", "mobile-design", "app-design", "tablet", "ui", "ux", "css", "animation", "motion", "micro-interactions", "gestures", "ios", "android", "swiftui", "jetpack-compose", "flutter", "oklch", "typography", "type-scale", "design-system", "forms", "landing-page", "hero-section", "accessibility"]
+  "keywords": ["web-design", "mobile-design", "app-design", "tablet", "ui", "ux", "css", "animation", "motion", "micro-interactions", "gestures", "ios", "android", "swiftui", "jetpack-compose", "flutter", "oklch", "typography", "type-scale", "fonts", "design-system", "forms", "landing-page", "hero-section", "accessibility"]
 }

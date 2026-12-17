@@ -1,11 +1,11 @@
 ---
 name: typography
-description: Type system rules for web and iOS, Android and Flutter apps - a type scale from one base size instead of guessed font sizes (16px body, ×1.5 up to 24 and 36, ÷1.2 down to 13 and 11), font-size tokens and text styles per role (heading, subheading, body, meta, caption), and line height that tightens as text grows (headlines 110%, subheadings 130%, body 160%). Use when choosing font sizes, setting up a type ramp or text styles, fixing a flat text hierarchy, or setting line-height, leading or line spacing on web or in apps. Not for letter spacing, line breaks, thin small text or slashed zeros (see visual-polish-details), or composing a hero (see landing-page-sections).
+description: Type system rules for web and iOS, Android and Flutter apps - a type scale from one base size instead of guessed font sizes (16px body, ×1.5 up to 24 and 36, ÷1.2 down to 13 and 11), text styles per role, line height that tightens as text grows (headlines 110%, body 160%), and picking a typeface or font pairing that doesn't look AI-made (Swiss, friendly, characterful and mono picks; skip Geist, Space Grotesk, Bricolage). Use when choosing fonts, font sizes, a type ramp or text styles, fixing a flat text hierarchy, or setting line height on web or in apps. Not for letter spacing, line breaks or weights (see visual-polish-details), or composing a hero (see landing-page-sections).
 ---
 
 # Typography
 
-Most text looks off because the sizes were guessed one by one: 20, 18, 16, 15, 14, each a pixel or two from the next, so nothing reads as a clear level. A type scale fixes that with one base size and two ratios, and a matching line height for each size. Small type details (tracking, line breaks, weights) live in `visual-polish-details`; colours come from `oklch-color-and-dark-mode`.
+Most text looks off because the sizes were guessed one by one: 20, 18, 16, 15, 14, each a pixel or two from the next, so nothing reads as a clear level. A type scale fixes that with one base size and two ratios, and a matching line height for each size. Section 3 covers choosing the typeface itself. Small type details (tracking, line breaks, weights) live in `visual-polish-details`; colours come from `oklch-color-and-dark-mode`.
 
 ---
 
@@ -100,6 +100,57 @@ Accessibility: WCAG asks that body text still works when people raise line heigh
 
 ---
 
+## 3. Pick a typeface that doesn't look AI-made
+
+**Looks like:** two landing pages with the same layout. One is set in Geist or Space Grotesk and reads as "another AI-generated site" at a glance. The other uses a less common grotesk and feels like someone chose it.
+
+**Rule of thumb:** AI tools and starter templates lean on the same handful of free fonts, so those fonts now signal "default". Pick the mood first, then a face from that mood, and set it everywhere through one token so swapping it later is a one-line change.
+
+| Mood | Fonts to reach for |
+| --- | --- |
+| Clean Swiss look (neutral, confident, editorial) | ABC Diatype, TWK Lausanne, Switzer, Saans, Areal, Strichpunkt Sans |
+| Something friendly (rounder, softer, consumer apps) | Studio Feixen Sans, PP Mori, Aeonik, Degular, GT Walsheim, Circular |
+| A bit of personality (quirky details, brands that want character) | Apfel Grotezk, Aktiv Grotesk, ABC Favorit, Familjen Grotesk, ABC Monument Grotesk, ABC Oracle |
+| Techy feel (dev tools, data, numbers, code) | ABC Diatype Mono, Söhne Mono, GT America Mono, IBM Plex Mono, Commit Mono, Departure Mono |
+
+**Skip these when you want it to look chosen:** Geist, Space Grotesk, Bricolage Grotesque, Instrument Sans, JetBrains Mono, Space Mono. They're good fonts, just overused by generated sites right now. If a project already uses one, it isn't a bug; suggest a swap only when the brief asks for a less generic look.
+
+How to use the list:
+
+- **One family is usually enough.** Use the sans for everything and change size and weight (sections 1 and 2) for hierarchy. Add the mono only for numbers, code or labels in a techy product.
+- **A sans with a mono:** pair within a mood (Switzer with Commit Mono, ABC Diatype with ABC Diatype Mono). Two different sans faces at once almost always looks accidental.
+- **Check the licence before you ship.** Most of these are paid fonts from independent foundries (ABC Dinamo, Grilli Type, Klim, Lineto and others), and web, app and desktop licences are sold separately. Free picks with open licences include Switzer (Fontshare), Familjen Grotesk (Google Fonts), Apfel Grotezk, IBM Plex Mono, Commit Mono and Departure Mono. Confirm the current terms on the foundry's site; don't paste a paid font's files into a repo without a licence.
+- **When Claude can't install the font,** write the token with the chosen face first and a close fallback after it, and say which font file the person needs to add.
+
+```css
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/Switzer-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;          /* show text right away in the fallback */
+}
+
+/* Fallback metrics tuned so the swap doesn't shift the layout */
+@font-face {
+  font-family: "Switzer Fallback";
+  src: local("Arial");
+  size-adjust: 100%;           /* tune per font; tools like Fontaine or next/font compute it */
+}
+
+:root {
+  --font-sans: "Switzer", "Switzer Fallback", system-ui, sans-serif;
+  --font-mono: "Commit Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+body { font-family: var(--font-sans); }
+code, .tabular { font-family: var(--font-mono); }
+```
+
+Self-host the `woff2` file (or use the foundry's own service) and preload only the weight used above the fold: `<link rel="preload" href="/fonts/Switzer-Variable.woff2" as="font" type="font/woff2" crossorigin>`.
+
+Accessibility: whatever the mood, check that small sizes (13 and 11px) stay readable: open letter shapes, a clear difference between I, l and 1, and no hairline weights. Mono faces with a slashed or dotted zero help in codes and data.
+
+---
+
 ## Native apps
 
 Same scale and line heights as text styles. Use the platform's text size scaling so the scale grows with the person's settings.
@@ -107,11 +158,11 @@ Same scale and line heights as text styles. Use the platform's text size scaling
 ```swift
 // SwiftUI: scale sizes that grow with Dynamic Type
 extension Font {
-    static let titleXL  = Font.custom("Inter", size: 36, relativeTo: .largeTitle)
-    static let titleL   = Font.custom("Inter", size: 24, relativeTo: .title2)
-    static let bodyBase = Font.custom("Inter", size: 16, relativeTo: .body)
-    static let meta     = Font.custom("Inter", size: 13, relativeTo: .footnote)
-    static let caption  = Font.custom("Inter", size: 11, relativeTo: .caption2)
+    static let titleXL  = Font.custom("Switzer", size: 36, relativeTo: .largeTitle)
+    static let titleL   = Font.custom("Switzer", size: 24, relativeTo: .title2)
+    static let bodyBase = Font.custom("Switzer", size: 16, relativeTo: .body)
+    static let meta     = Font.custom("Switzer", size: 13, relativeTo: .footnote)
+    static let caption  = Font.custom("Switzer", size: 11, relativeTo: .caption2)
 }
 
 // .lineSpacing adds space on top of the font's own line height (about 1.2× for most fonts),
@@ -144,6 +195,8 @@ const textTheme = TextTheme(
 // MaterialApp(theme: ThemeData(textTheme: textTheme))
 ```
 
+Bundling the typeface from section 3: on iOS add the font files to the target and list them under `UIAppFonts` (Fonts provided by application) in Info.plist, then use the font's PostScript name in `Font.custom`; on Android put them in `res/font/` and build a `FontFamily(Font(R.font.switzer_regular), Font(R.font.switzer_semibold, FontWeight.SemiBold))`; in Flutter list them under `fonts:` in `pubspec.yaml` and set `fontFamily` on the theme. An app needs an app (embedding) licence, which foundries often sell separately from the web licence.
+
 React Native takes `lineHeight` in points, not a ratio: multiply it yourself (`{ fontSize: 16, lineHeight: 26 }`).
 
 ---
@@ -154,6 +207,7 @@ React Native takes `lineHeight` in points, not a ratio: multiply it yourself (`{
 - **Smallest size:** don't go below 11 pt on iOS or 11 sp on Android, and use those only for short labels.
 - **Text size settings:** tie every style to Dynamic Type (`relativeTo:`) or `sp` so the whole scale grows together; at the largest settings, let headings wrap rather than shrink.
 - **Phones:** the top step is the one to rein in on narrow screens (clamp it, or use 36 instead of 54 for the main title).
+- **Typeface in apps:** the system font (SF Pro, Roboto) is the safe default for dense app UI and settings screens; a chosen face from section 3 earns its place in headings, onboarding and brand moments first. If you use it for body text too, check it at the largest text size setting.
 - **Tablets:** keep the same scale; give body text a readable line length (see `visual-polish-details` for tablet line lengths) instead of making the text bigger.
 
 ---
@@ -165,5 +219,11 @@ React Native takes `lineHeight` in points, not a ratio: multiply it yourself (`{
   - From the automatic summary: one base size (16px body), larger sizes by multiplying by 1.5, smaller sizes by dividing by 1.2; the recipe card with headings at 24 and 36px and captions at 13 and 11px.
   - Seen in the video (played muted, in part): the guessed sizes 20, 18, 16, 15, 14 against the scale 36, 24, 16 (marked base), 13, 11, and the "Leek and white bean soup" recipe card before and after.
   - This plugin's own: the role table, the 54px hero step and clamp, line heights for small text, the CSS, Tailwind and native snippets, and the mobile notes.
+
+- Charles Liu, *"Fonts that don't look AI-made (part 2)"*, Facebook reel: https://www.facebook.com/share/r/1A7UR3XJYy/
+  - From the caption: the four moods and their six fonts each (clean Swiss, friendly, a bit of personality, techy), and the six AI-looking fonts to skip. Font names are spelled as in the caption; the automatic summary reads some differently (Suisse for Switzer, Arial for Areal, Stichpunkt for Strichpunkt).
+  - Seen in the video (played muted, in part): the "FONTS" title cards with the friendly, personality and techy font tiles matching the caption.
+  - Part 1 of the list has not been added yet.
+  - This plugin's own: how to use the list (one family, pairing, fallback), the licence notes, the CSS and bundling snippets, and the mobile notes.
 
 The build steps and exact numbers are this plugin's interpretation, meant as starting points.
