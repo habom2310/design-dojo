@@ -51,7 +51,7 @@ Group by what a developer would be doing when they need it, not by where it came
 | Colour, palettes, accents, 60-30-10, shade ramps, greys, gradients, scrims, shadows | `color-and-palettes` |
 | Dark mode surfaces and elevation, light and dark tokens, theme switching, system bars | `dark-mode-and-theming` |
 | Small layout, alignment and type details: tracking, line breaks, weights, icons | `visual-polish-details` |
-| Choosing fonts and typefaces, font sizes, type scale, text styles and line height | `typography` |
+| Choosing fonts and typefaces (brand and dashboard/app UI fonts, font licences), font sizes, type scale, text styles, line height and tabular numbers in tables | `typography` |
 | Pre-launch or pre-release checks for sites and apps | `launch-checklist` |
 | Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices, grouping by spacing | `ux-laws` |
 | One text field: labels, size, focus ring, border contrast, validation timing, keyboard type | `form-input-fields` |

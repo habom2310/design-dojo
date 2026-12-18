@@ -1,11 +1,11 @@
 ---
 name: typography
-description: Type system rules for web and iOS, Android and Flutter apps - a type scale from one base size instead of guessed font sizes (16px body, ×1.5 up to 24 and 36, ÷1.2 down to 13 and 11), text styles per role, line height that tightens as text grows (headlines 110%, body 160%), and picking a typeface or font pairing that doesn't look AI-made (Swiss, friendly, characterful and mono picks; skip Geist, Space Grotesk, Bricolage). Use when choosing fonts, font sizes, a type ramp or text styles, fixing a flat text hierarchy, or setting line height on web or in apps. Not for letter spacing, line breaks or weights (see visual-polish-details), or composing a hero (see landing-page-sections).
+description: Type rules for web and iOS, Android and Flutter apps - a type scale from one base size (16px body, ×1.5 up to 24 and 36, ÷1.2 down to 13 and 11), text styles per role, line height that tightens as text grows, a typeface that doesn't look AI-made (skip Geist, Space Grotesk, Bricolage), a UI font for dashboards and apps (Inter, Geist, IBM Plex Sans, Manrope, Satoshi, and their licences), and tabular numbers so columns line up. Use when choosing fonts, font sizes, a type ramp or text styles, fixing a flat hierarchy, setting line height or aligning numbers. Not for letter spacing, line breaks or weights (see visual-polish-details), or composing a hero (see landing-page-sections).
 ---
 
 # Typography
 
-Most text looks off because the sizes were guessed one by one: 20, 18, 16, 15, 14, each a pixel or two from the next, so nothing reads as a clear level. A type scale fixes that with one base size and two ratios, and a matching line height for each size. Section 3 covers choosing the typeface itself. Small type details (tracking, line breaks, weights) live in `visual-polish-details`; colours come from `color-and-palettes`.
+Most text looks off because the sizes were guessed one by one: 20, 18, 16, 15, 14, each a pixel or two from the next, so nothing reads as a clear level. A type scale fixes that with one base size and two ratios, and a matching line height for each size. Sections 3 and 4 cover choosing the typeface itself, for a brand and for dense product UI. Small type details (tracking, line breaks, weights) live in `visual-polish-details`; colours come from `color-and-palettes`.
 
 ---
 
@@ -119,7 +119,7 @@ How to use the list:
 
 - **One family is usually enough.** Use the sans for everything and change size and weight (sections 1 and 2) for hierarchy. Add the mono only for numbers, code or labels in a techy product.
 - **A sans with a mono:** pair within a mood (Switzer with Commit Mono, ABC Diatype with ABC Diatype Mono). Two different sans faces at once almost always looks accidental.
-- **Check the licence before you ship.** Most of these are paid fonts from independent foundries (ABC Dinamo, Grilli Type, Klim, Lineto and others), and web, app and desktop licences are sold separately. Free picks with open licences include Switzer (Fontshare), Familjen Grotesk (Google Fonts), Apfel Grotezk, IBM Plex Mono, Commit Mono and Departure Mono. Confirm the current terms on the foundry's site; don't paste a paid font's files into a repo without a licence.
+- **Check the licence before you ship.** Most of these are paid fonts from independent foundries (ABC Dinamo, Grilli Type, Klim, Lineto and others), and web, app and desktop licences are sold separately. Free picks include Switzer (Fontshare licence: free for commercial use, but the files can't be redistributed), Familjen Grotesk (Google Fonts), Apfel Grotezk, IBM Plex Mono, Commit Mono and Departure Mono. Section 4 says what the common free licences allow. Confirm the current terms on the foundry's site; don't paste a paid font's files into a repo without a licence.
 - **When Claude can't install the font,** write the token with the chosen face first and a close fallback after it, and say which font file the person needs to add.
 
 ```css
@@ -148,6 +148,65 @@ code, .tabular { font-family: var(--font-mono); }
 Self-host the `woff2` file (or use the foundry's own service) and preload only the weight used above the fold: `<link rel="preload" href="/fonts/Switzer-Variable.woff2" as="font" type="font/woff2" crossorigin>`.
 
 Accessibility: whatever the mood, check that small sizes (13 and 11px) stay readable: open letter shapes, a clear difference between I, l and 1, and no hairline weights. Mono faces with a slashed or dotted zero help in codes and data.
+
+---
+
+## 4. Pick a UI font for a dashboard or app screen
+
+**Looks like:** the same admin dashboard (sidebar, three KPI cards, an accounts table) set in five fonts. Only the font changes, yet the product goes from "every SaaS ever" to technical, characterful, friendly or premium.
+
+**Rule of thumb:** product UI is different from a landing page. People read dense tables, small labels and numbers all day, so legibility at 13–14px matters more than looking unusual. Pick by what the product should feel like, then check it on your densest screen and your numbers before you commit.
+
+| Font | Feel | Use it when | Watch out |
+| --- | --- | --- | --- |
+| Inter | Neutral, the safe default | You want zero risk: readable at every size, huge language and weight coverage | So many products ship it that the screen looks like a template. Fine for internal tools; for a product people compare side by side, try one of the others |
+| Geist | Tighter, more technical | Developer tools, infrastructure, analytics | Pair it with Geist Mono for IDs, keys and code (`acc_7f3k2`), so UI text and machine text are told apart at a glance. Overused on marketing sites (see section 3), less of an issue inside the product |
+| IBM Plex Sans | More character | Dense data: long tables, 24px rows, lots of small text | Its letters are more distinct (a two-storey g, a crisper t), which keeps 12 rows at 24px readable; it looks a little corporate in big headlines |
+| Manrope | Rounder, friendlier | Consumer apps, personal finance, budgeting, onboarding | Its numbers are softer, so money reads less severe. Match the shapes: raise corner radius from 8 to about 16px, or the round type sits oddly in sharp boxes |
+| Satoshi | Geometric, premium | Marketing pages, a hero, a premium consumer app | Geometric letters (round a, G and 0) are less sturdy in dense tables; use it for headings and the site, and a sturdier face inside the app if needed |
+
+How to choose:
+
+- **Swap through one token.** Set the font in one variable (section 3), then try two or three candidates on the real dashboard. Judge the KPI numbers, a full table and the smallest label, not a pangram.
+- **Match the rest of the UI to the font.** Rounder fonts want rounder corners and softer colours; tight technical fonts suit smaller radii and the tight tracking from `visual-polish-details` section 13 on headings and big numbers (Geist takes about −0.02 to −0.03em well).
+- **Dense screens:** prefer a face with a tall x-height and distinct letters (I, l and 1 differ; open a, e, g). Test at your row height with real data.
+- **Licences differ even among free fonts.** Inter, Geist, IBM Plex Sans and Manrope are under the SIL Open Font License: free to use, bundle and redistribute. Satoshi (like everything on Fontshare, including Switzer) is free for commercial use under the Fontshare licence, but you may not share or redistribute the font files, so don't commit them to a public repo or a shared folder; have each project download them. Check the current terms on the font's own site.
+
+```css
+:root {
+  --font-ui: "Inter", system-ui, sans-serif;      /* try: "Geist", "IBM Plex Sans", "Manrope", "Satoshi" */
+  --font-code: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius-card: 8px;                            /* round fonts (Manrope): 16px */
+}
+body        { font-family: var(--font-ui); }
+.id, code   { font-family: var(--font-code); }   /* account IDs, API keys, hashes */
+.card       { border-radius: var(--radius-card); }
+```
+
+### Before you pick: check your numbers
+
+**Looks like:** a column of amounts (`$11,111.11`, `$68,909.80`, `$88,048.60`). With the font's default proportional digits a "1" is narrower than an "8", so the right edge wobbles from row to row and the decimal points don't line up. With tabular digits every digit is the same width and the column reads as one straight edge. Same font, one setting.
+
+**Rule of thumb:** turn on tabular (fixed-width) digits wherever numbers sit in columns or change in place: tables, KPI cards, prices, timers, counters. Right-align number columns so the decimals line up. Check the font actually has tabular figures (Inter, Geist, IBM Plex Sans and Manrope do); some display fonts don't, and the setting then does nothing. Running text and headlines can keep proportional digits, which read better in a sentence.
+
+```css
+.num, td.amount, .kpi-value { font-variant-numeric: tabular-nums; }
+td.amount { text-align: right; }
+```
+
+```swift
+Text(amount, format: .currency(code: "USD")).monospacedDigit()   // SwiftUI
+```
+
+```kotlin
+Text(amount, style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"))   // Compose
+```
+
+```dart
+Text(amount, style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]));   // Flutter
+```
+
+Numbers that roll or count up use the same setting; the animation itself is in `text-and-number-motion`.
 
 ---
 
