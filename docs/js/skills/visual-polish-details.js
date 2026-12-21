@@ -33,7 +33,8 @@ DD.skill({
   .vp-btns button + button { background: var(--surface-2); color: var(--ink); }
   .vp-btns[data-v=nowrap] button { white-space: nowrap; flex: 0 1 auto; }
   .vp-btns[data-v=nowrap] { flex-wrap: wrap; }
-  .vp-zero { display: grid; gap: 10px; font-family: "Inter", var(--font); font-size: 22px; font-weight: 500; }
+  @font-face { font-family: "DD Inter Full"; font-weight: 100 900; font-display: swap; src: url("https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1") format("woff2"); }
+  .vp-zero { display: grid; gap: 10px; font-family: "DD Inter Full", "Inter", var(--font); font-size: 22px; font-weight: 500; }
   .vp-zero div { display: grid; gap: 2px; } .vp-zero small { font: 500 11px/1 var(--font); color: var(--ink-2); }
   .vp-zero .on { font-feature-settings: "zero" 1; }
   .vp-thin { display: grid; gap: 14px; width: 100%; max-width: 300px; }
