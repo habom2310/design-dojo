@@ -10,6 +10,10 @@ Design Dojo is a Claude Code plugin of UI design skills for **websites and for m
 
 The collection grows as new tips are added. Timings, easing and colour values are starting points; tune them by eye.
 
+## Live demos
+
+Try the recipes before you install: **[habom2310.github.io/design-dojo](https://habom2310.github.io/design-dojo/)** has 108 live demos across all 15 skills, one page per skill, built to be tried on a phone. Each page links back to its `SKILL.md`. The site is plain HTML, CSS and JS in [`docs/`](docs/) with no build step.
+
 ## Install
 
 In Claude Code:
@@ -128,11 +132,12 @@ skills/
 templates/
   SKILL.template.md    # starting point for a new skill
 CONTRIBUTING.md        # how a new link becomes a skill
+docs/                  # the live demo site (GitHub Pages), one file per skill in docs/js/skills/
 ```
 
 ## Adding a new link
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: check the tip isn't already in a skill, then extend the skill that already covers its topic. A link becomes a new skill only when it brings a new topic; then add it to the catalog above.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: check the tip isn't already in a skill, then extend the skill that already covers its topic. A link becomes a new skill only when it brings a new topic; then add it to the catalog above. If the tip can be shown live, add a demo to that skill's file in `docs/js/skills/`.
 
 ## License
 
