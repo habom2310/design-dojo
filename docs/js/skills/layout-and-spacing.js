@@ -39,13 +39,13 @@ DD.skill({
   .ls-scale div { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 10px; font: 500 12px/1 var(--mono); color: var(--ink-2); }
   .ls-scale i { display: block; height: 14px; border-radius: 4px; background: var(--accent); }
   .ls-scale i.pair { background: var(--focus); }
-  .ls-lead { width: 100%; max-width: 300px; background: var(--surface-2); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px; transition: gap 300ms; }
+  .ls-lead { width: 100%; max-width: 300px; background: var(--surface); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px; transition: gap 300ms; }
   .ls-lead .bal { transition: padding 300ms var(--ease-out); }
   .ls-lead[data-v=lead] .bal { padding-block: 22px; }
   .ls-lead small { font-size: 12px; color: var(--ink-2); display: block; }
   .ls-lead .bal b { font-size: 34px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .ls-lead .row { display: flex; justify-content: space-between; font-size: 14px; } .ls-lead .row span:last-child { color: var(--ink-2); }
-  .ls-lead .acts { display: flex; gap: 8px; } .ls-lead .acts span { flex: 1; text-align: center; background: var(--surface); border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 500; }
+  .ls-lead .acts { display: flex; gap: 8px; } .ls-lead .acts span { flex: 1; text-align: center; background: var(--surface-2); border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 500; }
   .ls-len { width: 100%; display: grid; gap: 10px; justify-items: center; }
   .ls-len p { margin: 0; font-size: 15px; line-height: 1.6; max-width: var(--ch); width: 100%; transition: max-width 150ms; }
   .ls-len .lab b { font-variant-numeric: tabular-nums; }

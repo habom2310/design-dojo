@@ -38,24 +38,24 @@ DD.skill({
   .lc-share[data-v=default] .img { background: var(--line); color: var(--ink-2); font-size: 12px; }
   .lc-share[data-v=real] .img { background: radial-gradient(120% 70% at 50% 100%, oklch(80% .12 60), transparent 60%), linear-gradient(to bottom in oklch, oklch(35% .08 250), oklch(70% .1 60)); color: white; font: 700 24px/1 var(--font); letter-spacing: -0.02em; }
   .lc-focus { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .lc-focus button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--surface-2); font-weight: 500; font-size: 14px; color: var(--ink); }
+  .lc-focus button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--surface); font-weight: 500; font-size: 14px; color: var(--ink); }
   .lc-focus[data-v=none] button:focus, .lc-focus[data-v=none] button:focus-visible { outline: none; }
   .lc-focus[data-v=ring] button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .lc-phone { width: 200px; height: 240px; border: 6px solid var(--ink); border-radius: 26px; overflow: auto; background: var(--surface-2); padding: 12px; font-size: 12px; line-height: 1.5; }
   .lc-phone p { margin: 0 0 8px; } .lc-phone pre { margin: 0; font: 11px/1.4 var(--mono); background: var(--surface); padding: 6px; border-radius: 6px; }
   .lc-phone img, .lc-phone .wide { display: block; width: 320px; height: 50px; border-radius: 6px; background: linear-gradient(90deg, oklch(75% .12 200), oklch(70% .14 300)); margin-bottom: 8px; }
   .lc-phone[data-v=fixed] p { overflow-wrap: anywhere; } .lc-phone[data-v=fixed] .wide { max-width: 100%; } .lc-phone[data-v=fixed] pre { overflow-x: auto; }
-  .lc-bill { width: 100%; max-width: 280px; background: var(--surface-2); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+  .lc-bill { width: 100%; max-width: 280px; background: var(--surface); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
   .lc-bill .row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
   .lc-bill .st { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-size: 13px; color: var(--danger); }
   .lc-bill .st svg { width: 16px; height: 16px; }
   .lc-bill button { min-height: 44px; border-radius: 12px; border: 0; font-weight: 600; font-size: 14px; }
   .lc-bill[data-v=colour] .st svg, .lc-bill[data-v=colour] .words { display: none; } .lc-bill[data-v=words] .plain { display: none; }
-  .lc-bill[data-v=colour] button { background: var(--surface); color: var(--ink); } .lc-bill[data-v=words] button { background: var(--danger); color: white; }
+  .lc-bill[data-v=colour] button { background: var(--surface-2); color: var(--ink); } .lc-bill[data-v=words] button { background: var(--danger); color: white; }
   .lc-pass { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 620px; display: grid; gap: 2px; counter-reset: p; }
   .lc-pass li { counter-increment: p; }
   .lc-pass label { display: grid; grid-template-columns: 28px 22px 1fr; gap: 8px; align-items: start; padding: 8px 10px; border-radius: 10px; font-size: 14px; line-height: 1.45; cursor: pointer; min-height: 44px; }
-  .lc-pass label:hover { background: var(--surface-2); }
+  .lc-pass label:hover { background: var(--surface); }
   .lc-pass label::before { content: counter(p); font: 600 12px/1.9 var(--mono); color: var(--ink-2); text-align: right; }
   .lc-pass input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--success); }
   .lc-pass input:checked + span { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--line); }

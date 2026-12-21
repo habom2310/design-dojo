@@ -41,11 +41,11 @@ DD.skill({
   .ty-pick button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
   .ty-feel { font-size: 13px; color: var(--ink-2); text-align: center; margin: 0; }
   .ty-mood { width: 100%; max-width: 340px; display: grid; gap: 10px; }
-  .ty-mood div { background: var(--surface-2); border-radius: 14px; padding: 14px; }
+  .ty-mood div { background: var(--surface); border-radius: 14px; padding: 14px; }
   .ty-mood small { font-size: 11px; color: var(--ink-2); font-family: var(--font); }
   .ty-mood p { margin: 4px 0 0; font-size: 26px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 600; }
   .ty-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 340px; }
-  .ty-nums div { background: var(--surface-2); border-radius: 14px; padding: 12px; font-family: "Inter", var(--font); }
+  .ty-nums div { background: var(--surface); border-radius: 14px; padding: 12px; font-family: "Inter", var(--font); }
   .ty-nums small { display: block; font-size: 11px; color: var(--ink-2); margin-bottom: 6px; font-family: var(--font); }
   .ty-nums p { margin: 0; text-align: right; font-size: 16px; line-height: 1.6; }
   .ty-nums .tab p { font-variant-numeric: tabular-nums; }

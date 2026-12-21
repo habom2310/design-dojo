@@ -15,7 +15,7 @@ DD.skill({
   .ux-peek[data-v=peek] { grid-auto-columns: 75%; }
   .ux-peek[data-v=fit] { grid-auto-columns: calc((100% - 12px) / 2); }
   .ux-peek span { scroll-snap-align: start; height: 130px; border-radius: 16px; background: linear-gradient(160deg in oklch, oklch(78% .12 var(--h)), oklch(58% .15 calc(var(--h) + 40))); display: grid; align-content: end; padding: 12px; color: white; font-weight: 600; }
-  .ux-fg { position: relative; width: 100%; max-width: 300px; border-radius: 18px; overflow: hidden; background: var(--surface-2); padding: 16px; display: grid; gap: 8px; min-height: 210px; }
+  .ux-fg { position: relative; width: 100%; max-width: 300px; border-radius: 18px; overflow: hidden; background: var(--surface); padding: 16px; display: grid; gap: 8px; min-height: 210px; }
   .ux-fg p { margin: 0; font-size: 14px; } .ux-fg h5 { margin: 0; font-size: 18px; }
   .ux-fg .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / var(--a)); transition: background 250ms; }
   .ux-fg .dlg { position: absolute; left: 24px; right: 24px; top: 50%; translate: 0 -50%; background: var(--surface-3); border-radius: 16px; padding: 16px; box-shadow: var(--shadow-3); display: grid; gap: 10px; }
@@ -23,7 +23,7 @@ DD.skill({
   .ux-fg .dlg div { display: flex; gap: 8px; justify-content: end; }
   .ux-fg .dlg div i { font-style: normal; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: var(--surface); }
   .ux-fg .dlg div i:last-child { background: var(--danger); color: white; }
-  .ux-bb { width: 100%; max-width: 300px; background: var(--surface-2); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
+  .ux-bb { width: 100%; max-width: 300px; background: var(--surface); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
   .ux-bb .row { display: flex; justify-content: space-between; font-size: 14px; }
   .ux-bb .ad { background: linear-gradient(90deg, oklch(70% .25 0), oklch(75% .2 60)); color: white; font-weight: 800; text-transform: uppercase; font-size: 13px; text-align: center; padding: 12px; border-radius: 6px; animation: bb-pulse 1.2s ease-in-out infinite alternate; letter-spacing: .03em; }
   @keyframes bb-pulse { to { filter: brightness(1.15); } }

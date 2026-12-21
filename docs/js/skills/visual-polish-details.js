@@ -14,9 +14,9 @@ DD.skill({
   .vp-conc div { background: var(--surface-2); height: 110px; border-radius: var(--inner); display: grid; place-items: center; font: 600 13px/1.4 var(--mono); text-align: center; transition: border-radius 200ms; }
   .vp-mask { width: 100%; max-width: 320px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 0; }
   .vp-mask::-webkit-scrollbar { display: none; }
-  .vp-mask span { flex: none; padding: 10px 16px; border-radius: 999px; background: var(--surface-2); font-size: 14px; font-weight: 500; }
+  .vp-mask span { flex: none; padding: 10px 16px; border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 500; }
   .vp-mask[data-v=mask] { mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
-  .vp-nav { width: 240px; background: var(--surface-2); border-radius: 16px; padding: 12px 16px; display: grid; gap: 2px; position: relative; }
+  .vp-nav { width: 240px; background: var(--surface); border-radius: 16px; padding: 12px 16px; display: grid; gap: 2px; position: relative; }
   .vp-nav::before { content: ""; position: absolute; top: 0; bottom: 0; left: 16px; border-left: 1px dashed var(--accent); opacity: .5; }
   .vp-nav a { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-radius: 10px; font-size: 14px; color: var(--ink); text-decoration: none; }
   .vp-nav a i { width: 16px; height: 16px; border-radius: 4px; background: var(--ink-2); opacity: .5; flex: none; }
@@ -33,7 +33,7 @@ DD.skill({
   .vp-btns button + button { background: var(--surface-2); color: var(--ink); }
   .vp-btns[data-v=nowrap] button { white-space: nowrap; flex: 0 1 auto; }
   .vp-btns[data-v=nowrap] { flex-wrap: wrap; }
-  .vp-zero { display: grid; gap: 10px; font-family: "Geist Mono", var(--mono); font-size: 20px; }
+  .vp-zero { display: grid; gap: 10px; font-family: "Inter", var(--font); font-size: 22px; font-weight: 500; }
   .vp-zero div { display: grid; gap: 2px; } .vp-zero small { font: 500 11px/1 var(--font); color: var(--ink-2); }
   .vp-zero .on { font-feature-settings: "zero" 1; }
   .vp-thin { display: grid; gap: 14px; width: 100%; max-width: 300px; }
@@ -60,7 +60,7 @@ DD.skill({
   .vp-wrap h4 { margin: 0; font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; resize: horizontal; }
   .vp-wrap p { margin: 0; font-size: 14px; color: var(--ink-2); }
   .vp-wrap[data-v=balance] h4 { text-wrap: balance; } .vp-wrap[data-v=balance] p { text-wrap: pretty; }
-  .vp-hit { display: flex; gap: 4px; background: var(--surface-2); border-radius: 14px; padding: 4px; }
+  .vp-hit { display: flex; gap: 4px; background: var(--surface); border-radius: 14px; padding: 4px; }
   .vp-hit button { border: 0; background: none; color: var(--ink); display: grid; place-items: center; position: relative; border-radius: 10px; }
   .vp-hit[data-v=small] button { width: 24px; height: 24px; margin: 10px; }
   .vp-hit[data-v=big] button { width: 44px; height: 44px; }
