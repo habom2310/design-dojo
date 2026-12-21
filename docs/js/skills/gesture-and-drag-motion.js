@@ -70,10 +70,10 @@ DD.skill({
   tagline: 'Follow the finger 1:1, resist at the edges, glide after a flick.',
   blurb: 'Drags that track the finger exactly while it is down, rubber bands that stretch less the further you pull, momentum that glides about 500 times the flick speed, and rows that lift to make room. Best tried on a phone.',
   css: `
-  .gd-slider { position: relative; width: 100%; max-width: 300px; height: 44px; touch-action: none; }
+  .gd-slider { position: relative; width: 100%; max-width: 300px; height: 44px; touch-action: none; container-type: inline-size; }
   .gd-slider .rail { position: absolute; left: 0; right: 0; top: 19px; height: 6px; border-radius: 3px; background: var(--surface); }
-  .gd-slider .fill { position: absolute; left: 0; top: 19px; height: 6px; border-radius: 3px; background: var(--accent); width: var(--x); }
-  .gd-slider .knob { position: absolute; top: 8px; left: -14px; width: 28px; height: 28px; border-radius: 50%; background: white; box-shadow: 0 2px 8px rgb(0 0 0 / .25); translate: var(--x) 0; cursor: grab; touch-action: none; }
+  .gd-slider .fill { position: absolute; left: 0; top: 19px; height: 6px; border-radius: 3px; background: var(--accent); width: calc(var(--p) * 100%); }
+  .gd-slider .knob { position: absolute; top: 8px; left: -14px; width: 28px; height: 28px; border-radius: 50%; background: white; box-shadow: 0 2px 8px rgb(0 0 0 / .25); translate: calc(var(--p) * 100cqw) 0; cursor: grab; touch-action: none; }
   .gd-slider .fill, .gd-slider .knob { transition: translate 200ms var(--ease-out), width 200ms var(--ease-out); }
   .gd-slider.is-dragging .knob, .gd-slider.is-dragging .fill { transition: none; }
   .gd-slider.laggy.is-dragging .knob, .gd-slider.laggy.is-dragging .fill { transition: translate 200ms var(--ease-out), width 200ms var(--ease-out); }
@@ -117,10 +117,10 @@ DD.skill({
     {
       t: 'Follow the finger 1:1 while it\'s held',
       n: 'While you hold the knob, its transition is <b>off</b> so it stays glued under your finger. The 200 ms ease-out only runs for taps and release. Switch to the laggy version to feel the difference.',
-      h: `<div class="stack-v"><span class="gd-val">50</span><div class="gd-slider" style="--x:50%"><span class="rail"></span><span class="fill"></span><span class="knob" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span></div><span class="seg-slot"></span></div>`,
+      h: `<div class="stack-v"><span class="gd-val">50</span><div class="gd-slider" style="--p:.5"><span class="rail"></span><span class="fill"></span><span class="knob" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span></div><span class="seg-slot"></span></div>`,
       i(el) {
         const slider = $(el, '.gd-slider'), knob = $(el, '.knob'), val = $(el, '.gd-val');
-        const set = p => { p = Math.max(0, Math.min(1, p)); slider.style.setProperty('--x', p * 100 + '%'); const n = Math.round(p * 100); val.textContent = n; knob.setAttribute('aria-valuenow', n); };
+        const set = p => { p = Math.max(0, Math.min(1, p)); slider.style.setProperty('--p', p); const n = Math.round(p * 100); val.textContent = n; knob.setAttribute('aria-valuenow', n); };
         const at = e => { const r = slider.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
         slider.addEventListener('pointerdown', e => { slider.setPointerCapture(e.pointerId); slider.classList.add('is-dragging'); set(at(e)); });
         slider.addEventListener('pointermove', e => { if (slider.classList.contains('is-dragging')) set(at(e)); });

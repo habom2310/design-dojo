@@ -49,9 +49,9 @@ DD.skill({
   .cp-pal[data-palette=acid-lime] { color-scheme: dark; --bg: #0A0C0A; --contrast: #1C2420; --action: #C8FF4D; --on-action: #0A0C0A; --glow: #2DE2C4; }
   .cp-pal[data-palette=molten-amber] { color-scheme: dark; --bg: #0C0906; --contrast: #231A12; --action: #FFB23F; --on-action: #0C0906; --glow: #FF5A36; }
   .cp-pal[data-palette=velvet-orchid] { color-scheme: dark; --bg: #0B0614; --contrast: #1E1430; --action: #E07FC0; --on-action: #0B0614; --glow: #9D4EFF; }
-  .cp-pal { --text: light-dark(var(--contrast), #FFF); --muted: color-mix(in oklch, var(--text) 62%, var(--bg)); --card: light-dark(color-mix(in oklch, var(--bg) 40%, white), var(--contrast)); --pline: color-mix(in oklch, var(--text) 12%, transparent); }
-  .cp-pal .hero { height: 120px; display: grid; place-items: center; background: radial-gradient(60% 80% at 50% 100%, color-mix(in oklch, var(--glow) 35%, transparent), transparent); }
-  .cp-pal .orb { width: 70px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, white, color-mix(in oklch, var(--glow) 40%, var(--bg)) 70%); box-shadow: 0 0 40px color-mix(in oklch, var(--glow) 45%, transparent); }
+  .cp-pal { --text: light-dark(var(--contrast), #FFF); --muted: color-mix(in oklab, var(--text) 62%, var(--bg)); --card: light-dark(color-mix(in oklab, var(--bg) 40%, white), var(--contrast)); --pline: color-mix(in oklab, var(--text) 12%, transparent); }
+  .cp-pal .hero { height: 120px; display: grid; place-items: center; background: radial-gradient(60% 80% at 50% 100%, color-mix(in oklab, var(--glow) 35%, transparent), transparent); }
+  .cp-pal .orb { width: 70px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, white, color-mix(in oklab, var(--glow) 40%, var(--bg)) 70%); box-shadow: 0 0 40px color-mix(in oklab, var(--glow) 45%, transparent); }
   .cp-pal .label { color: var(--action); font-weight: 600; font-size: 13px; margin: 0; }
   .cp-pal .score { font-size: 48px; font-weight: 700; margin: 0; line-height: 1; font-variant-numeric: tabular-nums; }
   .cp-pal .chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -83,7 +83,7 @@ DD.skill({
   .cp-blur div { border-radius: 14px; padding: 12px; display: grid; gap: 6px; }
   .cp-blur b { font-size: 13px; } .cp-blur span { border-radius: 8px; padding: 6px; font-size: 12px; text-align: center; font-weight: 600; }
   .cp-sem { display: grid; gap: 8px; width: 100%; max-width: 320px; }
-  .cp-sem div { display: flex; gap: 10px; align-items: center; border-radius: 12px; padding: 10px 12px; font-size: 14px; background: color-mix(in oklch, var(--c) 14%, var(--surface-2)); color: var(--ink); border: 1px solid color-mix(in oklch, var(--c) 35%, transparent); }
+  .cp-sem div { display: flex; gap: 10px; align-items: center; border-radius: 12px; padding: 10px 12px; font-size: 14px; background: color-mix(in oklab, var(--c) 14%, var(--surface-2)); color: var(--ink); border: 1px solid color-mix(in oklab, var(--c) 35%, transparent); }
   .cp-sem i { width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: white; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 700; flex: none; }
   `,
   demos: [

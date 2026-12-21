@@ -74,7 +74,7 @@ DD.skill({
   .mp-swap.gap > * { transition: opacity 200ms var(--ease-out); }
   .mp-swap.gap > :not([data-active]) { opacity: 0; }
   .mp-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--surface); font-weight: 600; }
-  .mp-chip.ok { background: color-mix(in oklch, var(--success) 18%, var(--surface-2)); color: var(--success); }
+  .mp-chip.ok { background: color-mix(in oklab, var(--success) 18%, var(--surface-2)); color: var(--success); }
   .seg { position: relative; display: grid; width: 240px; font-weight: 600; font-size: 14px; border-radius: 12px; background: var(--surface); padding: 0; cursor: pointer; border: 0; }
   .seg-labels { grid-area: 1 / 1; display: grid; grid-template-columns: 1fr 1fr; }
   .seg-labels span { padding: 12px 0; text-align: center; }

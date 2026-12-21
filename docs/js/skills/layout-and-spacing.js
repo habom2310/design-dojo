@@ -26,7 +26,7 @@ DD.skill({
   blurb: 'Leave a third to a half of the screen empty, take every gap from one scale where two steps doubles it, give the main element the most room, keep lines 45 to 75 characters, and remove something before you shrink the gaps.',
   css: `
   .ls-frame { width: 100%; max-width: 300px; aspect-ratio: 3 / 4; background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: grid; align-content: start; transition: padding 300ms var(--ease-out), gap 300ms var(--ease-out); }
-  .ls-frame[data-v=crammed] { padding: 4px; gap: 4px; grid-template-columns: repeat(3, 1fr); }
+  .ls-frame[data-v=crammed] { padding: 4px; gap: 4px; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto auto; grid-auto-rows: 1fr; align-content: stretch; }
   .ls-frame[data-v=airy] { padding: 28px 24px; gap: 16px; grid-template-columns: 1fr; align-content: center; }
   .ls-frame .t { border-radius: 8px; background: oklch(70% .12 var(--h)); min-height: 56px; }
   .ls-frame[data-v=airy] .t.x { display: none; }

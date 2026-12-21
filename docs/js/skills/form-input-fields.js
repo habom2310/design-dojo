@@ -33,7 +33,7 @@ DD.skill({
   .ff .hint { font-size: 13px; color: var(--ink-2); margin: 0; }
   .ff-pair { display: grid; gap: 18px; width: 100%; max-width: 280px; }
   .ff-pair small { font-size: 11px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 4px; }
-  .ff.bad-ring input:focus-visible { outline: none; border-color: color-mix(in oklch, var(--field-border) 70%, var(--ink)); }
+  .ff.bad-ring input:focus-visible { outline: none; border-color: color-mix(in oklab, var(--field-border) 70%, var(--ink)); }
   .ff.small input { font-size: 14px; min-height: 32px; padding-inline: 8px; pointer-events: none; }
   .ff.pale input { border-color: light-dark(#e5e5e5, #2a2a30); }
   .ff-types { display: grid; gap: 12px; width: 100%; max-width: 280px; }

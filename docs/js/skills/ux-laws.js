@@ -34,7 +34,7 @@ DD.skill({
   .ux-auto { width: 100%; max-width: 280px; display: grid; gap: 10px; }
   .ux-auto label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; }
   .ux-auto input { min-height: 44px; font-size: 16px; border-radius: 8px; border: 1px solid var(--field-border); padding-inline: 12px; background: var(--surface-2); color: var(--ink); font-family: inherit; transition: background 300ms; }
-  .ux-auto input.filled { background: color-mix(in oklch, var(--focus) 10%, var(--surface-2)); }
+  .ux-auto input.filled { background: color-mix(in oklab, var(--focus) 10%, var(--surface-2)); }
   .ux-auto .count { font: 600 13px/1 var(--mono); color: var(--ink-2); text-align: center; }
   .ux-step { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 320px; counter-reset: s; }
   .ux-step li { position: relative; display: grid; justify-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); counter-increment: s; }
