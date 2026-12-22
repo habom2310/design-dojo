@@ -78,6 +78,7 @@ DD.skill({
   }`,
   demos: [
     {
+      key: 'card-expand', f: 'overlays',
       t: 'Card that expands into its detail view',
       n: 'With the View Transitions API the tapped card itself grows into the detail in <b>350 ms</b>, fast then slow. Tap the detail to go back. Browsers without the API just switch.',
       h: `<div class="ov-grid">${[['Kyoto', 330], ['Lisbon', 30], ['Oslo', 230], ['Lima', 80]].map(([t, h]) => `<button class="ov-card" type="button" style="--c:linear-gradient(160deg in oklch, oklch(70% .13 ${h}), oklch(46% .14 ${h + 30}))">${t}</button>`).join('')}</div>`,
@@ -107,6 +108,7 @@ DD.skill({
       },
     },
     {
+      key: 'menu-origin', f: 'overlays',
       t: 'Menu that grows from its trigger',
       n: 'Scale from 0.95 with the origin at the <b>corner nearest the button</b>, 200 ms in and 160 ms out, back into it. Switch to a centre origin and it seems to appear from nowhere.',
       h: `<div class="stack-v"><div class="ov-menu-wrap"><button class="ov-trigger" type="button" aria-expanded="false" aria-haspopup="menu">Sort by ▾</button><ul class="ov-menu" role="menu">${['Newest', 'Price, low to high', 'Price, high to low', 'Most popular'].map(t => `<li role="none"><button role="menuitem" type="button">${t}</button></li>`).join('')}</ul></div><span class="seg-slot"></span></div>`,
@@ -119,6 +121,7 @@ DD.skill({
       },
     },
     {
+      key: 'tooltip-delay', f: 'overlays',
       t: 'Toolbar tooltips: only the first waits',
       n: 'The first tooltip waits 500 ms and fades in. Slide along to the next icon within 300 ms and it shows <b>instantly with no animation</b>, because you are already reading tooltips. Needs a mouse, or press and hold on touch.',
       h: `<div class="ov-tools">${[['Bold', 'B'], ['Italic', 'I'], ['Link', '🔗'], ['Search', null], ['More', null]].map(([t, g]) => `<button type="button" aria-label="${t}">${g === 'B' ? '<b>B</b>' : g === 'I' ? '<i style="font-family:serif;font-size:18px">I</i>' : t === 'Search' ? icon.search : t === 'More' ? icon.more : icon.arrow}<span class="tip" role="tooltip">${t}</span></button>`).join('')}</div>`,
@@ -135,12 +138,14 @@ DD.skill({
       },
     },
     {
+      key: 'toast', f: 'overlays',
       t: 'Toast in and out',
       n: 'Rises 16 px out of a blur in 350 ms and leaves in <b>180 ms</b>, about half the time, because nobody watches a toast go.',
       h: `<button class="btn" type="button">Archive message</button>`,
       i(el) { $(el, '.btn').onclick = () => toast('Message archived'); },
     },
     {
+      key: 'alert-pill', f: 'overlays',
       t: 'Alert that grows out of a pill',
       n: 'A Dynamic Island style pill springs open to hold the alert. The content waits <b>180 ms</b> for the shape, and on close it fades first, then the pill shrinks.',
       h: `<div class="island-stage"><div class="island" data-open="false" role="status" aria-live="polite"><div class="island-content"><i>⏱</i><span>Timer done<small>Pasta, 9 minutes</small></span></div></div><button class="btn small" type="button">Show alert</button></div>`,
@@ -150,6 +155,7 @@ DD.skill({
       },
     },
     {
+      key: 'spinner-or-skeleton', f: 'loading',
       t: 'Spinner or skeleton, same wait',
       n: 'Both cards load in <b>1.8 seconds</b>. The spinner says "wait"; the skeleton shows what is coming, so the same wait feels shorter.',
       h: `<div class="stack-v"><div class="sk-pair"><div><span class="lab">Spinner</span><div class="load-swap" data-loaded="false"><div class="sk-spin" aria-hidden="true"></div>${realPost}</div></div><div><span class="lab">Skeleton</span><div class="load-swap" data-loaded="false">${ghostPost}${realPost}</div></div></div><button class="btn quiet small" type="button">Load again</button></div>`,
@@ -160,6 +166,7 @@ DD.skill({
       },
     },
     {
+      key: 'shimmer-direction', f: 'loading',
       t: 'Shimmer in reading direction',
       n: 'One band of light crosses the <b>whole card</b> from left to right, the way you read. Reverse it and the card looks like it is going backwards.',
       h: `<div class="stack-v"><div class="load-swap" data-loaded="false">${ghostPost}</div><span class="seg-slot"></span></div>`,
@@ -169,6 +176,7 @@ DD.skill({
       },
     },
     {
+      key: 'matching-skeleton', f: 'loading',
       t: 'Skeleton that matches, so nothing jumps',
       n: 'Circle for the photo, short bar for the name, long bars for text, a block for the picture. Each lands in its own slot, so the row below moves <b>0 px</b>. Try three generic bars and watch it get shoved down.',
       h: `<div class="stack-v"><div class="sk-jump" data-kind="match"><div class="load-swap" data-loaded="false">${realPost}</div><div class="sk-next">Next post</div><p class="sk-shift" role="status"></p></div><span class="seg-slot"></span><button class="btn quiet small" type="button">Load again</button></div>`,
@@ -192,6 +200,7 @@ DD.skill({
       },
     },
     {
+      key: 'list-cascade', f: 'loading',
       t: 'List rows that cascade in',
       n: 'Each row rises 8 px, <b>70 ms</b> after the one above, and the delay stops growing after the eighth row so long lists don\'t keep you waiting.',
       h: `<div class="stack-v"><ul class="cascade"></ul><button class="btn quiet small" type="button">Replay</button></div>`,

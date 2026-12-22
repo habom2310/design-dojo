@@ -103,6 +103,7 @@ DD.skill({
   }`,
   demos: [
     {
+      key: 'custom-curves', f: 'motion',
       t: 'Custom curves, not the CSS keywords',
       n: 'The same 600 ms move with four curves. <b>Ease-out</b> (0.2, 0.8, 0.2, 1) starts fast and settles, so it feels like it answered you. The keyword <code>ease</code> and <code>linear</code> feel slow or mechanical next to it.',
       h: `<div class="stack-v"><div class="mp-race">
@@ -117,6 +118,7 @@ DD.skill({
       },
     },
     {
+      key: 'soft-enter-exit', f: 'motion',
       t: 'Soft enter, soft exit',
       n: 'Opacity, a 4 px blur and a 4 px lift together. The exit is <b>20% shorter</b> than the entrance and still ease-out, so things leave without lingering.',
       h: `<div class="mp-soft"><div class="slot"><div class="mp-note soft-enter"><b>Saved to Library</b>2 items moved</div></div><button class="btn small" type="button">Hide</button></div>`,
@@ -132,6 +134,7 @@ DD.skill({
       },
     },
     {
+      key: 'springs', f: 'motion',
       t: 'Springs that turn around mid-move',
       n: 'A damping 0.8 spring (about 1.5% overshoot). Tap the button again while the drawer is still moving: it <b>reverses from where it is</b>, keeping its speed, instead of finishing first.',
       h: `<div class="mp-drawer-wrap"><div class="mp-drawer"><span></span><span></span><span></span><span></span></div><button class="btn small" type="button">Open menu</button></div>`,
@@ -145,6 +148,7 @@ DD.skill({
       },
     },
     {
+      key: 'move-on-arc', f: 'motion',
       t: 'Move along an arc, not a straight line',
       n: 'Two nested elements with two curves: x eases evenly while y leads, so the path bows. The flying item lifts to <b>1.3×</b> at the peak, as if picked up.',
       h: `<div class="stack-v"><div class="mp-arcs">
@@ -159,6 +163,7 @@ DD.skill({
       },
     },
     {
+      key: 'overlap-states', f: 'motion',
       t: 'Overlap the old and new states',
       n: 'Stack both states in one grid cell and cross them over together. Fading out and then in leaves a <b>blank beat</b> that reads as a glitch.',
       h: `<div class="stack-v"><div class="mp-swap overlap"><span class="mp-chip" data-active>Send invite</span><span class="mp-chip ok">Invite sent</span></div><div class="ctl-row"><span class="seg-slot"></span><button class="btn small" type="button">Swap</button></div></div>`,
@@ -174,6 +179,7 @@ DD.skill({
       },
     },
     {
+      key: 'clip-reveal', f: 'motion',
       t: 'Reveal with a clip, not a fade',
       n: 'A segmented control with two copies of the labels. The light copy is clipped to the pill, so the label <b>turns white exactly under the pill</b> as it slides.',
       h: `<button class="seg" type="button" style="--x:0%" aria-label="Switch view">
@@ -183,6 +189,7 @@ DD.skill({
       i(el) { const s = $(el, '.seg'); s.onclick = () => s.dataset.value = s.dataset.value === 'files' ? 'notes' : 'files'; },
     },
     {
+      key: 'late-details', f: 'motion',
       t: 'Details settle a beat after the main object',
       n: 'The card arrives first and its badge lands <b>50 ms</b> later. Compare with both landing at once, where the badge gets lost.',
       h: `<div class="stack-v"><div class="mp-card go"><b>Weekly report</b><div class="bar"></div><div class="bar" style="width:70%"></div><span class="badge">New</span></div><div class="ctl-row"><span class="seg-slot"></span><button class="btn small" type="button">Replay</button></div></div>`,
@@ -193,12 +200,14 @@ DD.skill({
       },
     },
     {
+      key: 'group-fade', f: 'motion',
       t: 'Fade overlapping things as one group',
       n: 'Dimming each avatar lets the overlaps show through as dark crescents. Dim the <b>group</b> instead and it fades as one image.',
       h: `<div class="stack-v"><div class="mp-avs group">${['oklch(70% .13 30)', 'oklch(72% .12 150)', 'oklch(68% .13 250)', 'oklch(75% .12 80)'].map(c => `<i style="--c:${c}"></i>`).join('')}</div><span class="seg-slot"></span></div>`,
       i(el) { const g = $(el, '.mp-avs'); $(el, '.seg-slot').replaceWith(seg([['group', 'Group fades'], ['each', 'Each fades']], 'group', v => g.className = 'mp-avs ' + v)); },
     },
     {
+      key: 'one-motion', f: 'motion',
       t: 'One motion per event',
       n: 'When a panel slides in, its links are part of it. Letting them cascade on top of the slide is <b>two motions for one tap</b> and feels busy.',
       h: `<div class="stack-v"><div class="mp-side-wrap"><div class="mp-side">${[0, 1, 2, 3, 4].map(i => `<a style="--i:${i}"></a>`).join('')}</div><button class="btn small" type="button">Open</button></div><span class="seg-slot"></span></div>`,

@@ -5,264 +5,151 @@ description: Text input field rules for web and iOS, Android and Flutter apps - 
 
 # Form input fields
 
-The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it: a label that stays, a size that fits fingers and stops zoom, a focus ring you can't miss, a border you can see, errors at the right moment, and the right keyboard. Colours use the tokens from `color-and-palettes`; there's no motion here beyond the ring appearing.
+The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it. Colours use the tokens from `color-and-palettes`; there's no motion here beyond the ring appearing.
 
-One field with all six rules:
+**How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
-```html
-<div class="field">
-  <label for="email">Email</label>
-  <input id="email" name="email" type="email" autocomplete="email"
-         placeholder="name@example.com"
-         aria-describedby="email-error" required>
-  <p id="email-error" class="field-error" hidden>
-    <svg aria-hidden="true" width="16" height="16"><!-- alert icon --></svg>
-    Enter a valid email
-  </p>
-</div>
-```
+## Keep the label outside
 
-```css
-.field { display: grid; gap: 6px; }
-.field label { font-weight: 500; font-size: 0.875rem; }
-.field input {
-  min-height: 44px;                       /* rule 2 */
-  font-size: max(16px, 1rem);             /* rule 2: no iOS zoom */
-  padding-inline: 12px;
-  border: 1px solid var(--field-border);  /* rule 4: 3:1 against the page */
-  border-radius: 8px;
-  background: var(--field-bg, transparent);
-}
-.field input:focus-visible {              /* rule 3 */
-  outline: 2px solid var(--focus, oklch(70% 0.12 185));
-  outline-offset: 2px;
-}
-.field input[aria-invalid="true"] { border-color: var(--danger); }
-.field-error { display: flex; gap: 6px; align-items: center; color: var(--danger); font-size: 0.875rem; margin: 0; }
-```
+> A hint that disappears when you type was never a label.
 
----
+**Key insights**
 
-## 1. Keep the label outside
+- A placeholder vanishes on the **first keystroke**, so anyone who looks away has to delete their answer to see the question.
+- Placeholder text is pale by design and screen readers don't reliably read it as the field's name.
+- The placeholder still has a job: show the **format**, like `name@example.com`.
+- A floating label is fine when space is tight, as long as it never disappears and stays readable when small.
 
-**Looks like:** two email fields. In the first, "Email" is only the placeholder, so the moment you type "name@" the hint is gone and nothing says what the field is. In the second, "Email" sits above the field and stays while you type; the placeholder only shows an example.
+**Do**
 
-**Rule of thumb:** every field gets a visible `<label>` tied to it with `for`/`id`. The placeholder is an example of the format (`name@example.com`), never the label. Placeholder text is also low contrast by design and isn't reliably read as a name by screen readers.
+- Put a visible label above every field and tie it to the field, so tapping the label focuses it.
+- Use the placeholder for an example only.
 
-```html
-<!-- no: the label disappears on the first keystroke -->
-<input type="email" placeholder="Email">
+**Don't**
 
-<!-- yes -->
-<label for="email">Email</label>
-<input id="email" type="email" placeholder="name@example.com">
-```
+- Use the placeholder as the only label.
+- Hide the label once the field has a value.
 
-A floating label (inside the field, moving up on focus) is acceptable when space is tight, as long as it never disappears and still meets text contrast when small. Above-the-field is simpler and reads faster.
+**Web:** `<label for>` with a matching `id`, 14px medium, 6px above the field.
 
----
+**Phone:** SwiftUI's `TextField` shows its title as a placeholder, so add a `Text` above it. Material's outlined field keeps its label visible for you.
 
-## 2. 44px tall, 16px text
+## 44 px tall, 16 px text
 
-**Looks like:** a sign-in screen on an iPhone. With `font-size: 14px`, tapping the email field makes Safari zoom the whole page in, and the person has to pinch back out. At 16px the page stays put. The field itself is 44px tall, an easy thumb target.
+> Small text in a field makes an iPhone zoom the whole page.
 
-**Rule of thumb:** `min-height: 44px` (48px is fine and matches Android's 48 dp) and input text at least 16px. iOS Safari zooms any focused field whose text is under 16px. Fix the font size; don't block zoom with `maximum-scale=1`, which also stops people zooming on purpose.
+**Key insights**
 
-```css
-input, select, textarea {
-  font-size: max(16px, 1rem);   /* respects a larger user font size */
-  min-height: 44px;
-}
-textarea { min-height: 88px; }
-```
+- iOS Safari zooms into any focused field whose text is **under 16px**, and people have to pinch their way back out.
+- **44px** is a comfortable thumb target, and 48px matches Android's 48 dp.
+- It's the text inside the field that triggers the zoom, so labels and hints can stay at 14px.
 
-Labels and helper text can be smaller (14px); it's the text inside the field that triggers the zoom.
+**Do**
 
----
+- Set `min-height: 44px` and field text to at least 16px.
+- Use a minimum height, not a fixed one, so large text settings still fit.
 
-## 3. A real focus ring
+**Don't**
 
-**Looks like:** two focused fields side by side. The first only darkens its border a shade; it's easy to miss which field is active. The second draws a 2px teal ring 2px outside the border, so focus is obvious at a glance.
+- Block zoom with `maximum-scale=1`. It also stops people who need to zoom.
+- Shrink fields to 32px to save space on a phone.
 
-**Rule of thumb:** on focus, draw a 2px outline with a 2px offset in the focus colour. A border that only changes shade is easy to miss. Text inputs match `:focus-visible` on every focus (mouse, touch or keyboard), so `:focus-visible` is safe here.
+**Web:** `font-size: max(16px, 1rem)` also respects a larger browser font size.
 
-```css
-input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid var(--focus, oklch(70% 0.12 185));
-  outline-offset: 2px;
-}
-```
+**Phone:** native fields don't zoom, but keep 17 pt (iOS) or 16 sp (Android) text and a height of 44 pt or 48 dp.
 
-If you style the ring with `box-shadow` instead (for rounded corners in old browsers), keep a transparent `outline` too, so Windows High Contrast mode still shows something: `outline: 2px solid transparent`.
+## A real focus ring
 
-The ring colour needs 3:1 against the page background. The teal above on a near-black page (`#0b0b0f`) is about 7.9:1.
+> You should see which field is active without looking for it.
 
----
+**Key insights**
 
-## 4. A border you can see: 3:1
+- A border that only darkens a shade is easy to miss. A **2px ring with a 2px gap** isn't.
+- The ring needs **3:1 contrast** against the page behind it.
+- Text fields match `:focus-visible` for mouse, touch and keyboard alike, so one rule covers everyone.
 
-**Looks like:** a field whose resting border is a pale grey line that disappears on a white page, versus one whose edge you can see without hunting.
+**Do**
 
-**Rule of thumb:** the field's boundary needs at least 3:1 contrast against what's around it (WCAG 1.4.11, non-text contrast). The common `#e5e5e5` on white is only 1.3:1. A filled field with no border passes only if its fill is 3:1 against the page.
+- Draw a 2px outline, offset by 2px, in one focus colour used across the product.
+- Keep a transparent `outline` if you draw the ring with `box-shadow`, so high contrast mode still shows it.
 
-| Page | Border that passes | Contrast |
-| --- | --- | --- |
-| White `#ffffff` | `#8a8a8a` (or darker) | 3.5:1 |
-| White `#ffffff` | `#949494` | 3.0:1, the lightest that passes |
-| Near-black `#0b0b0f` | `#6b6b75` (or lighter) | 3.7:1 |
-| Near-black `#0b0b0f` | `#3a3a42` | 1.7:1, fails |
+**Don't**
 
-```css
-:root { --field-border: oklch(62% 0.01 260); }          /* ≈ #8a8a8a on white */
-@media (prefers-color-scheme: dark) {
-  :root { --field-border: oklch(52% 0.015 280); }       /* ≈ #6b6b75 on #0b0b0f */
-}
-```
+- Remove the outline without putting something stronger in its place.
+- Signal focus with a slightly darker border alone.
 
-Tint the grey toward the brand hue as in `color-and-palettes`; keep the lightness that gives 3:1.
+**Web:** style `:focus-visible` once for inputs, selects and textareas.
 
----
+**Phone:** a tapped field shows the ring too. It tells people which field the keyboard is typing into.
 
-## 5. Show errors after blur
+## A border you can see: 3:1
 
-**Looks like:** while someone types "name@exa", the field stays calm with no error. When they leave the field, the border turns red and "Enter a valid email" appears under it with an alert icon.
+> If the edge of the field fades into the page, people can't tell where to tap.
 
-**Rule of thumb:** don't flag an error while the person is still typing; validate when the field loses focus (blur). Once an error is showing, re-check on every keystroke so it clears the moment the value is fixed. Put the message directly under the field, in words plus an icon (not red alone), and connect it with `aria-describedby` and `aria-invalid`.
+**Key insights**
 
-```js
-function wireField(input, validate) {
-  const error = document.getElementById(input.getAttribute('aria-describedby'));
-  let touched = false;
+- A field's edge needs at least **3:1 contrast** against what's around it.
+- The common `#e5e5e5` on white is only **1.3:1**. The lightest grey that passes is about `#949494`.
+- A field with a fill and no border passes only if the fill itself reaches 3:1.
 
-  const show = () => {
-    const message = validate(input.value);           // '' when valid
-    input.setAttribute('aria-invalid', message ? 'true' : 'false');
-    error.hidden = !message;
-    if (message) error.lastChild.textContent = ' ' + message;
-  };
+**Do**
 
-  input.addEventListener('blur', () => { touched = true; show(); });
-  input.addEventListener('input', () => { if (touched) show(); }); // clear as they fix it
-}
+- Keep the resting border in one `--field-border` token with a light and a dark value.
+- Tint the grey towards the brand hue and keep the lightness that gives 3:1.
 
-wireField(document.getElementById('email'),
-  v => /^\S+@\S+\.\S+$/.test(v.trim()) ? '' : 'Enter a valid email');
-```
+**Don't**
 
-In React this is `onBlur={validate}` plus `aria-describedby="email-error"`. On submit, validate every field, show all errors and move focus to the first invalid field. Don't validate an empty field on blur if the person only tabbed through it; flag "required" on submit instead.
+- Reuse the pale divider colour for field borders.
+- Assume the light theme's grey also works on a dark page.
 
----
+**Web:** about `#8a8a8a` on white (3.5:1) and `#6b6b75` on near-black (3.7:1).
 
-## 6. Right type, right keyboard
+**Phone:** check it outdoors at low brightness, where pale borders go first.
 
-**Looks like:** on a "Create account" screen, an email field with `type="text"` opens the plain letter keyboard. With `type="email"` and `autocomplete="email"`, the keyboard gets an `@` and `.` key and a bar above it offers the saved email address in one tap.
+## Show errors after you leave the field
 
-**Rule of thumb:** set the right `type` (or `inputmode`) and `autocomplete` on every field. It's half the work of a good field, for free.
+> Let people finish typing before you tell them it's wrong.
 
-| Field | Attributes | What people get |
-| --- | --- | --- |
-| Email | `type="email" autocomplete="email"` | `@` key, saved email suggested |
-| Phone | `type="tel" autocomplete="tel"` | phone pad |
-| One-time code | `inputmode="numeric" autocomplete="one-time-code"` | number pad, code from SMS suggested |
-| Amount, postcode, card number | `inputmode="numeric"` (or `decimal`) with `type="text"` | number pad without the spinner arrows of `type="number"` |
-| Website | `type="url" autocomplete="url"` | `/` and `.com` keys |
-| Search | `type="search" enterkeyhint="search"` | Return key labelled Search |
-| Password | `type="password" autocomplete="current-password"` (sign-in) or `new-password` (sign-up) | password manager fills or suggests a strong one |
+**Key insights**
 
-Also turn off what gets in the way: `autocapitalize="none"` and `spellcheck="false"` on emails, usernames and codes. Prefilling from what you already know is the next step; see `ux-laws` (Parkinson's law).
+- An error while someone is halfway through an address flags a mistake they **haven't made yet**.
+- Check when the field loses focus. Once an error shows, re-check on **every keystroke** so it clears the moment it's fixed.
+- Red alone isn't enough: use words, an icon, and a link between the message and the field.
 
----
+**Do**
 
-## Native apps
+- Put the message right under the field and say what to do, like "Enter a valid email".
+- On submit, show every error and move focus to the first one.
 
-The same six rules with the platform's own text field.
+**Don't**
 
-```swift
-// SwiftUI
-struct EmailField: View {
-  @Binding var email: String
-  @FocusState private var focused: Bool
-  @State private var touched = false
-  var error: String? { touched && !email.contains("@") ? "Enter a valid email" : nil }
+- Validate on the first keystroke.
+- Flag an empty field because someone tabbed through it. Leave "required" for submit.
 
-  var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      Text("Email").font(.subheadline.weight(.medium))            // 1. label outside
-      TextField("name@example.com", text: $email)
-        .keyboardType(.emailAddress)                              // 6. right keyboard
-        .textContentType(.emailAddress)                           //    autofill
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .focused($focused)
-        .padding(.horizontal, 12)
-        .frame(minHeight: 44)                                     // 2. 44 pt
-        .overlay(RoundedRectangle(cornerRadius: 8)
-          .stroke(error != nil ? .red : .secondary, lineWidth: 1))  // 4. visible border
-        .overlay(RoundedRectangle(cornerRadius: 10)
-          .stroke(.teal, lineWidth: 2).padding(-3).opacity(focused ? 1 : 0)) // 3. ring
-        .onChange(of: focused) { _, isFocused in if !isFocused { touched = true } } // 5. on blur
-      if let error { Label(error, systemImage: "exclamationmark.circle")
-          .font(.footnote).foregroundStyle(.red) }
-    }
-  }
-}
-```
+**Web:** `aria-invalid` plus `aria-describedby` pointing at the message.
 
-```kotlin
-// Jetpack Compose
-var email by remember { mutableStateOf("") }
-var touched by remember { mutableStateOf(false) }
-val error = touched && !email.contains("@")
+**Phone:** scroll the field and its error above the keyboard. Material's `supportingText` and Flutter's `errorText` place the message for you.
 
-OutlinedTextField(
-  value = email,
-  onValueChange = { email = it },
-  label = { Text("Email") },                 // stays visible, moves to the outline
-  placeholder = { Text("name@example.com") },
-  isError = error,
-  supportingText = { if (error) Text("Enter a valid email") },
-  singleLine = true,
-  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-  modifier = Modifier
-    .fillMaxWidth()
-    .onFocusChanged { if (!it.isFocused && email.isNotEmpty()) touched = true }
-)
-```
+## Right type, right keyboard
 
-Material's outlined field already keeps its label visible, is 56 dp tall, thickens its outline on focus and shows the error under the field, so rules 1 to 4 come built in; add the blur timing and keyboard type yourself.
+> The right attribute brings up the right keys and fills the answer in.
 
-```dart
-// Flutter
-Focus(
-  onFocusChange: (hasFocus) { if (!hasFocus) setState(() => touched = true); },
-  child: TextFormField(
-    decoration: InputDecoration(
-      labelText: 'Email',
-      hintText: 'name@example.com',
-      floatingLabelBehavior: FloatingLabelBehavior.always, // label never hides
-      border: const OutlineInputBorder(),
-      focusedBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.teal, width: 2)),
-      errorText: touched && !email.contains('@') ? 'Enter a valid email' : null,
-    ),
-    keyboardType: TextInputType.emailAddress,
-    autofillHints: const [AutofillHints.email],
-    autocorrect: false,
-    onChanged: (v) => setState(() => email = v),
-  ),
-)
-```
+**Key insights**
 
-Wrap sign-in fields in an `AutofillGroup` in Flutter so the password manager offers to save them.
+- `type="email"` adds an **@ key**, and `autocomplete="email"` offers the saved address in one tap.
+- `inputmode="numeric"` gives a number pad without the spinner arrows of `type="number"`.
+- `autocomplete="one-time-code"` offers the code from a text message.
 
----
+**Do**
 
-## Mobile and tablet notes
+- Set the type (or input mode) and `autocomplete` on every field.
+- Turn off capitals and spellcheck for emails, usernames and codes.
 
-- **Zoom:** the 16px rule is about iOS Safari and web views on iPhone and iPad. Native text fields don't zoom, but keep body-size text (17 pt iOS, 16 sp Android) so fields stay readable.
-- **Touch targets:** fields at least 44 pt (iOS) or 48 dp (Android) tall, and tapping the label should focus the field (it does on the web with `for`/`id`).
-- **Keyboard covering fields:** on phones the keyboard can hide the focused field and its error. Scroll the field into view on focus; use the Next/Return key (`enterkeyhint="next"`, `ImeAction.Next`, `TextInputAction.next`) to move between fields.
-- **Text size settings:** labels and errors must wrap, not clip, at the largest Dynamic Type and font scale settings; don't give fields a fixed height, use a minimum.
-- **Focus ring on touch:** a tapped field shows the ring too, which is right; it tells people which field the keyboard is typing into.
-- **Errors for screen readers:** VoiceOver and TalkBack read the label, value and the described-by error; make sure the error appears in the accessibility tree (Compose `supportingText` and Flutter `errorText` do this).
-- **Tablets:** in landscape, keep fields at a readable width (about 360 to 480 px) rather than stretching them across the screen; two short fields (first and last name) can sit side by side.
+**Don't**
+
+- Leave everything as `type="text"`.
+- Use `type="number"` for card numbers, codes or postcodes.
+
+**Web:** the same attributes also let password managers fill the form on a computer.
+
+**Phone:** this is where it pays off most. Set the return key too: Next between fields, Search or Go at the end.

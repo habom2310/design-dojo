@@ -118,6 +118,7 @@ DD.skill({
   demos: [
     {
       wide: true,
+      key: 'five-tokens', f: 'pages',
       t: 'Five tokens: grey wireframe to finished screen',
       n: 'Step through the five token sets. No element is added: <b>colour roles</b>, gaps on a <b>4px grid</b>, a <b>type scale</b>, <b>nested radius</b> (outer = inner + padding) and <b>two shadows</b> (resting card, floating toast). The line under the card runs the skill\'s console checks live on this card.',
       h: `<div class="stack-v"><div class="lc-tk"><div class="tk-card"><div class="tk-head"><span class="tk-av">JR</span><div><b class="tk-name">Jun Reyes</b><span class="tk-role">Product designer</span></div></div><h4 class="tk-title">Weekly report</h4><p class="tk-sub">9 tasks shipped, 2 waiting on review.</p><ul class="tk-rows"><li><span>Onboarding copy</span><em class="ok">Shipped</em></li><li><span>Settings page</span><em>In review</em></li><li><span>Empty states</span><em class="ok">Shipped</em></li></ul><div class="tk-actions"><button type="button" class="tk-pri">Send report</button><button type="button">Later</button></div></div><span class="tk-toast" role="status">${icon.check}Report sent</span></div><span class="tk-step" aria-live="polite"></span><span class="seg-slot"></span><span class="tk-audit"></span></div>`,
@@ -159,6 +160,7 @@ DD.skill({
       },
     },
     {
+      key: 'share-preview', f: 'pages',
       t: 'Share previews',
       n: 'Paste a link in a group chat. Without tags you get the framework\'s default title and a grey box; with a real title, description and a <b>1200 by 630</b> image it looks like a product.',
       h: `<div class="stack-v"><div class="lc-share" data-v="real"><span class="lc-bubble">have you seen this place?</span><div class="lc-card"><div class="img"><span class="if-real">Marée</span></div><div class="meta"><b class="ti">Marée: rooms by the sea</b><span class="de">Twelve rooms, every one facing the sea.</span><span>maree.example</span></div></div></div><span class="seg-slot"></span></div>`,
@@ -168,18 +170,21 @@ DD.skill({
       },
     },
     {
+      key: 'keep-focus-ring', f: 'pages',
       t: 'Keep the focus ring',
       n: 'With a keyboard, press Tab through the buttons. A global <code>outline: none</code> leaves you <b>no idea where you are</b>. Style <code>:focus-visible</code> instead so it shows for keys but not taps.',
       h: `<div class="stack-v"><div class="lc-focus" data-v="ring"><button type="button">Back</button><button type="button">Save draft</button><button type="button">Publish</button></div><span class="seg-slot"></span></div>`,
       i(el) { flip(el, '.lc-focus', [['ring', ':focus-visible ring'], ['none', 'outline: none']], 'ring', 'Focus'); },
     },
     {
+      key: 'no-side-scroll', f: 'pages',
       t: 'Nothing scrolls sideways',
       n: 'One long URL, a wide image or a code line makes the whole phone page wiggle. Wrap long strings, cap media at <b>100%</b> and let code scroll in its own box. Try scrolling the phone sideways.',
       h: `<div class="stack-v"><div class="lc-phone" data-v="broken"><p>Read the full guide at https://example.com/guides/launching-your-first-site-without-surprises</p><span class="wide"></span><pre>npm create site@latest -- --template minimal</pre></div><span class="seg-slot"></span></div>`,
       i(el) { flip(el, '.lc-phone', [['broken', 'Before'], ['fixed', 'Fixed']], 'broken', 'Page'); },
     },
     {
+      key: 'urgency-in-words', f: 'pages',
       t: 'Say urgency in words',
       n: 'Red alone doesn\'t say late to someone who can\'t see red, or anyone in sunlight. Say <b>"Past due since Aug 9"</b> with an icon, and make the button match the urgency.',
       h: `<div class="stack-v"><div class="lc-bill" data-v="words"><div class="row"><span>Phone bill</span><b>£24.00</b></div><span class="st">${icon.alert}<span class="words">Past due since Aug 9</span><span class="plain">Due Aug 9</span></span><button type="button"><span class="words">Pay now</span><span class="plain">Pay</span></button></div><span class="seg-slot"></span></div>`,
@@ -187,6 +192,7 @@ DD.skill({
     },
     {
       wide: true,
+      key: 'pre-publish-pass', f: 'pages',
       t: 'The 17-point pre-publish pass',
       n: 'Run every item over each page. Each one links to the skill with the fix and its demo. Ticks are not saved anywhere.',
       h: `<div class="stack-v"><ol class="lc-pass">${PASS.map(([t, s], i) => `<li><label><input type="checkbox"><span>${t}<a href="#${s}">${s === 'launch-checklist' ? 'above' : s.replace(/-/g, ' ')}</a></span></label></li>`).join('')}</ol><span class="lc-score">0 of 17 checked</span></div>`,

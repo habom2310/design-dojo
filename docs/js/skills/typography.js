@@ -83,12 +83,14 @@ DD.skill({
   `,
   demos: [
     {
+      key: 'type-scale', f: 'type',
       t: 'A scale from one base size',
       n: 'Start at 16 px and multiply by <b>1.5</b> for each step up (24, 36, 54) and divide by 1.2 going down (13, 11). Six sizes cover a whole product.',
       h: `<div class="ty-scale">${[[54, 700, 'Display'], [36, 700, 'Headline'], [24, 600, 'Subheading'], [16, 400, 'Body text reads here'], [13, 500, 'Meta and captions'], [11, 500, 'TINY LABELS']].map(([s, w, t]) => `<div><code>${s}px</code><span style="font-size:${s}px;font-weight:${w};line-height:1.1">${t}</span></div>`).join('')}</div>`,
       i() {},
     },
     {
+      key: 'app-type-ratio', f: 'type',
       t: 'One ratio, five sizes',
       n: 'Guessed sizes give six levels a pixel or two apart. For app screens multiply 16 by <b>1.25</b> (20, 25, 31, 39), divide once for 13, and keep a screen to five sizes at most.',
       h: `<div class="stack-v"><div class="ty-ratio">${RATIO_LINES.map(([txt, g, r, w, c]) => `<div><span class="${c}" data-g="${g}" data-r="${r}" style="font-weight:${w};line-height:1.2">${txt}</span><code></code></div>`).join('')}</div><p class="ty-steps"></p><span class="seg-slot"></span></div>`,
@@ -106,6 +108,7 @@ DD.skill({
       },
     },
     {
+      key: 'line-height', f: 'type',
       t: 'Bigger text, tighter line height',
       n: 'Headlines at <b>1.1</b>, subheadings at 1.3, body at 1.6. With 1.5 everywhere the headline falls apart and the body feels tight.',
       h: `<div class="stack-v"><div class="ty-lh" data-v="scaled"><h4>Plan the whole trip in one place</h4><h5>Shared lists for everyone</h5><p>Add flights, stays and the restaurant your friend keeps mentioning. Everyone sees the same plan and can vote on what's next.</p></div><span class="seg-slot"></span></div>`,
@@ -113,6 +116,7 @@ DD.skill({
     },
     {
       wide: true,
+      key: 'dashboard-font', f: 'type',
       t: 'Pick a UI font for a dashboard',
       n: 'Same data, five fonts, each with the setting that suits it: Geist takes tighter tracking, Plex holds <b>12 rows at 24px</b>, Manrope wants rounder boxes, Satoshi belongs on a hero. Judge it on the <b>numbers and the smallest label</b>, not a pangram. Satoshi loads from Fontshare and can\'t be redistributed, so it is linked here, not copied.',
       h: `<div class="stack-v"><div class="ty-pick" role="group" aria-label="Font">${FONTS.map(([f], i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${f}</button>`).join('')}</div><p class="ty-feel" aria-live="polite"></p><div class="ty-dash"><div class="kpis"><div class="kpi"><small>Revenue</small><b>$184.2k</b></div><div class="kpi"><small>Active</small><b>11,204</b></div><div class="kpi"><small>Churn</small><b>1.7%</b></div></div><table><tbody>${ACCOUNTS.map(([n, a], i) => `<tr><td>${n}</td><td>acc_${IDS[i]}</td><td>${a}</td></tr>`).join('')}</tbody></table><div class="hero"><strong>Every account, one calm page.</strong><p>See what came in, what is late and who to call first.</p><span>Try it free</span></div></div></div>`,
@@ -124,12 +128,14 @@ DD.skill({
       },
     },
     {
+      key: 'chosen-face', f: 'type',
       t: 'A face that looks chosen',
       n: 'Geist and Space Grotesk now read as "another generated site". A less common grotesk like <b>Familjen Grotesk</b> (free on Google Fonts) feels picked on purpose. Choose the mood first, then the face.',
       h: `<div class="ty-mood"><div><small>Geist: the default look</small><p style="font-family:'Geist'">Fresh bread, every morning.</p></div><div><small>Familjen Grotesk: a bit of personality</small><p style="font-family:'Familjen Grotesk'">Fresh bread, every morning.</p></div></div>`,
       i() {},
     },
     {
+      key: 'tabular-numbers', f: 'type',
       t: 'Tabular numbers in columns',
       n: 'With proportional digits a 1 is narrower than an 8, so the right edge wobbles. <b>Tabular figures</b> give every digit the same width and the decimals line up.',
       h: `<div class="ty-nums"><div class="prop"><small>Proportional</small>${ROWS.map(r => `<p>${r[1]}</p>`).join('')}</div><div class="tab"><small>Tabular</small>${ROWS.map(r => `<p>${r[1]}</p>`).join('')}</div></div>`,

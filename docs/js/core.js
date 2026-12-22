@@ -6,6 +6,23 @@ window.DD = (() => {
   const skills = [];
   const css = [];
 
+  // Where a pattern sits when browsing. Every demo names one of these as `f`.
+  const families = [
+    { id: 'laws', layer: 'Principles', name: 'UX laws', line: 'How people see, choose and give up.' },
+    { id: 'motion', layer: 'Principles', name: 'Motion', line: 'Curves, springs and timing that feel right.' },
+    { id: 'colour', layer: 'Look', name: 'Colour and themes', line: 'Palettes, gradients, shadows and dark mode.' },
+    { id: 'type', layer: 'Look', name: 'Type', line: 'Sizes, weights, line height and numbers.' },
+    { id: 'space', layer: 'Look', name: 'Spacing and polish', line: 'Gaps, alignment, corners and edges.' },
+    { id: 'buttons', layer: 'Components', name: 'Buttons and icons', line: 'Presses, toggles, likes and submits.' },
+    { id: 'inputs', layer: 'Components', name: 'Inputs', line: 'Fields, labels, errors and keyboards.' },
+    { id: 'overlays', layer: 'Components', name: 'Overlays', line: 'Menus, sheets, tooltips and toasts.' },
+    { id: 'cards', layer: 'Components', name: 'Cards and hover', line: 'Lift, tilt, flip and fan out.' },
+    { id: 'gestures', layer: 'Components', name: 'Gestures', line: 'Swipe, pull, reorder and throw.' },
+    { id: 'numbers', layer: 'Components', name: 'Text and numbers', line: 'Rolling prices and words that change.' },
+    { id: 'loading', layer: 'Components', name: 'Loading', line: 'Skeletons, shimmer and lists arriving.' },
+    { id: 'pages', layer: 'Components', name: 'Pages and launch', line: 'Heroes, share previews and final checks.' },
+  ];
+
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
   const $ = (root, sel) => root.querySelector(sel);
@@ -64,7 +81,7 @@ window.DD = (() => {
   }
 
   return {
-    skills, css, reduce, fine, $, $$, restart, wait, icon, toast, seg,
+    skills, css, families, reduce, fine, $, $$, restart, wait, icon, toast, seg,
     skill(meta) { skills.push(meta); if (meta.css) css.push(meta.css); },
     gh: slug => `https://github.com/habom2310/design-dojo/blob/main/skills/${slug}/SKILL.md`,
   };

@@ -101,24 +101,28 @@ DD.skill({
   `,
   demos: [
     {
+      key: 'closure-peek', f: 'laws',
       t: 'Closure: let the next card peek',
       n: 'When the row ends exactly on a card edge it says "nothing more here". With cards at <b>75% width</b> about a third of the next one shows and says "swipe for more".',
       h: `<div class="stack-v"><div class="ux-peek" data-v="peek">${['Kyoto', 'Lisbon', 'Oslo', 'Lima', 'Hanoi'].map((t, i) => `<span style="--h:${i * 60 + 20}">${t}</span>`).join('')}</div><span class="seg-slot"></span></div>`,
       i(el) { flip(el, '.ux-peek', [['peek', 'Next card peeks'], ['fit', 'Ends on an edge']], 'peek', 'Row'); },
     },
     {
+      key: 'figure-ground', f: 'laws',
       t: 'Figure-ground: dim what\'s behind',
       n: 'A scrim at <b>68% black</b> takes the page text from about 17:1 down to about 2.5:1: still visible, but plainly behind the dialog. At 20% the page competes with it.',
       h: `<div class="stack-v"><div class="ux-fg" style="--a:0.68"><h5>Project Atlas</h5><p>Six tasks due this week. Mira left two comments on the launch plan and the design review moved to Thursday.</p><p>Budget: £12,400 of £15,000 used.</p><div class="scrim"></div><div class="dlg"><b>Delete this project?</b><span>Its six tasks go too.</span><div><i>Cancel</i><i>Delete</i></div></div></div><span class="seg-slot"></span></div>`,
       i(el) { const b = $(el, '.ux-fg'); $(el, '.seg-slot').replaceWith(DD.seg([['0.68', '68%'], ['0.2', '20%'], ['0', 'None']], '0.68', v => b.style.setProperty('--a', v), 'Scrim')); },
     },
     {
+      key: 'banner-blindness', f: 'laws',
       t: 'Banner blindness',
       n: 'People skip anything shaped like an ad: a loud, animated strip. Put the message <b>next to what it affects</b>, in the page\'s own style.',
       h: `<div class="stack-v"><div class="ux-bb" data-v="content"><div class="ad">Order by 2pm for next-day delivery!</div><div class="row"><span>Linen shirt, size M</span><span>£48</span></div><div class="row"><span>Delivery</span><span>£4</span></div><div class="note">${icon.alert}<span>Order by 2pm today and it arrives tomorrow.</span></div><div class="go">Checkout</div></div><span class="seg-slot"></span></div>`,
       i(el) { flip(el, '.ux-bb', [['content', 'Looks like content'], ['ad', 'Looks like an ad']], 'content', 'Message'); },
     },
     {
+      key: 'parkinsons-law', f: 'laws',
       t: 'Parkinson\'s law: fill in what you know',
       n: 'Never ask for what the account or device already knows. The same form drops from about <b>30 keystrokes to 7</b>. These are sample details, not yours.',
       h: `<div class="stack-v"><form class="ux-auto" autocomplete="off" onsubmit="return false"><label>Email<input type="email" data-v="sam@example.com"></label><label>Name<input type="text" data-v="Sam Rivera"></label><label>Postcode<input type="text" inputmode="numeric" data-v="EC1V 9BX"></label><label>Code from text message<input type="text" inputmode="numeric"></label><p class="count">About 30 keystrokes</p></form><span class="seg-slot"></span></div>`,
@@ -131,6 +135,7 @@ DD.skill({
       },
     },
     {
+      key: 'connectedness', f: 'laws',
       t: 'Connectedness: join the steps',
       n: 'A line joining the steps makes them <b>one journey</b>; the filled part shows how far you are. Loose dots read as separate screens.',
       h: `<div class="stack-v"><ol class="ux-step" data-v="line"><li data-s="done">Cart</li><li data-s="done">Delivery</li><li aria-current="step">Payment</li><li>Review</li></ol><div class="ctl-row"><button class="btn quiet small" type="button">Next step</button><span class="seg-slot"></span></div></div>`,
@@ -142,18 +147,21 @@ DD.skill({
       },
     },
     {
+      key: 'choice-overload', f: 'laws',
       t: 'Choice overload: three up front',
       n: 'Lead with three plans, mark one as <b>recommended</b>, and put the rest behind "Compare all". Eight at once makes choosing harder.',
       h: `<div class="stack-v"><div class="ux-plans" data-v="few"><div class="grid">${[['Starter', '£0'], ['Pro', '£9', 1], ['Team', '£24'], ['Solo+', '£5', 0, 1], ['Studio', '£39', 0, 1], ['Edu', '£3', 0, 1], ['Agency', '£79', 0, 1], ['Max', '£120', 0, 1]].map(([n, p, r, x]) => `<div class="p${r ? ' rec' : ''}${x ? ' extra' : ''}">${r ? '<small>RECOMMENDED</small>' : ''}<span>${n}</span><b>${p}</b></div>`).join('')}</div><details><summary>Compare all 8 plans</summary><p style="margin:6px 0 0;color:var(--ink-2)">The full table would open here.</p></details></div><span class="seg-slot"></span></div>`,
       i(el) { flip(el, '.ux-plans', [['few', 'Three + more'], ['many', 'All eight']], 'few', 'Plans'); },
     },
     {
+      key: 'proximity', f: 'laws',
       t: 'Proximity: space by group',
       n: 'Tight inside a group, at least <b>2x the gap</b> between groups. With even gaps the poster reads as one long list.',
       h: `<div class="stack-v"><article class="ux-prox" data-v="grouped"><div class="g"><b>Nova Twins</b><b>The Big Moon</b></div><div class="g"><span>Saturday 14 March</span><span>Doors 7pm</span></div><div class="g"><span>The Roundhouse</span><span>Chalk Farm Road, London</span></div></article><span class="seg-slot"></span></div>`,
       i(el) { flip(el, '.ux-prox', [['grouped', 'Grouped'], ['even', 'Even gaps']], 'grouped', 'Spacing'); },
     },
     {
+      key: 'hicks-law', f: 'laws',
       t: 'Hick\'s law: trim the crowded toolbar',
       n: 'Tap <b>Find Crop</b> and time yourself. Twelve equal icons make you hunt; <b>four labelled tools</b>, one accent action and a More menu make it a glance. On a keyboard, tab into the bar and press C.',
       h: `<div class="stack-v"><div class="ux-tb" data-v="crowded"><div class="hd"><span>IMG_2041.jpg</span><button type="button" class="exp">Export</button></div><div class="pic"></div><div class="bar crowd" role="toolbar" aria-label="Edit photo, crowded">${HT.map(([k, n]) => `<button type="button" data-k="${k}" aria-label="${n}">${hp(HI[k])}</button>`).join('')}</div><div class="bar tidy" role="toolbar" aria-label="Edit photo"><div class="grp" role="group" aria-label="Edit">${['crop', 'adjust', 'filters'].map(k => `<button type="button" data-k="${k}" aria-keyshortcuts="${k[0].toUpperCase()}">${hp(HI[k])}<span>${HN[k]}</span></button>`).join('')}</div><div class="grp" role="group" aria-label="Insert"><button type="button" data-k="text" aria-keyshortcuts="T">${hp(HI.text)}<span>Text</span></button><button type="button" class="more-b" aria-haspopup="menu" aria-expanded="false">${icon.more}<span>More</span></button></div><div class="menu" role="menu" hidden>${HT.filter(([k]) => !['crop', 'adjust', 'filters', 'text', 'export'].includes(k)).map(([k, n]) => `<button type="button" role="menuitem" data-k="${k}">${hp(HI[k])}${n}</button>`).join('')}</div></div><p class="msg" aria-live="polite">Tap Find Crop to start.</p></div><div class="ctl-row"><button class="btn quiet small go-b" type="button">Find Crop</button><span class="seg-slot"></span></div></div>`,

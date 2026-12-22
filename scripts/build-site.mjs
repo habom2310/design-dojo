@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+// Turns the skills into the demo site's text and code.
+//   node scripts/build-site.mjs           write docs/data/ (the deploy workflow runs this)
+//   node scripts/build-site.mjs --check   also fail if any pattern is missing a part
+// Reads: skills/<slug>/SKILL.md (pattern text), references/web.md and references/phone.md (code),
+//        docs/js/skills/<slug>.js (demos). A pattern and its demo are matched by title.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const strict = process.argv.includes('--check');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const has = f => fs.existsSync(path.join(root, f));
+const problems = [];
+const bad = (where, what) => problems.push(`${where}: ${what}`);
+
+// ---------- demos ----------
+const box = { console, window: {}, matchMedia: () => ({ matches: false }), localStorage: { getItem() {} }, document: { documentElement: { dataset: {} } } };
+box.window = box; vm.createContext(box);
+vm.runInContext(read('docs/js/core.js'), box);
+for (const f of fs.readdirSync(path.join(root, 'docs/js/skills')).sort()) {
+  try { vm.runInContext(read(`docs/js/skills/${f}`), box, { filename: f }); } catch (e) { bad(f, e.message); }
+}
+const { skills, families } = box.DD;
+
+// ---------- markdown ----------
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const inline = s => s.split(/(`[^`]+`)/).map(p => p[0] === '`' && p.length > 1 ? `<code>${esc(p.slice(1, -1))}</code>`
+  : esc(p).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')).join('');
+
+// Split on "## " headings, ignoring code fences.
+function sections(md) {
+  const out = []; let fence = false;
+  for (const line of md.split('\n')) {
+    if (/^\s*```/.test(line)) fence = !fence;
+    const m = !fence && line.match(/^## (.*)$/);
+    if (m) out.push({ title: m[1].trim(), body: '' }); else if (out.length) out.at(-1).body += line + '\n';
+  }
+  return out;
+}
+function pattern(body) {
+  const hook = body.match(/^> (.+)$/m);
+  if (!hook) return null;
+  const list = name => {
+    const m = body.match(new RegExp(`^\\*\\*${name}\\*\\*\\n+((?:- .+(?:\\n|$))+)`, 'm'));
+    return m ? m[1].trim().split('\n').map(l => inline(l.slice(2))) : [];
+  };
+  const line = name => { const m = body.match(new RegExp(`^\\*\\*${name}:\\*\\* (.+)$`, 'm')); return m ? inline(m[1]) : ''; };
+  return { hook: inline(hook[1]), insights: list('Key insights'), do: list('Do'), dont: list("Don't"), web: line('Web'), phone: line('Phone') };
+}
+const LANG = { css: 'CSS', js: 'JS', html: 'HTML', jsx: 'React', swift: 'SwiftUI', kotlin: 'Compose', dart: 'Flutter' };
+const fences = body => [...body.matchAll(/^```(\w+)\n([\s\S]*?)^```/gm)].filter(m => LANG[m[1]]).map(m => [LANG[m[1]], m[2].trimEnd()]);
+
+// ---------- build ----------
+const data = {}, codeOut = {}, keys = new Map(), oldFormat = [];
+for (const s of skills) {
+  const file = `skills/${s.slug}/SKILL.md`;
+  if (!has(file)) { bad(s.slug, 'demo file has no skill'); continue; }
+  const pats = {}, code = {};
+  for (const sec of sections(read(file))) { const p = pattern(sec.body); if (p) pats[sec.title] = p; }
+  for (const platform of ['web', 'phone']) {
+    const ref = `skills/${s.slug}/references/${platform}.md`;
+    if (!has(ref)) { if (Object.keys(pats).length) bad(s.slug, `missing references/${platform}.md`); continue; }
+    for (const sec of sections(read(ref))) { const c = fences(sec.body); if (c.length) (code[sec.title] ??= {})[platform] = c; }
+  }
+  if (!Object.keys(pats).length) { oldFormat.push(s.slug); } else {
+    for (const [t, p] of Object.entries(pats)) {
+      const at = `${s.slug} > ${t}`;
+      if (p.insights.length < 3) bad(at, 'needs at least 3 key insights');
+      if (p.do.length < 2) bad(at, "needs at least 2 do's");
+      if (p.dont.length < 2) bad(at, "needs at least 2 don'ts");
+      if (!p.web) bad(at, 'needs a **Web:** line');
+      if (!p.phone) bad(at, 'needs a **Phone:** line');
+      if (!s.demos.some(d => d.t === t)) bad(at, 'has no demo with the same title');
+    }
+    for (const d of s.demos) if (!pats[d.t]) bad(`${s.slug} demo > ${d.t}`, 'has no pattern with the same title in SKILL.md');
+  }
+  for (const d of s.demos) {
+    const at = `${s.slug} demo > ${d.t}`;
+    if (!d.key) bad(at, 'needs a key'); else if (keys.has(d.key)) bad(at, `key "${d.key}" is already used by ${keys.get(d.key)}`); else keys.set(d.key, at);
+    if (!families.some(f => f.id === d.f)) bad(at, `family "${d.f}" isn't in docs/js/core.js`);
+  }
+  data[s.slug] = pats; codeOut[s.slug] = code;
+}
+
+const out = path.join(root, 'docs/data');
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(path.join(out, 'code'), { recursive: true });
+fs.writeFileSync(path.join(out, 'patterns.js'), `/* generated by scripts/build-site.mjs, don't edit */\nDD.data = ${JSON.stringify(data)};\n`);
+for (const [slug, c] of Object.entries(codeOut)) fs.writeFileSync(path.join(out, 'code', `${slug}.json`), JSON.stringify(c));
+
+console.log(`${skills.length} skills, ${skills.reduce((n, s) => n + s.demos.length, 0)} demos, ${Object.values(data).reduce((n, p) => n + Object.keys(p).length, 0)} patterns written to docs/data/`);
+if (oldFormat.length) console.log(`Not in the pattern format yet: ${oldFormat.join(', ')}`);
+if (problems.length) {
+  console.log(`\n${problems.length} to fix:\n- ${problems.join('\n- ')}`);
+  if (strict) process.exit(1);
+}

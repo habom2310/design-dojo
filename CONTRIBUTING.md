@@ -2,6 +2,46 @@
 
 Every new link (a video, article, thread, Dribbble shot or CodePen) goes through the same steps so the plugin stays organised as it grows. The repo keeps the tips only: no source links, titles, creator names or notes about where a tip came from.
 
+## How a skill and its demos fit together
+
+One **pattern** is one idea with a name, like "Error shake". It lives in four places that share the same title:
+
+| Where | What goes there |
+| --- | --- |
+| `skills/<skill>/SKILL.md` | The pattern in short: a one-line hook, key insights, do, don't, one line for web and one for phone. No code. |
+| `skills/<skill>/references/web.md` | The CSS, JS and HTML, with any longer explanation, under the same heading. |
+| `skills/<skill>/references/phone.md` | SwiftUI, Compose and Flutter under the same heading. It ends with "Touch and tablet notes". |
+| `docs/js/skills/<skill>.js` | The live demo, with the same title. |
+
+The site puts the four together on one page per pattern, with a Phone and Web switch. It reads the text and code straight from the skill, so nothing is written twice.
+
+### Add a pattern
+
+1. Copy the pattern block from `templates/SKILL.template.md` into the skill and fill it in: 3 to 5 key insights, 2 or 3 do's, 2 or 3 don'ts, one line each for web and phone.
+2. Add the code under the same heading in `references/web.md` and `references/phone.md`. If the phone version needs no code of its own, leave the heading out there and say what changes in the **Phone:** line.
+3. Add the demo to `docs/js/skills/<skill>.js`:
+
+   ```js
+   {
+     key: 'error-shake', f: 'inputs',      // short unique name for the link, and a family from docs/js/core.js
+     t: 'Error shake',                     // exactly the heading in SKILL.md
+     n: 'Tap <b>Pay</b> with no code.',    // what to try, one or two sentences
+     h: `<div class="stack-v">…</div>`,    // the markup
+     i(el) { /* wire it up; el is the stage */ },
+   },
+   ```
+
+4. Run `node scripts/build-site.mjs --check`. It lists anything missing or misnamed.
+5. Open the site: `node scripts/build-site.mjs && python3 -m http.server -d docs`, then try the pattern as Phone and as Web.
+
+Good to know:
+
+- The demo runs in a frame that is 375 px wide on Phone and about 760 px on Web, so use the frame's width, not the page's. When the two should differ, style from `:root[data-view="phone"]` and `:root[data-view="web"]`, for example a menu on web that becomes a bottom sheet on a phone. A pattern that only makes sense on one of them gets `views: ['phone']` or `views: ['web']`.
+- Everything has to work by touch. Show what replaces hover on a phone.
+- Don't write totals or version numbers by hand on the site: it counts the demos itself, and publishing takes care of caching. `docs/data/` is generated and not committed.
+- To change a pattern, edit all the places that mention it. To rename one, rename it in all four.
+- A skill without a `references/web.md` hasn't moved to this format yet. Add to it the old way (a numbered section with code, and a demo) and it will be moved.
+
 ## Platforms: web, mobile and tablet
 
 The skills cover the web and native apps on phones and tablets. Every skill should help someone building:
@@ -13,8 +53,8 @@ The skills cover the web and native apps on phones and tablets. Every skill shou
 How this shows up in a skill:
 
 - The `description` says "on web and in iOS, Android and Flutter apps" (or similar) when the skill applies to apps, so Claude picks it for app requests too.
-- When a link is app-focused, give native snippets next to the web one. When a native control already does the job well (pull to refresh, reorderable lists, sheets), say to use it before showing a custom build.
-- Each skill ends with a short **Mobile and tablet notes** section at the end covering only what changes on touch screens: touch targets (44×44 pt iOS, 48×48 dp Android), no hover on touch, safe areas, platform conventions (iOS sheets, Android Material, snackbars, FABs), haptics, reduced-motion settings, text size settings and tablet layouts. Skip any point that doesn't change anything for that skill; don't pad.
+- When a link is app-focused, give native snippets in `references/phone.md`. When a native control already does the job well (pull to refresh, reorderable lists, sheets), say to use it before showing a custom build.
+- Each `references/phone.md` ends with a short **Touch and tablet notes** section covering only what changes on touch screens: touch targets (44×44 pt iOS, 48×48 dp Android), no hover on touch, safe areas, platform conventions (iOS sheets, Android Material, snackbars, FABs), haptics, reduced-motion settings, text size settings and tablet layouts. Skip any point that doesn't change anything for that skill; don't pad.
 - Don't invent native APIs. If you aren't sure an API exists in the version people use, describe the approach instead of naming a call.
 
 ## Keeping the collection easy to use
@@ -59,7 +99,7 @@ Group by what a developer would be doing when they need it, not by where it came
 | White space, spacing scale, screen margins, line length, page and screen layouts (including adaptive phone and tablet layouts) | `layout-and-spacing` |
 | Something new (page transitions, scroll effects, a full component…) | a **new skill** |
 
-Create a new skill when the topic would add more than ~3 techniques to an existing skill that don't share its trigger, or when an existing `SKILL.md` would pass ~500 lines (move long examples to `references/` first).
+Create a new skill when the topic would add more than ~3 techniques to an existing skill that don't share its trigger, or when an existing `SKILL.md` would pass ~500 lines.
 
 Likely future skills: `page-and-route-transitions` (including app navigation transitions), `scroll-driven-animation`, `component-recipes` (or more `form-…` skills for selects, checkboxes and whole forms).
 
@@ -71,8 +111,8 @@ Likely future skills: `page-and-route-transitions` (including app navigation tra
   2. when to use it: "Use when building or reviewing …" with the UI parts involved, on web or in apps;
   3. what it is not for, pointing to the neighbouring skill: "Not for … (see other-skill)".
 - When you extend a skill, add the new technique's everyday name to its `description` too, or Claude won't know it's there.
-- Every technique gets: a one-line "looks like", the rule of thumb, copy-paste code (web, plus SwiftUI / Compose / Flutter when the link is about apps or the native form is clear), and a reduced-motion or accessibility note where it applies.
-- Add or update the skill's **Mobile and tablet notes** section when the technique changes on touch screens or tablets.
+- Every technique becomes a pattern block, code in the references and a demo, as in "Add a pattern" above, with a reduced-motion or accessibility note where it applies.
+- Update **Touch and tablet notes** in `references/phone.md` when the technique changes something for the whole skill on touch screens or tablets.
 - Write in the repo's own words. Don't add source links, titles, creator names, or notes such as "from the video" or "seen in the demo".
 - Shared values have one home: easing, durations and stagger in `motion-principles`, the spacing scale in `layout-and-spacing`, font sizes and line heights in `typography`. Use their tokens and point to them.
 

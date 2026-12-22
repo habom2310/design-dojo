@@ -61,6 +61,7 @@ DD.skill({
   demos: [
     {
       wide: true,
+      key: 'hero-fixes', f: 'pages',
       t: 'Fix a generic hero, one rule at a time',
       n: 'This starts as the typical generated hero: badge, glow orbs, boxed cards, green dots, two equal buttons and loose leading. Tap each fix, or "All fixes" for the after. On a computer, move the pointer over it for the <b>4° tilt</b> on the product shot; the text never moves.',
       h: `<div class="stack-v"><div class="lp"><span class="eb">✨ Now with AI</span><h4>Know tomorrow's solar output today</h4><p class="lede">Forecasts for every panel you run, updated every 15 minutes from live weather.</p><div class="acts"><span>Start free</span><span class="sec">See a demo</span><span class="third">Pricing</span></div><div class="shot" aria-hidden="true"><div class="kpis"><div class="kpi"><small>Output tomorrow</small><b class="v1">836 MWh</b></div><div class="kpi"><small>Above average</small><b class="v2">6.9%</b></div></div><div class="sites"><div class="site"><span><i class="dot"></i>Harlow Fields</span><span>212 MWh</span></div><div class="site"><span><i class="dot"></i>Brook Farm</span><span>188 MWh</span></div><div class="site"><span><i class="dot"></i>Ashby Roofs</span><span>97 MWh</span></div><div class="site extra"><span><i class="dot"></i>Kestrel Depot</span><span>64 MWh</span></div></div></div></div><div class="ctl-row"><span class="seg-slot"></span></div><div class="lp-fixes" role="group" aria-label="Fixes">${FIXES.map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="false">${t}</button>`).join('')}</div></div>`,
@@ -79,6 +80,7 @@ DD.skill({
       },
     },
     {
+      key: 'hero-stagger', f: 'pages',
       t: 'Stagger the entrance, headline first',
       n: 'The order things arrive is the order people read: headline, subhead, button, then the product shot, <b>100 ms apart</b>, 520 ms each. All at once, nothing leads.',
       h: `<div class="stack-v"><div class="lp-st go" data-v="stagger"><h5 style="--i:0">Your money, sorted by Friday</h5><p style="--i:1">Bills, savings and spending in one calm view.</p><span class="b" style="--i:2">Get started</span><div class="img" style="--i:3"></div></div><div class="ctl-row"><button class="btn quiet small" type="button">Replay</button><span class="seg-slot"></span></div></div>`,

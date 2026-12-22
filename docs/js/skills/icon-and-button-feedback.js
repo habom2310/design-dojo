@@ -126,6 +126,7 @@ DD.skill({
   }`,
   demos: [
     {
+      key: 'press-spring', f: 'buttons',
       t: 'Press and spring back',
       n: 'Sinks to 95% in 100 ms the instant you touch, then springs back on release. Compare a <b>120 ms delay</b> on touch-down: it feels like the button missed your tap.',
       h: `<div class="stack-v"><div class="ctl-row"><button class="bf-press" type="button">Press me</button><button class="bf-press slow" type="button">120 ms late</button></div></div>`,
@@ -137,7 +138,7 @@ DD.skill({
       },
     },
     {
-      key: 'copy',
+      key: 'icon-swap', f: 'buttons',
       t: 'Blurred icon swap',
       n: 'Copy turns into a check by crossing through a <b>4 px blur</b> and a scale from 25%, both icons in the same grid cell. It turns back after 1.5 s.',
       h: `<div class="bf-code"><span>dd_live_8f0a20</span><button class="icon-swap" type="button" aria-label="Copy" data-state="idle"><span class="icon icon-a">${icon.copy}</span><span class="icon icon-b">${icon.check}</span></button></div>`,
@@ -152,6 +153,7 @@ DD.skill({
       },
     },
     {
+      key: 'success-check', f: 'buttons',
       t: 'Success check',
       n: 'The same swap on a button that turns green, with a <b>springy 300 ms</b> arrival for the check. Save for moments that deserve it.',
       h: `<button class="icon-swap success" type="button" aria-label="Save" data-state="idle" style="width:64px;height:64px;border-radius:20px"><span class="icon icon-a">${icon.plus}</span><span class="icon icon-b">${icon.check}</span></button>`,
@@ -161,6 +163,7 @@ DD.skill({
       },
     },
     {
+      key: 'drawn-tick', f: 'buttons',
       t: 'Drawn success tick',
       n: 'The circle draws from 12 o\'clock in 280 ms, then the tick draws in 190 ms. Each path uses <code>pathLength="1"</code> so one dash value fits any size.',
       h: `<div class="stack-v"><div class="success" role="status"><svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" pathLength="1"/><path d="M15 27l7 7 15-16" pathLength="1"/></svg><span class="msg">Payment complete</span></div><button class="btn small" type="button">Replay</button></div>`,
@@ -172,8 +175,8 @@ DD.skill({
       },
     },
     {
-      key: 'toggle',
       short: 'Toggle stretch',
+      key: 'toggle-stretch', f: 'buttons',
       t: 'Toggle knob that stretches',
       n: 'The knob widens by <b>12%</b> while it travels and is round again when it lands, both ways. It reads as a soft thing being pushed.',
       h: `<div class="bf-row"><span>Wi-Fi</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Wi-Fi"><span class="knob"></span></button></div>`,
@@ -185,12 +188,14 @@ DD.skill({
       },
     },
     {
+      key: 'success-pulse', f: 'buttons',
       t: 'Pulse to confirm success',
       n: 'A single green ring expands <b>12 px</b> and fades in 500 ms. It runs once, so it confirms without nagging.',
       h: `<button class="bf-save pulse-ok" type="button">Save changes</button>`,
       i(el) { const b = $(el, '.bf-save'); b.onclick = () => restart(b, 'is-confirmed'); },
     },
     {
+      key: 'drawn-checkbox', f: 'buttons',
       t: 'Self-drawing checkbox',
       n: 'The fill grows from the middle in 180 ms, then the tick draws itself 120 ms later. The real checkbox stays underneath for keyboards and screen readers.',
       h: `<div class="stack-v" style="justify-items:start;width:auto">
@@ -199,8 +204,8 @@ DD.skill({
         <label class="check"><input type="checkbox"><span class="box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" pathLength="1"/></svg></span>Product news</label></div>`,
     },
     {
-      key: 'like',
       short: 'Like pop',
+      key: 'like-pop', f: 'buttons',
       t: 'Like pop with particles',
       n: 'The heart squashes to 80%, overshoots to 120% and settles, while eight dots fly out and fade. Under reduced motion only the colour changes.',
       h: `<button class="like" type="button" aria-pressed="false" aria-label="Like"><span class="heart">${icon.heart}</span></button>`,
@@ -226,6 +231,7 @@ DD.skill({
       },
     },
     {
+      key: 'like-rollback', f: 'buttons',
       t: 'Instant like that rolls back',
       n: 'The heart fills and the count moves <b>on the tap</b>, while the save takes 1.2 seconds behind it. Switch to a failing server: it quietly goes back to the last saved state and says why.',
       h: `<div class="stack-v"><button class="op-like" type="button" aria-pressed="false" aria-label="Like, 128 so far"><span class="heart">${icon.heart}</span><span class="count">128</span></button><p class="op-server" role="status">Tap the heart</p><span class="seg-slot"></span></div>`,
@@ -259,6 +265,7 @@ DD.skill({
       },
     },
     {
+      key: 'confetti-burst', f: 'buttons',
       t: 'Confetti burst from a button',
       n: 'For a real milestone, like publishing. The button gives a quick 96% press, and 60 pieces burst <b>from the button itself</b>, not the middle of the screen.',
       h: `<button class="btn bf-pub" type="button">Publish</button>`,
@@ -275,6 +282,7 @@ DD.skill({
       },
     },
     {
+      key: 'gooey-menu', f: 'buttons',
       t: 'Gooey plus menu',
       n: 'An SVG blur plus a contrast matrix makes the circles melt into each other as they leave the plus. The icons sit on a <b>second, unfiltered layer</b> so they stay crisp and tappable.',
       h: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></svg>
@@ -297,6 +305,7 @@ DD.skill({
       },
     },
     {
+      key: 'error-shake', f: 'inputs',
       t: 'Error shake',
       n: 'A quick head-shake of 8 px that dies down in 400 ms, with the message under the field. Try a code that is not 6 digits.',
       h: `<form class="bf-field" novalidate><label for="bf-code">Verification code</label><input id="bf-code" inputmode="numeric" autocomplete="one-time-code" value="12 34"><p class="err" aria-live="polite"></p><button class="btn small" type="submit">Verify</button></form>`,
@@ -310,13 +319,14 @@ DD.skill({
       },
     },
     {
+      key: 'learn-more-arrow', f: 'buttons',
       t: 'Learn-more arrow',
       n: 'On hover or focus the arrow\'s shaft draws in and its head slides 3 px forward. On touch, tap the toggle to see it.',
       h: `<div class="stack-v"><a class="learn-more" href="#icon-and-button-feedback" onclick="return false">Learn more <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="shaft" d="M2 8h10" pathLength="1"/><path class="head" d="M8 4l4 4-4 4"/></svg></a><button class="btn quiet small" type="button">Show hover</button></div>`,
       i(el) { const a = $(el, '.learn-more'); $(el, '.btn').onclick = () => a.classList.toggle('is-on'); },
     },
     {
-      key: 'cart',
+      key: 'add-to-cart', f: 'buttons',
       t: 'Add to cart flies into the cart',
       n: 'A copy of the photo arcs into the cart: x moves linearly while y eases in, which bends the path. The badge <b>bumps to 130%</b> only when the item lands.',
       h: `<div class="bf-shop"><header><span>Shop</span><button class="bf-cart" type="button" aria-label="Cart, 0 items">${icon.cart}<span class="bf-badge"></span></button></header>
@@ -345,8 +355,8 @@ DD.skill({
       },
     },
     {
-      key: 'morph',
       short: 'Morphing submit',
+      key: 'submit-morph', f: 'buttons',
       t: 'Submit button: pill, spinner, tick',
       n: 'The pill shrinks into a circle that becomes the spinner, then turns green and draws a tick. The slot keeps its width so nothing around it jumps.',
       h: `<div class="stack-v"><div class="morph-slot"><button class="morph-submit" data-state="idle" type="button"><span class="label">Submit</span>
@@ -364,6 +374,7 @@ DD.skill({
       },
     },
     {
+      key: 'bell-swing', f: 'buttons',
       t: 'Notification bell swing',
       n: 'The bell swings from its <b>hanging point</b> (8% from the top), 24° each way, dying down over 760 ms. Tap it again mid-swing and it starts over.',
       h: `<button class="bell-btn" type="button" aria-label="Notifications"><span class="bell">${icon.bell}</span></button>`,

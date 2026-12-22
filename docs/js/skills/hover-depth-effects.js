@@ -72,6 +72,7 @@ DD.skill({
   @media (prefers-reduced-motion: reduce) { .glow-card::before, .glow-card::after { animation: none; } .flip-inner { transition: none; } .flip.is-flipping .flip-lift { animation: none; } }`,
   demos: [
     {
+      key: 'hover-scale', f: 'cards',
       t: 'Hover scale: 2% in 150 ms',
       n: 'A card that grows <b>2%</b> with a soft shadow feels like it leans toward you. At 10% it lurches. Hover with a mouse, or tap a card on touch.',
       h: `<div class="stack-v"><div class="ctl-row" style="gap:14px"><div class="hd-card" tabindex="0"><h4>Pro</h4><p>For small teams</p><span class="price">£12</span></div></div><span class="seg-slot"></span></div>`,
@@ -82,6 +83,7 @@ DD.skill({
       },
     },
     {
+      key: 'tilt-glare', f: 'cards',
       t: '3D tilt with glare',
       n: 'Tilts up to <b>10°</b> toward the pointer with a soft highlight that follows it, and eases back over 400 ms when you leave. Drag your finger across it on a phone.',
       h: `<div class="tilt-scene"><div class="tilt-card"><div class="tilt-glare" aria-hidden="true"></div><b>Dojo card</b><span>4921 0000 8812 0450</span></div></div>`,
@@ -99,23 +101,27 @@ DD.skill({
       },
     },
     {
+      key: 'avatar-lift', f: 'cards',
       t: 'Avatar group lift',
       n: 'The hovered face rises 8 px and grows 8%; its <b>neighbours rise half as much</b> with <code>:has()</code>, so the row moves like fabric. Tap a face on touch.',
       h: `<div class="avatars">${[['A', 'oklch(62% .15 30)'], ['M', 'oklch(60% .13 150)'], ['J', 'oklch(58% .15 260)'], ['K', 'oklch(66% .14 80)'], ['S', 'oklch(58% .15 330)']].map(([l, c]) => `<span class="avatar" style="--c:${c}" tabindex="0">${l}</span>`).join('')}</div>`,
       i(el) { $$(el, '.avatar').forEach(a => a.onclick = () => { const on = !a.classList.contains('is-on'); $$(el, '.avatar').forEach(x => x.classList.remove('is-on')); a.classList.toggle('is-on', on); }); },
     },
     {
+      key: 'card-fan', f: 'cards',
       t: 'Card stack fan-out',
       n: 'A tight pile at rest; on hover the three cards spread around the middle one with a gentle spring. Tap the stack on touch.',
       h: `<div class="stack" role="button" tabindex="0" aria-label="Fan out cards">${['oklch(70% .14 30)', 'oklch(68% .12 200)', 'oklch(72% .13 90)'].map((c, i) => `<div class="stack-card" style="--i:${i};--c:${c}"></div>`).join('')}</div>`,
       i(el) { const s = $(el, '.stack'); s.onclick = () => s.classList.toggle('is-on'); s.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.click(); } }; },
     },
     {
+      key: 'glowing-border', f: 'cards',
       t: 'Animated glowing border',
       n: 'A conic gradient spins via an animated <code>@property</code> angle. One copy is masked to a crisp 1 px ring, a blurred copy glows behind it.',
       h: `<div class="glow-card"><b>Dojo Pro</b><p>Every recipe, plus the native code.</p></div>`,
     },
     {
+      key: 'flashcard-flip', f: 'cards',
       t: 'Flashcard flip that lifts halfway',
       n: 'The card turns 180° in 600 ms and <b>grows to 108% at the midpoint</b>, as if picked up to be turned over. Tap it.',
       h: `<button class="flip" type="button" aria-pressed="false"><span class="flip-lift"><span class="flip-inner"><span class="face front">Hola<small>Tap to flip</small></span><span class="face back" aria-hidden="true">Hello<small>Spanish → English</small></span></span></span></button>`,
@@ -130,6 +136,7 @@ DD.skill({
       },
     },
     {
+      key: 'hover-parent', f: 'cards',
       t: 'Hover the parent, move the child',
       n: 'When the hovered element moves itself, its edge slides out from under the pointer and it <b>flickers</b>. Keep the outer box still and move the inner one. Needs a mouse: hover near the bottom edge of each.',
       h: `<div class="stack-v"><div class="hp-wrap"><div><span class="hp self"><span class="hp-in">Moves itself</span></span><span class="lab">Flickers at the edge</span></div><div><span class="hp child"><span class="hp-in">Moves child</span></span><span class="lab">Steady</span></div></div><button class="btn quiet small" type="button">Show hit areas</button></div>`,

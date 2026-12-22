@@ -5,7 +5,7 @@ name: Deploy demo site
 on:
   push:
     branches: [main]
-    paths: ["docs/**", ".github/workflows/pages.yml"]
+    paths: ["docs/**", "skills/**", "scripts/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Pattern text and code come from the skills
+      - run: node scripts/build-site.mjs
+      # A new version on every file link, so browsers don't mix old and new files
+      - run: sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" docs/*.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

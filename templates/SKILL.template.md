@@ -5,49 +5,39 @@ description: What this skill contains, listing techniques by the words people us
 
 # Skill title
 
-One or two sentences on the idea that ties these techniques together, and which shared tokens (e.g. from `motion-principles`) they use.
+One or two sentences on the idea that ties these patterns together, and which shared tokens (e.g. from `motion-principles`) they use.
 
----
+**How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
-## Technique name
+## Pattern name
 
-**Looks like:** one sentence.
+> One line that says what goes wrong without it, or what it gives you.
 
-**Rule of thumb:** the key numbers or principle.
+**Key insights**
 
-```css
-/* copy-paste code */
-```
+- The rule of thumb, with the number in **bold**.
+- Why it works, in plain words.
+- The detail people miss.
 
-```js
-// optional JS
-```
+**Do**
 
-Native apps (when the technique has a clear native form; say "use the system control" when one exists):
+- One thing to do, starting with a verb.
+- Another one.
 
-```swift
-// SwiftUI
-```
+**Don't**
 
-```kotlin
-// Jetpack Compose
-```
+- One thing to avoid, starting with a verb.
+- Another one.
 
-```dart
-// Flutter
-```
+**Web:** what to use or watch for on a website, in one or two sentences.
 
-Accessibility / reduced-motion note.
+**Phone:** what changes on a touch screen or in a native app, in one or two sentences.
 
----
-
-## Mobile and tablet notes
-
-Only what changes on touch screens and tablets; delete lines that don't apply.
-
-- Touch targets: 44×44 pt (iOS), 48×48 dp (Android).
-- Hover: no hover on phones; what replaces it. iPad with a trackpad does hover.
-- Safe areas, system gestures (back swipe, home indicator).
-- Platform conventions: iOS (sheets, navigation bar) vs Android (Material, snackbar, FAB).
-- Haptics, reduced-motion and text-size settings.
-- Tablets: two panes, popovers, portrait and landscape.
+<!--
+Rules for a pattern:
+- The heading is word for word the title (t) of its demo in docs/js/skills/<skill>.js.
+- 3 to 5 insights, 2 or 3 do's, 2 or 3 don'ts, one line each.
+- No code here. Code goes under the same heading in references/web.md (CSS, JS, HTML) and
+  references/phone.md (swift, kotlin and dart blocks, then "Touch and tablet notes" at the end).
+- A section with no "> " line isn't a pattern (shared tokens, a checklist), so it needs no demo.
+-->

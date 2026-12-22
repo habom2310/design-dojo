@@ -82,8 +82,8 @@ DD.skill({
   @media (prefers-reduced-motion: reduce) { .num .d.changed { animation: none; } .reveal > * { animation: none; opacity: 1; } .shimmer { animation: none; color: var(--shimmer-base); background: none; } }`,
   demos: [
     {
-      key: 'roll',
       short: 'Rolling price',
+      key: 'rolling-digits', f: 'numbers',
       t: 'Rolling digits on a price',
       n: 'Switch the billing period: only the digits that change roll up through a blur, <b>40 ms apart</b>, with tabular numbers so the width never jiggles.',
       h: `<div class="tn-price"><span class="amt"><span>£</span><span class="num">12</span><small>/mo</small></span><span class="seg-slot"></span></div>`,
@@ -96,6 +96,7 @@ DD.skill({
       },
     },
     {
+      key: 'hero-roll', f: 'numbers',
       t: 'A slower roll for hero figures',
       n: 'A balance is the one number on the screen, so it rolls slower: <b>450 ms per digit, 100 ms apart</b>, which you can follow by eye.',
       h: `<div class="tn-wallet"><span class="lab">Balance</span><span class="num is-hero">£2,480.00</span><button class="btn small" type="button">Add £75.50</button></div>`,
@@ -106,6 +107,7 @@ DD.skill({
       },
     },
     {
+      key: 'label-swap', f: 'numbers',
       t: 'Label state swap',
       n: 'The old label leaves from a copy laid over it while the new one arrives, so there is <b>no blank beat</b>, and the button eases to its new width in 250 ms.',
       h: `<button class="tn-swap" type="button"><span class="label">Follow</span></button>`,
@@ -115,17 +117,20 @@ DD.skill({
       },
     },
     {
+      key: 'text-stagger', f: 'numbers',
       t: 'Staggered text reveal',
       n: 'Headline, then body, then button, each <b>100 ms</b> behind the last, rising 8 px out of a blur. Reading order and motion order match.',
       h: `<div class="stack-v"><div class="tn-rev reveal"><h4>Your week, sorted.</h4><p>Three meetings moved, two tasks done, one hour freed on Thursday.</p><a class="btn small" href="#text-and-number-motion" onclick="return false">See the plan</a></div><button class="btn quiet small" type="button">Replay</button></div>`,
       i(el) { const r = $(el, '.reveal'); $(el, '.btn.quiet').onclick = () => restart(r, 'reveal'); },
     },
     {
+      key: 'text-shimmer', f: 'loading',
       t: 'Shimmer text for loading',
       n: 'A bright band sweeps through the letters every 1.5 s using a clipped gradient. It says "working" without a spinner. Under reduced motion it stays plain grey.',
       h: `<span class="shimmer tn-think">Thinking about your question…</span>`,
     },
     {
+      key: 'clear-dissolve', f: 'inputs',
       t: 'Input clear with a dissolve',
       n: 'Tap the clear button: each word lifts and blurs away <b>30 ms after the one before</b>, while the field is already empty and focused for typing.',
       h: `<div class="input-wrap"><input type="search" aria-label="Search" value="warm minimal living room ideas"><button class="clear" type="button" aria-label="Clear search">${DD.icon.x}</button></div>`,

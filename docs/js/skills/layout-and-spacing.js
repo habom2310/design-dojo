@@ -115,6 +115,7 @@ DD.skill({
   `,
   demos: [
     {
+      key: 'white-space', f: 'space',
       t: 'Leave 30 to 50% empty',
       n: 'The crammed screen fills edge to edge and reads as noise. Same content with margins, fewer tiles and space between groups, and the eye has <b>somewhere to start</b>. The meter is a rough 8 px grid count.',
       h: `<div class="stack-v"><div class="ls-frame" data-v="crammed"><h5 data-fill>Weekend picks</h5><p data-fill>Three places we think you'll love.</p>${[30, 60, 90, 150, 200, 260, 320, 20, 110].map((h, i) => `<span data-fill class="t${i > 1 ? ' x' : ''}" style="--h:${h}"></span>`).join('')}</div><span class="ls-meter">Empty: <b>0%</b></span><span class="seg-slot"></span></div>`,
@@ -126,12 +127,14 @@ DD.skill({
       },
     },
     {
+      key: 'spacing-steps', f: 'space',
       t: 'Two steps up doubles the gap',
       n: 'One scale for every margin, padding and gap. Each blue bar is <b>exactly twice</b> the orange bar two steps below it, so "at least 2x" just means two steps bigger.',
       h: `<div class="ls-scale">${[1, 2, 3, 4, 6, 8, 12, 16].map((n, i) => `<div>--space-${n}<i class="${[2, 4, 6].includes(i) ? 'pair' : ''}" style="width:${n * 4 * 3.5}px;max-width:100%"></i></div>`).join('')}</div>`,
       i() {},
     },
     {
+      key: 'main-element', f: 'space',
       t: 'Most room for the main element',
       n: 'With every gap the same, nothing leads. Give the balance <b>2x the space</b> of any other gap and it becomes the first thing you see, without making it bigger or brighter.',
       h: `<div class="stack-v"><div class="ls-lead" data-v="lead"><div class="bal"><small>Balance</small><b>£4,218.40</b></div><div class="acts"><span>Send</span><span>Request</span><span>Top up</span></div><div class="row"><span>Coffee, Ritual</span><span>−£3.40</span></div><div class="row"><span>Salary</span><span>+£2,840</span></div></div><span class="seg-slot"></span></div>`,
@@ -139,6 +142,7 @@ DD.skill({
     },
     {
       wide: true,
+      key: 'line-length', f: 'space',
       t: 'Lines of 45 to 75 characters',
       n: 'Drag the measure. Short lines break the eye\'s rhythm, very long ones make it hard to find the next line. Around <b>65ch</b> is the comfortable middle; CSS can cap it with <code>max-width: 65ch</code>.',
       h: `<div class="ls-len"><label class="lab" style="width:100%;max-width:420px">Line length: <b class="v">65</b>ch <span class="ok"></span><input type="range" min="25" max="110" value="65"></label><p style="--ch:65ch">Good spacing is mostly invisible. You notice it only when it's wrong: a paragraph that runs the width of a wide screen, a card whose padding is smaller than the gap between cards, a headline jammed against its button. Fix the measure first, then the gaps, then the sizes.</p></div>`,
@@ -150,6 +154,7 @@ DD.skill({
     },
     {
       wide: true,
+      key: 'remove-first', f: 'space',
       t: 'Remove one element before shrinking gaps',
       n: 'Narrow the toolbar. "Squeeze" keeps every button and cuts the gaps until it\'s one cluttered strip. "Move to More" uses a container query to put <b>secondary actions behind a menu</b> and keeps 8 px gaps.',
       h: `<div class="ls-tb-wrap"><label class="lab" style="width:100%;max-width:420px">Width <b class="v">420</b>px<input type="range" min="180" max="420" value="420"></label><div class="ls-tb" data-v="remove" style="--w:420px;--wn:420"><div class="in"><button type="button">Reply</button><button type="button">Forward</button><button type="button" class="secondary">Archive</button><button type="button" class="secondary">Label</button><button type="button" class="secondary">Snooze</button><button type="button" class="more" aria-label="More">${icon.more}</button></div></div><span class="seg-slot"></span></div>`,
@@ -160,6 +165,7 @@ DD.skill({
       },
     },
     {
+      key: 'three-gaps', f: 'space',
       t: 'About three gap sizes per screen',
       n: '13 px here, 15 px there, 19 px under the cards: nothing is wrong, yet it looks cheap. Map every gap to <b>tight (8), item (16) or section (32)</b> and the same cards look designed. The line below counts the sizes actually in use; red ones are off the grid.',
       h: `<div class="stack-v"><div class="ls-dash" data-v="random"><h5>This week</h5><div class="cs">${[['Revenue', '$48.2k', '+12%'], ['Active users', '1,284', '+4%'], ['New signups', '312', '+9%']].map(([l, v, d]) => `<div class="c"><small>${l}</small><b>${v}<em>${d}</em></b><span class="ls-bars" data-skip>${[5, 8, 6, 10, 7, 12, 9, 14, 11, 16].map(x => `<i style="height:${x}px"></i>`).join('')}</span></div>`).join('')}</div></div><p class="ls-used" aria-live="polite"></p><span class="seg-slot"></span></div>`,
@@ -180,6 +186,7 @@ DD.skill({
       },
     },
     {
+      key: 'padding-em', f: 'space',
       t: 'Padding follows the type',
       n: 'Drag the text size. With a fixed <code>12px 16px</code> the small button looks puffy and the big one squeezed. With <b><code>0.5em 1em</code></b> the padding grows with the text, so every size keeps the same shape.',
       h: `<div class="ls-pad"><label class="lab">Text size <b class="v">16</b>px<input type="range" min="12" max="24" value="16"></label><div class="row fixed"><span class="cap">Fixed padding: 12px 16px</span><div><button type="button" class="btn">Save changes</button><span class="chip">Design</span></div></div><div class="row em"><span class="cap">Padding in em: 0.5em 1em</span><div><button type="button" class="btn">Save changes</button><span class="chip">Design</span></div><span class="read"></span></div></div>`,
@@ -194,6 +201,7 @@ DD.skill({
       },
     },
     {
+      key: 'grid-check', f: 'space',
       t: 'The 8 px grid check',
       n: 'Turn the grid on. The card as drawn has 13, 15, 19, 5 and 11 px gaps, so its edges and text miss the lines. <b>Snap to the scale</b> (4, 8, 16, 24…) and every edge lands on the grid.',
       h: `<div class="stack-v"><div class="ls-gridf on" data-v="drawn"><div class="c"><small>Revenue</small><b>$48.2k</b><span class="ls-bars">${[5, 8, 6, 10, 7, 12, 9, 14, 11, 16].map(x => `<i style="height:${x}px"></i>`).join('')}</span></div></div><ul class="ls-audit" aria-live="polite"></ul><label class="ls-check"><input type="checkbox" checked> Show 8 px grid</label><span class="seg-slot"></span></div>`,

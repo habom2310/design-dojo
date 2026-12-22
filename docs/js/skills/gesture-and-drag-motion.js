@@ -115,6 +115,7 @@ DD.skill({
   @media (prefers-reduced-motion: reduce) { .ptr.is-releasing .ptr-list { transition-duration: 0ms; } .ptr.is-refreshing .ptr-spinner { animation: none; } .sortable li, .sortable li.is-lifted, .sortable li.is-settling { transition: none; scale: 1; } }`,
   demos: [
     {
+      key: 'direct-drag', f: 'gestures',
       t: 'Follow the finger 1:1 while it\'s held',
       n: 'While you hold the knob, its transition is <b>off</b> so it stays glued under your finger. The 200 ms ease-out only runs for taps and release. Switch to the laggy version to feel the difference.',
       h: `<div class="stack-v"><span class="gd-val">50</span><div class="gd-slider" style="--p:.5"><span class="rail"></span><span class="fill"></span><span class="knob" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span></div><span class="seg-slot"></span></div>`,
@@ -131,6 +132,7 @@ DD.skill({
       },
     },
     {
+      key: 'pull-to-refresh', f: 'gestures',
       t: 'Pull to refresh that resists',
       n: 'The list moves only <b>35%</b> of your pull, so it feels heavy, and the spinner turns as you pull. Past 64 px it refreshes and rests at 48 px. Pull down from the top of the feed.',
       h: `<div class="ptr"><div class="ptr-spinner" aria-hidden="true"></div><ul class="ptr-list"></ul><p class="vh" role="status" aria-live="polite"></p></div>`,
@@ -164,6 +166,7 @@ DD.skill({
       },
     },
     {
+      key: 'drag-reorder', f: 'gestures',
       t: 'Drag to reorder: lift, then make room',
       n: 'Grab a handle: the row lifts to <b>105%</b> with a shadow and the others slide aside to make a gap. The arrow buttons do the same job without dragging.',
       h: `<ul class="sortable" aria-label="Playlist">${['Blue in Green', 'Teardrop', 'Avril 14th', 'Holocene', 'Re: Stacks'].map(t => `<li><button class="drag-handle" type="button" aria-label="Reorder ${t}">${icon.grip}</button><span class="name">${t}</span><span class="move-buttons"><button type="button" data-move="-1" aria-label="Move ${t} up">↑</button><button type="button" data-move="1" aria-label="Move ${t} down">↓</button></span></li>`).join('')}</ul><p class="vh" role="status" aria-live="polite"></p>`,
@@ -203,6 +206,7 @@ DD.skill({
       },
     },
     {
+      key: 'swipe-cards', f: 'gestures',
       t: 'Swipe-away cards',
       n: 'The card follows your drag and <b>tilts up to 12°</b> around its bottom edge. Let go past 35% of its width, or flick fast, and it flies off; otherwise it springs back.',
       h: `<div class="stack-v"><div class="sw-deck"><div class="sw-empty">All caught up<br>Tap reset to deal again</div></div><button class="btn quiet small" type="button">Reset</button></div>`,
@@ -237,6 +241,7 @@ DD.skill({
     },
     {
       wide: true,
+      key: 'momentum-carousel', f: 'gestures',
       t: 'Momentum and rubber band carousel',
       n: 'Flick it: the strip keeps <b>99.8% of its speed every millisecond</b>, so a flick glides about 500 times its speed in pixels. Pull past an end and it stretches less the further you go, then springs back. Catch it mid-glide and it stops under your finger.',
       h: `<div style="width:100%"><div class="throw-viewport" role="region" aria-label="Featured"><div class="throw-track">${Array.from({ length: 10 }, (_, i) => `<a class="tcard" href="#gesture-and-drag-motion" onclick="return false" style="--c:linear-gradient(160deg in oklch, oklch(72% .13 ${i * 36}), oklch(48% .14 ${i * 36 + 40}))">Card ${i + 1}</a>`).join('')}</div></div>
@@ -247,6 +252,7 @@ DD.skill({
       },
     },
     {
+      key: 'rubber-band', f: 'gestures',
       t: 'How far a rubber band stretches',
       n: 'The iOS curve with c = 0.55 on a 393 px wide phone. A 200 px pull moves the content <b>86 px</b>; three times that only gets to 179 px. Drag the pull distance.',
       h: `<div class="rb"><label class="lab" for="rb-in">Finger pulls past the edge: <b class="rb-o">200</b> px</label><input id="rb-in" type="range" min="0" max="800" value="200"><div class="rb-bars"><div class="rb-row"><span>Finger</span><div class="f"></div><span class="fv"></span></div><div class="rb-row on"><span>Content</span><div class="c"></div><span class="cv"></span></div></div></div>`,

@@ -45,8 +45,8 @@
 
   // Hero sampler: a few live demos from different skills
   const sampler = $(home, '#sampler');
-  const picks = [['icon-and-button-feedback', 'like'], ['text-and-number-motion', 'roll'],
-    ['icon-and-button-feedback', 'toggle'], ['icon-and-button-feedback', 'morph']];
+  const picks = [['icon-and-button-feedback', 'like-pop'], ['text-and-number-motion', 'rolling-digits'],
+    ['icon-and-button-feedback', 'toggle-stretch'], ['icon-and-button-feedback', 'submit-morph']];
   picks.forEach(([slug, key]) => {
     const s = bySlug[slug]; const d = s && s.demos.find(x => x.key === key);
     if (!d) return;

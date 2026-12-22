@@ -35,12 +35,14 @@ DD.skill({
   `,
   demos: [
     {
+      key: 'lighter-is-closer', f: 'colour',
       t: 'Lighter means closer',
       n: 'In the dark theme the page is darkest, cards a step lighter (about <b>4% L</b>) and the menu lightest. Flip to "Inverted" and every layer is the same dark, so the menu floats nowhere.',
       h: `<div class="stack-v"><div class="dm-box" data-mode="dark"><h5>Accounts</h5><div class="dm-card"><span>Everyday</span><span>£1,240</span></div><div class="dm-card"><span>Savings</span><span>£8,600</span></div><div class="dm-card"><span>Joint</span><span>£312</span></div><div class="dm-pop"><span>Move money</span><span>Statements</span><span>Rename</span></div></div><span class="seg-slot"></span></div>`,
       i(el) { const b = $(el, '.dm-box'); $(el, '.seg-slot').replaceWith(DD.seg([['dark', 'Dark, by lightness'], ['flat', 'Inverted'], ['light', 'Light']], 'dark', v => b.dataset.mode = v, 'Theme')); },
     },
     {
+      key: 'stacked-sheet', f: 'colour',
       t: 'A sheet moves the whole stack up',
       n: 'When a sheet opens in dark mode, its own background, cards and fields all <b>switch to the elevated set</b>, one step lighter than the screen behind. Turn elevation off and the sheet blends into the page.',
       h: `<div class="stack-v"><div class="dm-box" data-mode="dark" data-elev="on"><h5>Settings</h5><div class="dm-card"><span>Wi-Fi</span><span>Home</span></div><div class="dm-card"><span>Bluetooth</span><span>On</span></div><div class="dm-card"><span>Software update</span><span>1</span></div><div class="dm-sheet" data-elevated><b>Software update</b><div class="dm-card"><span>Version 18.2</span><span>1.2 GB</span></div><div class="field">Install tonight</div></div></div><div class="ctl-row"><button class="btn small" type="button">Open sheet</button><span class="seg-slot"></span></div></div>`,
@@ -51,12 +53,14 @@ DD.skill({
       },
     },
     {
+      key: 'apple-backgrounds', f: 'colour',
       t: 'Apple\'s background layers',
       n: 'Background, grouped content, and content inside it. Dark base steps from black to <b>#1C1C1E</b> to <b>#2C2C2E</b>; elevated starts a step higher.',
       h: `<div class="dm-ios"><b>Light</b><b>Dark base</b><b>Dark elevated</b>${[['#FFFFFF', '#F2F2F7', '#FFFFFF', '#000'], ['#000000', '#1C1C1E', '#2C2C2E', '#fff'], ['#1C1C1E', '#2C2C2E', '#3A3A3C', '#fff']].map(([a, b, c, fg]) => `<div class="col" style="--a:${a};--b:${b};--c:${c};--fg:${fg};border:1px solid var(--line)"><code style="color:${fg}">${a}</code><div><code>${b}</code><div><code>${c}</code></div></div></div>`).join('')}</div>`,
       i() {},
     },
     {
+      key: 'theme-switch', f: 'colour',
       t: 'Try this whole site in either theme',
       n: 'The demo site uses the same rule: its page, cards and menus are separate tokens with <code>light-dark()</code>, not one theme inverted. Switch it here; "System" follows your phone.',
       h: `<div class="dm-site"><span class="seg-slot"></span><p>Every grey on this site is tinted with one hue, and the cards get lighter in the dark theme.</p></div>`,

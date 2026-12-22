@@ -118,18 +118,21 @@ DD.skill({
   `,
   demos: [
     {
+      key: 'oklch-lightness', f: 'colour',
       t: 'Same lightness in OKLCH vs HSL',
       n: 'Both rows keep lightness fixed and only turn the hue. In HSL the yellow and cyan tags glare while blue sinks; in <b>OKLCH</b> they look equally bright, so white text works on all of them.',
       h: `<div class="cp-tags"><div class="row"><small>hsl(h 70% 50%)</small>${[0, 60, 120, 180, 240, 300].map(h => `<span class="cp-tag" style="background:hsl(${h} 70% 50%)">Tag</span>`).join('')}</div><div class="row"><small>oklch(62% 0.15 h)</small>${[25, 85, 145, 205, 265, 325].map(h => `<span class="cp-tag" style="background:oklch(62% 0.15 ${h})">Tag</span>`).join('')}</div></div>`,
       i() {},
     },
     {
+      key: 'oklch-gradients', f: 'colour',
       t: 'Gradients mixed in OKLCH',
       n: 'Blue to yellow mixed in sRGB goes through a <b>grey middle</b>. Add <code>in oklch</code> and it stays vivid all the way.',
       h: `<div class="cp-grad"><div style="background:linear-gradient(90deg, #2563EB, #FACC15)">in srgb (default)</div><div style="background:linear-gradient(90deg in oklch, #2563EB, #FACC15)">in oklch</div></div>`,
       i() {},
     },
     {
+      key: 'shade-ramp', f: 'colour',
       t: 'A shade ramp from one hue',
       n: 'Each step moves lightness by a fixed amount and keeps the hue, with chroma peaking in the middle. Drag the hue: the whole ramp follows and <b>stays even</b>.',
       h: `<div class="stack-v"><div class="cp-ramp"></div><label class="lab" style="width:100%;max-width:340px">Hue <span class="hv">265</span><input type="range" min="0" max="360" value="265"></label></div>`,
@@ -140,18 +143,21 @@ DD.skill({
       },
     },
     {
+      key: 'tinted-greys', f: 'colour',
       t: 'Greys tinted with the brand hue',
       n: 'Left: pure neutral greys. Right: every grey carries a little of the brand hue (chroma 0.01 to 0.02). It reads as <b>one designed palette</b> instead of default grey.',
       h: `<div class="cp-greys">${[0, 1].map(t => { const c = t ? 0.015 : 0, h = 160; const g = l => `oklch(${l}% ${c} ${h})`; return `<div class="cp-ui" style="--g0:${g(100)};--g1:${g(95)};--g3:${g(86)};--g6:${g(55)};--g9:${g(22)}"><small>${t ? 'TINTED' : 'NEUTRAL'}</small><b>Inbox</b><div class="card">Weekly review<i></i></div><div class="card">Team notes<i style="width:60%"></i></div><div class="btnx">New</div></div>`; }).join('')}</div>`,
       i() {},
     },
     {
+      key: '60-30-10', f: 'colour',
       t: '60-30-10 instead of thirds',
       n: 'Cream for about 60%, forest green for 30%, hot pink for <b>10% at most</b>: one word, one button. Split it evenly and nothing leads.',
       h: `<div class="stack-v"><div class="cp-603010" data-v="balanced"><h4>Plant swap,<br><em>this Sunday</em></h4><p>Bring a cutting, take a cutting. 10am in the park.</p><button class="pill" type="button">Save my spot</button></div><span class="seg-slot"></span></div>`,
       i(el) { const b = $(el, '.cp-603010'); $(el, '.seg-slot').replaceWith(DD.seg([['balanced', '60-30-10'], ['thirds', 'Even thirds']], 'balanced', v => b.dataset.v = v, 'Colour split')); },
     },
     {
+      key: 'same-weight', f: 'colour',
       t: 'Same weight looks cheap',
       n: 'Dark body, teal cards and an amber header at about <b>40/30/30</b>: three colours at equal volume. Turn the header back to the dark surface, keep amber only on a small "+2.4%" pill, and the same three colours read as 60-30-10.',
       h: `<div class="stack-v"><div class="cp-weight" data-v="even"><div class="hd"><div><b>Ledgerly</b><small>Good evening, JD</small></div><span class="av">JD</span></div><div class="bd"><div class="bal"><small>Balance</small><div class="row"><strong>$12,480.50</strong><span class="pill">+2.4%</span></div></div><div class="tx"><span>Coffee Lab</span><span>-$4.80</span></div><div class="tx"><span>Salary</span><span>+$3,200.00</span></div><div class="tx"><span>Rent</span><span>-$1,150.00</span></div></div></div><div class="cp-share" aria-hidden="true"><div class="bar"><i style="background:#2A3331"></i><i style="background:#14B8A6"></i><i style="background:#F59E0B"></i></div><div class="lbl"><span class="a"></span><span class="b"></span><span class="c"></span></div></div><span class="seg-slot"></span></div>`,
@@ -164,6 +170,7 @@ DD.skill({
       },
     },
     {
+      key: 'three-accents', f: 'colour',
       t: 'Three accent elements at most',
       n: 'Title, heart, progress, shuffle, back, play and next all in teal is <b>7 accents</b>, and the eye has nowhere to land. Keep teal on play and progress only, and play reads first.',
       h: `<div class="stack-v"><div class="cp-player" data-v="many"><div class="art" aria-hidden="true">♪</div><div class="meta"><div><b data-a>Night Drive</b><small>Lumen Park</small></div><span data-a aria-label="Liked"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span></div><div class="track" aria-hidden="true"><i></i></div><div class="ctl"><span data-a class="soft"><svg viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l2 3-2 3M18 14l2 3-2 3"/></svg></span><span data-a><svg viewBox="0 0 24 24"><path d="M18 6 9 12l9 6zM6 6v12"/></svg></span><span class="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span data-a><svg viewBox="0 0 24 24"><path d="m6 6 9 6-9 6zM18 6v12"/></svg></span><span class="soft"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div></div><span class="cp-count">7 accent elements</span><span class="seg-slot"></span></div>`,
@@ -174,6 +181,7 @@ DD.skill({
     },
     {
       wide: true,
+      key: 'ready-palettes', f: 'colour',
       t: 'Five ready palettes, one set of roles',
       n: 'Components only use role names: background, contrast, action, glow. Switching palette is <b>one attribute</b>, and every screen updates. Two light and three dark starters from the skill.',
       h: `<div class="stack-v"><div class="cp-pal-pick" role="group" aria-label="Palette">${PALETTES.map(([k, t], i) => `<button type="button" data-p="${k}" aria-pressed="${i === 2}">${t}</button>`).join('')}</div><main class="cp-pal" data-palette="acid-lime"><div class="hero"><div class="orb"></div></div><p class="label">Calm score</p><p class="score">81</p><div class="chips"><span class="chip">Sleep 53</span><span class="chip on">Focus 90</span><span class="chip">Unwind 100</span></div><div class="card"><p class="label">Focus · Next block</p><h5>Deep work at 14:00?</h5><p>Holds a steady pulse for 50 minutes.</p><button class="go" type="button">Start deep focus</button></div></main></div>`,
@@ -183,30 +191,35 @@ DD.skill({
       },
     },
     {
+      key: 'eased-scrim', f: 'colour',
       t: 'Eased scrim behind text on photos',
       n: 'A plain linear fade leaves a visible edge where it starts. An <b>eased scrim</b> with many stops fades out smoothly and still keeps the caption readable.',
       h: `<div class="stack-v"><div class="cp-scrim" data-v="eased"><div class="over"></div><p>Sunset over the bay, 8:42pm</p></div><span class="seg-slot"></span></div>`,
       i(el) { const s = $(el, '.cp-scrim'); $(el, '.seg-slot').replaceWith(DD.seg([['eased', 'Eased'], ['linear', 'Linear']], 'eased', v => s.dataset.v = v, 'Scrim')); },
     },
     {
+      key: 'tinted-shadows', f: 'colour',
       t: 'Shadows tinted with the background',
       n: 'On a coloured background a black shadow looks like <b>dirt</b>. A darker shade of the background hue looks like real shade.',
       h: `<div class="cp-shadow"><div class="grey">Black shadow</div><div class="tint">Tinted shadow</div></div>`,
       i() {},
     },
     {
+      key: 'spark-colour', f: 'colour',
       t: 'A spark colour far from the base',
       n: 'On clay red and bone white, the spark is a <b>distant hue</b> with high chroma, used on one word, a badge and the button. Turn it towards red and it disappears.',
       h: `<div class="stack-v"><div class="cp-spark" style="--spark:oklch(92% 0.22 125)"><span class="badge">NEW</span><h4>Run the<br><em>river loop</em></h4><p style="margin:0;font-size:14px">Thursdays, 7am, all paces.</p><button type="button">Join the run</button></div><label class="lab" style="width:100%;max-width:320px">Spark hue <span class="hv">125</span><input type="range" min="0" max="360" value="125"></label></div>`,
       i(el) { const s = $(el, '.cp-spark'), r = $(el, 'input'), hv = $(el, '.hv'); r.oninput = () => { hv.textContent = r.value; s.style.setProperty('--spark', `oklch(88% 0.2 ${r.value})`); }; },
     },
     {
+      key: 'blur-test', f: 'colour',
       t: 'The blur test',
       n: 'Blur the screen and see what still stands out. On the left the action survives; on the right everything is <b>equally loud</b>, so nothing does.',
       h: `<div class="stack-v"><div class="cp-blur"><div style="background:oklch(96% .01 250)"><b>Focused</b><span style="background:oklch(90% .01 250)">Details</span><span style="background:oklch(55% .2 260);color:white">Buy now</span></div><div style="background:oklch(85% .15 140)"><b>Noisy</b><span style="background:oklch(70% .2 30);color:white">Details</span><span style="background:oklch(65% .2 300);color:white">Buy now</span></div></div><button class="btn quiet small" type="button" aria-pressed="false">Blur it</button></div>`,
       i(el) { const g = $(el, '.cp-blur'), b = $(el, '.btn'); b.onclick = () => { const on = g.classList.toggle('is-on'); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Unblur' : 'Blur it'; }; },
     },
     {
+      key: 'semantic-colours', f: 'colour',
       t: 'Semantic colours with a shape too',
       n: 'Success, warning and error each get a tinted fill, a border and an <b>icon</b>, so the meaning survives for people who can\'t tell red from green.',
       h: `<div class="cp-sem"><div style="--c:oklch(62% .15 150)"><i>✓</i>Payment received</div><div style="--c:oklch(72% .16 75)"><i>!</i>Card expires next month</div><div style="--c:oklch(58% .2 28)"><i>×</i>Couldn't save your changes</div></div>`,
