@@ -12,7 +12,7 @@ The collection grows as new tips are added. Timings, easing and colour values ar
 
 ## Live demos
 
-Try the recipes before you install: **[habom2310.github.io/design-dojo](https://habom2310.github.io/design-dojo/)** has 114 live demos across all 15 skills, one page per skill, built to be tried on a phone. Each page links back to its `SKILL.md`. The site is plain HTML, CSS and JS in [`docs/`](docs/) with no build step.
+Try the recipes before you install: **[habom2310.github.io/design-dojo](https://habom2310.github.io/design-dojo/)** has 116 live demos across all 15 skills, one page per skill, built to be tried on a phone. Each page links back to its `SKILL.md`. The site is plain HTML, CSS and JS in [`docs/`](docs/) with no build step.
 
 ## Install
 
