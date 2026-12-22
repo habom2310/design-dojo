@@ -151,7 +151,8 @@ In React this is `onBlur={validate}` plus `aria-describedby="email-error"`. On s
 | Email | `type="email" autocomplete="email"` | `@` key, saved email suggested |
 | Phone | `type="tel" autocomplete="tel"` | phone pad |
 | One-time code | `inputmode="numeric" autocomplete="one-time-code"` | number pad, code from SMS suggested |
-| Amount, postcode, card number | `inputmode="numeric"` (or `decimal`) with `type="text"` | number pad without the spinner arrows of `type="number"` |
+| Amount, postcode | `inputmode="numeric"` (or `decimal`) with `type="text"` | number pad without the spinner arrows of `type="number"` |
+| Card number | `inputmode="numeric" autocomplete="cc-number" enterkeyhint="next"` | number pad, saved card suggested, and a Next key where the keyboard has one |
 | Website | `type="url" autocomplete="url"` | `/` and `.com` keys |
 | Search | `type="search" enterkeyhint="search"` | Return key labelled Search |
 | Password | `type="password" autocomplete="current-password"` (sign-in) or `new-password` (sign-up) | password manager fills or suggests a strong one |

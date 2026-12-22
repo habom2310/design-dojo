@@ -4,7 +4,7 @@
   const ORDER = [
     'motion-principles', 'icon-and-button-feedback', 'hover-depth-effects', 'gesture-and-drag-motion',
     'text-and-number-motion', 'overlay-and-loading-transitions', 'color-and-palettes', 'dark-mode-and-theming',
-    'typography', 'layout-and-spacing', 'visual-polish-details', 'form-input-fields', 'ux-laws',
+    'typography', 'layout-and-spacing', 'small-screen-layouts', 'visual-polish-details', 'form-input-fields', 'ux-laws',
     'landing-page-sections', 'launch-checklist',
   ];
   skills.sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
