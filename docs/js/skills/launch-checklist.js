@@ -79,7 +79,7 @@ DD.skill({
   .tk-rows li { display: flex; justify-content: space-between; align-items: center; padding: 13px 19px; border: 1px solid var(--line); border-radius: 14px; font-size: 15px; font-weight: 500; }
   .tk-rows em { font-style: normal; font-size: 10px; font-weight: 600; padding: 3px 7px; border-radius: 5px; background: var(--line); color: var(--ink-2); }
   .tk-actions { display: flex; gap: 5px; margin-top: 19px; }
-  .tk-actions button { flex: 1; min-height: 44px; font: 600 13px/1 var(--font); border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: 14px; }
+  .tk-actions button { flex: 1; min-height: 44px; padding: 0 13px; font: 600 13px/1 var(--font); border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: 14px; }
   .tk-actions .tk-pri { background: var(--line); }
   .tk-toast { display: none; position: absolute; left: 50%; bottom: 24px; translate: -50% 0; white-space: nowrap; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; font: 600 var(--text-down-1)/1 var(--font); background: var(--tk-surface); color: var(--tk-text); }
   .tk-toast svg { width: 16px; height: 16px; color: var(--tk-primary); }
@@ -99,7 +99,7 @@ DD.skill({
   .lc-tk.s2 .tk-title { margin-top: var(--space-4); } .lc-tk.s2 .tk-sub { margin-top: var(--space-1); }
   .lc-tk.s2 .tk-rows { padding: var(--space-2); margin-top: var(--space-4); gap: var(--space-2); }
   .lc-tk.s2 .tk-rows li { padding: var(--space-3) var(--space-4); } .lc-tk.s2 .tk-rows em { padding: var(--space-1) var(--space-2); }
-  .lc-tk.s2 .tk-actions { gap: var(--space-2); margin-top: var(--space-4); }
+  .lc-tk.s2 .tk-actions { gap: var(--space-2); margin-top: var(--space-4); } .lc-tk.s2 .tk-actions button { padding: 0 var(--space-4); }
   /* 3. type scale */
   .lc-tk.s3 .tk-name, .lc-tk.s3 .tk-rows li, .lc-tk.s3 .tk-actions button { font-size: var(--text-base); }
   .lc-tk.s3 .tk-role, .lc-tk.s3 .tk-sub, .lc-tk.s3 .tk-av { font-size: var(--text-down-1); }
@@ -144,7 +144,8 @@ DD.skill({
               }
             }
           }
-          out.textContent = `Audit: ${off} gaps off the grid · ${sizes.size} font sizes · ${bad} radius mismatches · ${shadows.size} shadows`;
+          const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+          out.textContent = `Audit: ${n(off, 'gap', 'gaps')} off the grid · ${n(sizes.size, 'font size', 'font sizes')} · ${n(bad, 'radius mismatch', 'radius mismatches')} · ${n(shadows.size, 'shadow', 'shadows')}`;
         };
         let timer;
         const set = n => {

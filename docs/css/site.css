@@ -44,8 +44,9 @@
   --success: oklch(64% 0.15 150);
   --danger:  oklch(58% 0.2 28);
   --focus:   oklch(60% 0.18 250);
-  --shadow-1: light-dark(0 1px 2px rgb(0 0 0 / 0.06), none);
-  --shadow-3: light-dark(0 12px 32px rgb(0 0 0 / 0.14), 0 12px 32px rgb(0 0 0 / 0.5));
+  /* light-dark() only takes colours, so it goes inside each shadow, not around it */
+  --shadow-1: 0 1px 2px light-dark(rgb(0 0 0 / 0.06), transparent), 0 1px 3px light-dark(rgb(0 0 0 / 0.06), transparent);
+  --shadow-3: 0 12px 32px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5));
 
   --font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
