@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Design Dojo demos</title>
-<meta name="claude:search" content="A live demo gallery for Design Dojo, a Claude Code plugin of UI and UX design skills. Each skill gets its own page of interactive components to tap, drag and hover: button feedback, gestures, overlays, colour palettes, dark mode, typography, spacing and polish details. Clean light and dark layout with a vermilion accent, built to work on phones.">
-<meta name="description" content="Every recipe in the Design Dojo plugin, running live: button feedback, gestures, overlays, colour, type, spacing and polish.">
+<title>Design Dojo: interface patterns to try on phone and web</title>
+<meta name="description" content="UI patterns for Claude Code you can try live: what to do, what to avoid, and how each one works on a phone and on the web.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Design Dojo">
-<meta property="og:title" content="Design Dojo: UI recipes, running live">
-<meta property="og:description" content="Every recipe in the Design Dojo plugin, running live: button feedback, gestures, overlays, colour, type, spacing and polish.">
+<meta property="og:title" content="Design Dojo: interface patterns to try on phone and web">
+<meta property="og:description" content="UI patterns for Claude Code you can try live: what to do, what to avoid, and how each one works on a phone and on the web.">
 <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23e04a2b'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -20,42 +19,33 @@
 <link rel="stylesheet" href="css/site.css?v=dev">
 </head>
 <body>
+<a class="skip" href="#view" onclick="event.preventDefault();document.querySelector('#view h1').focus()">Skip to content</a>
 <header class="top">
   <div class="top-row">
-    <a class="brand" href="#home" aria-label="Design Dojo, all skills">
+    <a class="brand" href="#home" aria-label="Design Dojo, home">
       <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-      Design Dojo
+      <span class="brand-name">Design Dojo</span>
     </a>
-    <a class="repo-link" href="https://github.com/habom2310/design-dojo" target="_blank" rel="noopener">GitHub</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#patterns" data-tab="patterns">Patterns</a>
+      <a href="#skills" data-tab="skills">Skills</a>
+      <a class="nav-gh" href="https://github.com/habom2310/design-dojo" target="_blank" rel="noopener">GitHub</a>
+      <button id="theme" type="button" aria-label="Switch theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    </nav>
   </div>
-  <div class="navrow"><nav id="skillnav" class="skillnav" aria-label="Skills"></nav></div>
 </header>
 
-<main>
-  <div id="home-view">
-    <section class="home-hero">
-      <div>
-        <h1>UI recipes you can touch.</h1>
-        <p class="lede">Every recipe in the Design Dojo plugin, running live. <span id="total">Live</span> demos across 16 skills, from button presses and swipe gestures to colour, type and spacing. Open one on your phone and try it with your thumb.</p>
-        <div class="actions">
-          <a class="btn" href="#motion-principles">Start with motion</a>
-          <a class="btn ghost" href="#tiles-head">Browse all skills</a>
-        </div>
-      </div>
-      <div id="sampler" class="sampler" aria-label="A few live demos"></div>
-    </section>
-    <h2 class="group-title" id="tiles-head">All skills</h2>
-    <div id="tiles" class="tiles"></div>
-  </div>
-  <div id="skill-views"></div>
-  <footer class="foot">
-    <span>Design Dojo is a Claude Code plugin. Install it with <code>/plugin marketplace add habom2310/design-dojo</code></span>
-    <span>MIT licensed</span>
-  </footer>
-</main>
+<main id="view"></main>
+<footer class="foot">
+  <span>Design Dojo, a free Claude Code plugin</span>
+  <a href="https://github.com/habom2310/design-dojo" target="_blank" rel="noopener">GitHub</a>
+  <span>MIT licensed</span>
+</footer>
+<noscript><p style="padding:24px">This site needs JavaScript for its demos. The same patterns are written out on <a href="https://github.com/habom2310/design-dojo">GitHub</a>.</p></noscript>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js" defer></script>
 <script src="js/core.js?v=dev" defer></script>
+<script src="data/patterns.js?v=dev" defer></script>
 <script src="js/skills/motion-principles.js?v=dev" defer></script>
 <script src="js/skills/icon-and-button-feedback.js?v=dev" defer></script>
 <script src="js/skills/hover-depth-effects.js?v=dev" defer></script>
@@ -72,6 +62,7 @@
 <script src="js/skills/ux-laws.js?v=dev" defer></script>
 <script src="js/skills/landing-page-sections.js?v=dev" defer></script>
 <script src="js/skills/launch-checklist.js?v=dev" defer></script>
+<script>window.DD_V = "?v=dev";</script>
 <script src="js/app.js?v=dev" defer></script>
 </body>
 </html>

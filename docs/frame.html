@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Design Dojo demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Inter:wght@400..700&family=IBM+Plex+Sans:wght@400;600&family=Manrope:wght@400..700&family=Familjen+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<link rel="stylesheet" href="css/site.css?v=dev">
+<style>
+  body { min-height: 100dvh; display: grid; align-items: center; padding: 24px 16px; }
+  #stage { position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+  :root[data-view="web"] body { padding: 32px; }
+  :root[data-view="web"] #stage { max-width: 520px; margin-inline: auto; }
+  :root[data-view="web"] #stage.is-wide { max-width: 860px; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js" defer></script>
+<script src="js/core.js?v=dev"></script>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+/* One demo on its own, sized like a phone or a web page. Opened by the pattern pages:
+   frame.html?s=<skill>&p=<pattern key>&view=phone|web */
+{
+  const q = new URLSearchParams(location.search), slug = (q.get('s') || '').replace(/[^a-z0-9-]/g, '');
+  const root = document.documentElement, stage = document.getElementById('stage');
+  root.dataset.view = q.get('view') === 'web' ? 'web' : 'phone';
+  DD.view = root.dataset.view;
+  const js = document.createElement('script');
+  js.src = `js/skills/${slug}.js?v=dev`;
+  js.onload = () => {
+    const d = DD.skills[0]?.demos.find(x => x.key === q.get('p'));
+    if (!d) return;
+    const css = document.createElement('style'); css.textContent = DD.css.join('\n'); document.head.appendChild(css);
+    stage.classList.toggle('is-wide', !!d.wide);
+    stage.innerHTML = d.h;
+    d.i?.(stage, stage);
+    const tell = () => parent.postMessage({ ddHeight: stage.offsetHeight + 64 }, '*');
+    new ResizeObserver(tell).observe(stage);
+  };
+  document.body.appendChild(js);
+  // Links in a demo go nowhere, except those that name a page of this site
+  addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    e.preventDefault();
+    const to = a.getAttribute('href');
+    if (/^#[a-z][a-z/-]+$/.test(to) && a.dataset.site !== undefined) parent.location.hash = to;
+  });
+}
+</script>
+</body>
+</html>

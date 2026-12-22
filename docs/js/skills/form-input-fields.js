@@ -32,6 +32,7 @@ DD.skill({
   .ff .err svg { width: 16px; height: 16px; flex: none; }
   .ff .hint { font-size: 13px; color: var(--ink-2); margin: 0; }
   .ff-pair { display: grid; gap: 18px; width: 100%; max-width: 280px; }
+  :root[data-view=web] .ff-pair { max-width: 520px; grid-template-columns: 1fr 1fr; align-items: end; }
   .ff-pair small { font-size: 11px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 4px; }
   .ff.bad-ring input:focus-visible { outline: none; border-color: color-mix(in oklab, var(--field-border) 70%, var(--ink)); }
   .ff.small input { font-size: 14px; min-height: 32px; padding-inline: 8px; pointer-events: none; }

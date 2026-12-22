@@ -160,6 +160,9 @@ DD.skill({
       h: `<div class="ls-tb-wrap"><label class="lab" style="width:100%;max-width:420px">Width <b class="v">420</b>px<input type="range" min="180" max="420" value="420"></label><div class="ls-tb" data-v="remove" style="--w:420px;--wn:420"><div class="in"><button type="button">Reply</button><button type="button">Forward</button><button type="button" class="secondary">Archive</button><button type="button" class="secondary">Label</button><button type="button" class="secondary">Snooze</button><button type="button" class="more" aria-label="More">${icon.more}</button></div></div><span class="seg-slot"></span></div>`,
       i(el) {
         const tb = $(el, '.ls-tb'), r = $(el, 'input'), v = $(el, '.v');
+        r.max = r.value = Math.min(420, Math.max(300, Math.floor(el.clientWidth || 420)));
+        const start = () => { v.textContent = r.value; tb.style.setProperty('--w', r.value + 'px'); tb.style.setProperty('--wn', r.value); };
+        start();
         r.oninput = () => { v.textContent = r.value; tb.style.setProperty('--w', r.value + 'px'); tb.style.setProperty('--wn', r.value); };
         $(el, '.seg-slot').replaceWith(DD.seg([['remove', 'Move to More'], ['shrink', 'Squeeze']], 'remove', x => tb.dataset.v = x, 'When narrow'));
       },

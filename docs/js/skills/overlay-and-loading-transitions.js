@@ -14,6 +14,7 @@ DD.skill({
   css: `
   .ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; position: relative; min-height: 220px; }
   .ov-card { border: 0; border-radius: 16px; padding: 12px; text-align: left; cursor: pointer; color: white; font-weight: 600; display: grid; align-content: end; min-height: 100px; background: var(--c); }
+  :root[data-view=web] .ov-grid { grid-template-columns: repeat(4, 1fr); min-height: 260px; }
   .ov-detail { position: absolute; inset: 0; border-radius: 18px; color: white; padding: 18px; display: grid; align-content: start; gap: 8px; background: var(--c); cursor: pointer; }
   .ov-detail b { font-size: 24px; letter-spacing: -0.02em; } .ov-detail p { margin: 0; font-size: 14px; opacity: .9; }
   ::view-transition-group(ov-hero) { animation-duration: 350ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -27,6 +28,9 @@ DD.skill({
   .ov-menu li button:hover { background: var(--surface); }
   .ov-tools { display: flex; gap: 4px; background: var(--surface); padding: 6px; border-radius: 14px; position: relative; margin-top: 40px; }
   .ov-tools button { position: relative; width: 44px; height: 44px; border: 0; background: none; border-radius: 10px; cursor: pointer; display: grid; place-items: center; color: var(--ink); }
+  :root[data-view=phone] .ov-tools { margin-top: 0; }
+  :root[data-view=phone] .ov-tools button { width: 60px; height: 56px; align-content: center; gap: 4px; }
+  :root[data-view=phone] .ov-tools .tip { position: static; opacity: 1; transform: none; translate: none; scale: none; background: none; color: var(--ink-2); padding: 0; box-shadow: none; font-size: 11px; filter: none; }
   .ov-tools button:hover { background: var(--surface-2); }
   .tip { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; white-space: nowrap; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 8px; pointer-events: none;
     opacity: 0; transform: scale(0.97); transform-origin: bottom center; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
@@ -123,7 +127,7 @@ DD.skill({
     {
       key: 'tooltip-delay', f: 'overlays',
       t: 'Toolbar tooltips: only the first waits',
-      n: 'The first tooltip waits 500 ms and fades in. Slide along to the next icon within 300 ms and it shows <b>instantly with no animation</b>, because you are already reading tooltips. Needs a mouse, or press and hold on touch.',
+      n: 'The first tooltip waits 500 ms and fades in. Slide along to the next icon within 300 ms and it shows <b>instantly with no animation</b>, because you are already reading tooltips. A phone has no hover, so there the icons <b>carry their labels</b>.',
       h: `<div class="ov-tools">${[['Bold', 'B'], ['Italic', 'I'], ['Link', '🔗'], ['Search', null], ['More', null]].map(([t, g]) => `<button type="button" aria-label="${t}">${g === 'B' ? '<b>B</b>' : g === 'I' ? '<i style="font-family:serif;font-size:18px">I</i>' : t === 'Search' ? icon.search : t === 'More' ? icon.more : icon.arrow}<span class="tip" role="tooltip">${t}</span></button>`).join('')}</div>`,
       i(el) {
         let lastClosed = 0;

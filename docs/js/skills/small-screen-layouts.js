@@ -19,14 +19,17 @@ DD.skill({
   blurb: 'Four places where a laptop screen breaks at 375 px, and the fix for each: wide tables become cards, big numbers stay on one line, targets grow to 44 px for thumbs only, and the bottom bar leaves room for the last row.',
   css: `
   .sl-phone { width: 100%; max-width: 320px; background: var(--bg); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; text-align: left; font-size: 14px; line-height: 1.4; position: relative; }
+  :root[data-view=web] .sl-phone:has(.sl-table, .sl-kpis) { max-width: 520px; border-radius: 16px; }
   .sl-scroll { height: 340px; overflow: auto; padding: 12px; overscroll-behavior: contain; }
   .sl-badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
   .sl-badge[data-s=Late] { background: var(--accent-soft); color: light-dark(oklch(45% 0.16 32), oklch(84% 0.1 32)); }
   .sl-badge[data-s=Paid] { background: light-dark(oklch(94% 0.05 150), oklch(31% 0.06 150)); color: light-dark(oklch(40% 0.11 150), oklch(85% 0.1 150)); }
 
   .sl-table { border-collapse: collapse; }
+  :root[data-view=web] .sl-scroll:has(.sl-table) { height: auto; min-height: 220px; max-height: 340px; }
   .sl-table .num { font-variant-numeric: tabular-nums; }
   [data-v=table] .sl-table { min-width: 540px; }
+  :root[data-view=web] [data-v=table] .sl-table { min-width: 0; width: 100%; }
   [data-v=table] .sl-table :is(th, td) { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   [data-v=table] .sl-table th { font-size: 12px; font-weight: 500; color: var(--ink-2); }
   [data-v=cards] .sl-table, [data-v=cards] .sl-table tbody { display: block; width: 100%; }
@@ -71,11 +74,12 @@ DD.skill({
     {
       key: 'table-cards', f: 'pages',
       t: 'Table to cards on a phone',
-      n: 'Pick <b>Table</b> and look for the late order: the status is off the right edge. As cards, the name and status come first and nothing needs a sideways swipe.',
+      n: 'On the web the table fits. At phone width, pick <b>Table</b> and look for the late order: the status is off the right edge. As cards, the name and status come first and nothing needs a sideways swipe.',
       h: `<div class="stack-v">${slot}<div class="sl-phone" data-v="cards"><div class="sl-scroll" tabindex="0" role="region" aria-label="Orders"><table class="sl-table" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Order</th><th role="columnheader">Customer</th><th role="columnheader">Due</th><th role="columnheader">Total</th><th role="columnheader">Status</th></tr></thead><tbody role="rowgroup">${orders.map(row).join('')}</tbody></table></div></div></div>`,
       i(el) {
         const p = $(el, '.sl-phone'), box = $(el, '.sl-scroll');
-        $(el, '.seg-slot').replaceWith(DD.seg([['cards', 'Cards'], ['table', 'Table']], 'cards', v => { p.dataset.v = v; box.scrollTo(0, 0); }, 'Orders as'));
+        if (DD.view === 'web') p.dataset.v = 'table';
+        $(el, '.seg-slot').replaceWith(DD.seg([['cards', 'Cards'], ['table', 'Table']], DD.view === 'web' ? 'table' : 'cards', v => { p.dataset.v = v; box.scrollTo(0, 0); }, 'Orders as'));
       },
     },
     {
@@ -88,13 +92,13 @@ DD.skill({
     {
       key: 'thumb-targets', f: 'buttons',
       t: '44px for thumbs, dense for a mouse',
-      n: 'Tap Edit or Share quickly at both sizes. At <b>28 px</b> a thumb easily hits the wrong one or the gap; at <b>44 px</b> there\'s room to be a little off. It starts on the size that suits what you\'re using now.',
+      n: 'Tap Edit or Share quickly at both sizes. At <b>28 px</b> a thumb easily hits the wrong one or the gap; at <b>44 px</b> there\'s room to be a little off. It starts on 44 px on a phone and 28 px on the web.',
       h: `<div class="stack-v">${slot}<div class="sl-phone"><div class="sl-touch">${['Oak desk', 'Reading lamp', 'Wool rug'].map(t => `<div class="sl-line"><span>${t}</span><button type="button">Edit</button><button type="button">Share</button></div>`).join('')}</div><i class="sl-thumb"></i></div><p class="sl-say" role="status"></p></div>`,
       i(el) {
-        const coarse = matchMedia('(pointer: coarse)').matches;
+        const coarse = DD.view ? DD.view === 'phone' : matchMedia('(pointer: coarse)').matches;
         const phone = $(el, '.sl-phone'), box = $(el, '.sl-touch'), dot = $(el, '.sl-thumb'), say = $(el, '.sl-say');
         box.dataset.v = coarse ? 'thumb' : 'mouse';
-        say.textContent = coarse ? 'You\'re using a finger, so targets are 44 px.' : 'You\'re using a mouse, so targets are 28 px.';
+        say.textContent = coarse ? 'A finger needs 44 px targets.' : 'A mouse is fine with 28 px targets.';
         $(el, '.seg-slot').replaceWith(DD.seg([['mouse', 'Mouse, 28 px'], ['thumb', 'Thumb, 44 px']], box.dataset.v, v => { box.dataset.v = v; say.textContent = ''; }, 'Target size'));
         box.addEventListener('click', e => {
           const b = e.target.closest('button');

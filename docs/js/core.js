@@ -2,6 +2,13 @@
    Each file in js/skills/ calls DD.skill({...}) with its demos. */
 try { const t = localStorage.getItem('dd-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
 
+// Another page of the site (a demo frame, or the page around it) changed the theme
+window.addEventListener?.('storage', e => {
+  if (e.key !== 'dd-theme') return;
+  if (e.newValue === 'light' || e.newValue === 'dark') document.documentElement.dataset.theme = e.newValue; else delete document.documentElement.dataset.theme;
+  dispatchEvent(new Event('dd-theme'));
+});
+
 window.DD = (() => {
   const skills = [];
   const css = [];
@@ -10,17 +17,17 @@ window.DD = (() => {
   const families = [
     { id: 'laws', layer: 'Principles', name: 'UX laws', line: 'How people see, choose and give up.' },
     { id: 'motion', layer: 'Principles', name: 'Motion', line: 'Curves, springs and timing that feel right.' },
-    { id: 'colour', layer: 'Look', name: 'Colour and themes', line: 'Palettes, gradients, shadows and dark mode.' },
+    { id: 'colour', layer: 'Look', name: 'Colour', line: 'Palettes, gradients, shadows and dark mode.' },
     { id: 'type', layer: 'Look', name: 'Type', line: 'Sizes, weights, line height and numbers.' },
-    { id: 'space', layer: 'Look', name: 'Spacing and polish', line: 'Gaps, alignment, corners and edges.' },
-    { id: 'buttons', layer: 'Components', name: 'Buttons and icons', line: 'Presses, toggles, likes and submits.' },
+    { id: 'space', layer: 'Look', name: 'Layout and polish', line: 'Gaps, alignment, corners and edges.' },
+    { id: 'buttons', layer: 'Components', name: 'Buttons', line: 'Presses, toggles, likes and submits.' },
     { id: 'inputs', layer: 'Components', name: 'Inputs', line: 'Fields, labels, errors and keyboards.' },
     { id: 'overlays', layer: 'Components', name: 'Overlays', line: 'Menus, sheets, tooltips and toasts.' },
-    { id: 'cards', layer: 'Components', name: 'Cards and hover', line: 'Lift, tilt, flip and fan out.' },
+    { id: 'cards', layer: 'Components', name: 'Cards', line: 'Lift, tilt, flip and fan out.' },
     { id: 'gestures', layer: 'Components', name: 'Gestures', line: 'Swipe, pull, reorder and throw.' },
-    { id: 'numbers', layer: 'Components', name: 'Text and numbers', line: 'Rolling prices and words that change.' },
+    { id: 'numbers', layer: 'Components', name: 'Moving text', line: 'Rolling prices and words that change.' },
     { id: 'loading', layer: 'Components', name: 'Loading', line: 'Skeletons, shimmer and lists arriving.' },
-    { id: 'pages', layer: 'Components', name: 'Pages and launch', line: 'Heroes, share previews and final checks.' },
+    { id: 'pages', layer: 'Components', name: 'Pages', line: 'Heroes, share previews and final checks.' },
   ];
 
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

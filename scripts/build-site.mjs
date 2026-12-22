@@ -47,7 +47,7 @@ function pattern(body) {
     const m = body.match(new RegExp(`^\\*\\*${name}\\*\\*\\n+((?:- .+(?:\\n|$))+)`, 'm'));
     return m ? m[1].trim().split('\n').map(l => inline(l.slice(2))) : [];
   };
-  const line = name => { const m = body.match(new RegExp(`^\\*\\*${name}:\\*\\* (.+)$`, 'm')); return m ? inline(m[1]) : ''; };
+  const line = name => { const m = body.match(new RegExp(`^\\*\\*${name}:\\*\\* (.+)$`, 'm')); return m ? inline(m[1].replace(/^[a-z]/, c => c.toUpperCase())) : ''; };
   return { hook: inline(hook[1]), insights: list('Key insights'), do: list('Do'), dont: list("Don't"), web: line('Web'), phone: line('Phone') };
 }
 const LANG = { css: 'CSS', js: 'JS', html: 'HTML', jsx: 'React', swift: 'SwiftUI', kotlin: 'Compose', dart: 'Flutter' };

@@ -136,7 +136,7 @@ DD.skill({
       },
     },
     {
-      key: 'hover-parent', f: 'cards',
+      key: 'hover-parent', f: 'cards', views: ['web'],
       t: 'Hover the parent, move the child',
       n: 'When the hovered element moves itself, its edge slides out from under the pointer and it <b>flickers</b>. Keep the outer box still and move the inner one. Needs a mouse: hover near the bottom edge of each.',
       h: `<div class="stack-v"><div class="hp-wrap"><div><span class="hp self"><span class="hp-in">Moves itself</span></span><span class="lab">Flickers at the edge</span></div><div><span class="hp child"><span class="hp-in">Moves child</span></span><span class="lab">Steady</span></div></div><button class="btn quiet small" type="button">Show hit areas</button></div>`,

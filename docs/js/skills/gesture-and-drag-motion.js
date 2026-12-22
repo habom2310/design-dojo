@@ -132,7 +132,7 @@ DD.skill({
       },
     },
     {
-      key: 'pull-to-refresh', f: 'gestures',
+      key: 'pull-to-refresh', f: 'gestures', views: ['phone'],
       t: 'Pull to refresh that resists',
       n: 'The list moves only <b>35%</b> of your pull, so it feels heavy, and the spinner turns as you pull. Past 64 px it refreshes and rests at 48 px. Pull down from the top of the feed.',
       h: `<div class="ptr"><div class="ptr-spinner" aria-hidden="true"></div><ul class="ptr-list"></ul><p class="vh" role="status" aria-live="polite"></p></div>`,

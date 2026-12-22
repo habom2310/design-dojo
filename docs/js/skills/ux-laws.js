@@ -32,6 +32,9 @@ DD.skill({
   .ux-peek[data-v=peek] { grid-auto-columns: 75%; }
   .ux-peek[data-v=fit] { grid-auto-columns: calc((100% - 12px) / 2); }
   .ux-peek span { scroll-snap-align: start; height: 130px; border-radius: 16px; background: linear-gradient(160deg in oklch, oklch(78% .12 var(--h)), oklch(58% .15 calc(var(--h) + 40))); display: grid; align-content: end; padding: 12px; color: white; font-weight: 600; }
+  :root[data-view=web] .ux-peek { max-width: 520px; }
+  :root[data-view=web] .ux-peek[data-v=peek] { grid-auto-columns: 38%; }
+  :root[data-view=web] .ux-peek[data-v=fit] { grid-auto-columns: calc((100% - 24px) / 3); }
   .ux-fg { position: relative; width: 100%; max-width: 300px; border-radius: 18px; overflow: hidden; background: var(--surface); padding: 16px; display: grid; gap: 8px; min-height: 210px; }
   .ux-fg p { margin: 0; font-size: 14px; } .ux-fg h5 { margin: 0; font-size: 18px; }
   .ux-fg .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / var(--a)); transition: background 250ms; }
@@ -40,6 +43,11 @@ DD.skill({
   .ux-fg .dlg div { display: flex; gap: 8px; justify-content: end; }
   .ux-fg .dlg div i { font-style: normal; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: var(--surface); }
   .ux-fg .dlg div i:last-child { background: var(--danger); color: white; }
+  :root[data-view=phone] .ux-fg { max-width: 343px; min-height: 340px; align-content: start; }
+  :root[data-view=phone] .ux-fg .dlg { left: 8px; right: 8px; top: auto; bottom: 8px; translate: none; }
+  :root[data-view=phone] .ux-fg .dlg div i { flex: 1; text-align: center; padding: 14px 12px; font-size: 15px; }
+  :root[data-view=web] .ux-fg { max-width: 480px; min-height: 260px; }
+  :root[data-view=web] .ux-fg .dlg { left: 80px; right: 80px; }
   .ux-bb { width: 100%; max-width: 300px; background: var(--surface); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
   .ux-bb .row { display: flex; justify-content: space-between; font-size: 14px; }
   .ux-bb .ad { background: linear-gradient(90deg, oklch(70% .25 0), oklch(75% .2 60)); color: white; font-weight: 800; text-transform: uppercase; font-size: 13px; text-align: center; padding: 12px; border-radius: 6px; animation: bb-pulse 1.2s ease-in-out infinite alternate; letter-spacing: .03em; }
@@ -73,6 +81,13 @@ DD.skill({
   .ux-plans[data-v=many] .p.rec small, .ux-plans[data-v=many] details { display: none; }
   .ux-plans[data-v=many] .p.rec { border-color: var(--line); }
   .ux-plans details { font-size: 13px; } .ux-plans summary { cursor: pointer; color: var(--ink-2); min-height: 32px; display: flex; align-items: center; justify-content: center; }
+  :root[data-view=phone] .ux-plans[data-v=few] .grid { grid-template-columns: 1fr; gap: 8px; }
+  :root[data-view=phone] .ux-plans[data-v=few] .p { grid-template-columns: 1fr auto; align-items: center; text-align: left; padding: 14px 16px; font-size: 15px; }
+  :root[data-view=phone] .ux-plans[data-v=few] .p.rec small { grid-column: 1 / -1; }
+  :root[data-view=web] .ux-plans { max-width: 520px; }
+  :root[data-view=web] .ux-plans[data-v=few] .grid { gap: 12px; }
+  :root[data-view=web] .ux-plans[data-v=few] .p { padding: 22px 14px; font-size: 14px; align-content: center; }
+  :root[data-view=web] .ux-plans[data-v=few] .p b { font-size: 24px; }
   .ux-prox { width: 100%; max-width: 260px; background: oklch(25% .05 300); color: oklch(96% .02 80); border-radius: 18px; padding: 20px; display: grid; }
   .ux-prox .g { display: grid; gap: var(--in); } .ux-prox { gap: var(--out); }
   .ux-prox b { font-size: 20px; line-height: 1.1; } .ux-prox span { font-size: 14px; opacity: .8; }

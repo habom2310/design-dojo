@@ -60,6 +60,9 @@ DD.skill({
   .vp-frost .feed { height: 100%; overflow-y: auto; padding: 10px 10px 70px; display: grid; gap: 8px; }
   .vp-frost .feed span { height: 70px; border-radius: 12px; background: linear-gradient(135deg in oklch, oklch(75% .15 var(--h)), oklch(55% .17 calc(var(--h) + 60))); }
   .vp-frost nav { position: absolute; inset: auto 0 0 0; height: 58px; display: flex; justify-content: space-around; align-items: center; font-size: 12px; font-weight: 600; border-top: 1px solid var(--line); }
+  :root[data-view=web] .vp-frost { max-width: 480px; }
+  :root[data-view=web] .vp-frost nav { inset: 0 0 auto 0; height: 48px; justify-content: start; gap: 24px; padding-inline: 20px; border-top: 0; border-bottom: 1px solid var(--line); }
+  :root[data-view=web] .vp-frost .feed { padding: 58px 10px 10px; grid-template-columns: 1fr 1fr; }
   .vp-frost[data-v=frost] nav { background: light-dark(oklch(99% 0 0 / 0.72), oklch(25% 0.01 265 / 0.72)); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); }
   .vp-frost[data-v=clear] nav { background: light-dark(oklch(99% 0 0 / 0.3), oklch(25% 0.01 265 / 0.3)); }
   .vp-frost[data-v=solid] nav { background: var(--surface-3); }

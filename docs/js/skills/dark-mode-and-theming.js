@@ -23,6 +23,10 @@ DD.skill({
   .dm-sheet[data-open] { translate: 0 0; }
   .dm-sheet::before { content: ""; justify-self: center; width: 36px; height: 5px; border-radius: 3px; background: var(--bd); margin-bottom: 4px; }
   .dm-box[data-elev=on] .dm-sheet { --s0: oklch(26% 0.007 270); --s1: oklch(30% 0.008 270); --s2: oklch(34% 0.009 270); }
+  :root[data-view=web] .dm-box { max-width: 460px; }
+  :root[data-view=web] .dm-sheet { inset: 0; margin: auto; width: 72%; height: max-content; border: 1px solid var(--bd); border-radius: 18px; box-shadow: 0 24px 60px rgb(0 0 0 / .6); translate: 0 10px; opacity: 0; visibility: hidden; transition: translate 250ms var(--ease-out), opacity 200ms, visibility 200ms; }
+  :root[data-view=web] .dm-sheet[data-open] { translate: 0 0; opacity: 1; visibility: visible; }
+  :root[data-view=web] .dm-sheet::before { display: none; }
   .dm-sheet .field { background: var(--s2); border-radius: 10px; padding: 10px; font-size: 13px; color: var(--t2); }
   .dm-ios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 340px; font-size: 12px; }
   .dm-ios > b { font-size: 11px; color: var(--ink-2); text-align: center; font-weight: 600; }
