@@ -119,7 +119,7 @@ DD.skill({
     {
       wide: true,
       t: 'Five tokens: grey wireframe to finished screen',
-      n: 'Step through the five token sets. No element is added: <b>colour roles</b>, gaps on a <b>4px grid</b>, a <b>type scale</b>, <b>nested radius</b> (outer = inner + padding) and <b>two shadows</b> (resting card, floating toast). The line under the card is the console audit from the skill, run live on this card.',
+      n: 'Step through the five token sets. No element is added: <b>colour roles</b>, gaps on a <b>4px grid</b>, a <b>type scale</b>, <b>nested radius</b> (outer = inner + padding) and <b>two shadows</b> (resting card, floating toast). The line under the card runs the skill\'s console checks live on this card.',
       h: `<div class="stack-v"><div class="lc-tk"><div class="tk-card"><div class="tk-head"><span class="tk-av">JR</span><div><b class="tk-name">Jun Reyes</b><span class="tk-role">Product designer</span></div></div><h4 class="tk-title">Weekly report</h4><p class="tk-sub">9 tasks shipped, 2 waiting on review.</p><ul class="tk-rows"><li><span>Onboarding copy</span><em class="ok">Shipped</em></li><li><span>Settings page</span><em>In review</em></li><li><span>Empty states</span><em class="ok">Shipped</em></li></ul><div class="tk-actions"><button type="button" class="tk-pri">Send report</button><button type="button">Later</button></div></div><span class="tk-toast" role="status">${icon.check}Report sent</span></div><span class="tk-step" aria-live="polite"></span><span class="seg-slot"></span><span class="tk-audit"></span></div>`,
       i(el) {
         const box = $(el, '.lc-tk'), card = $(el, '.tk-card'), step = $(el, '.tk-step'), out = $(el, '.tk-audit');

@@ -18,8 +18,8 @@ The last pass before a site goes public. Most of what makes a quickly built site
 | # | Token set | The rule | Details in |
 | --- | --- | --- | --- |
 | 1 | Colour roles | Name colours by job, not hue: background, surface, text, muted text, primary (plus on-primary for text on it). Primary goes only on the main action and the newest data. | `color-and-palettes` §8, `dark-mode-and-theming` §1 |
-| 2 | Spacing on 4 | Every padding, margin and gap is a step of the 4px scale (4, 8, 12, 16, 24, 32, 48). Snap a 5 to 4, a 13 to 12, a 19 to 16 or 24. | `layout-and-spacing` §2 |
-| 3 | Type scale | Five sizes from one base (11, 13, 16, 24, 36) instead of 12, 15, 18 and 26 picked one at a time. | `typography` §1 |
+| 2 | Spacing on 4 | Every padding, margin and gap is a step of the 4px scale (4, 8, 12, 16, 24, 32, 48). Snap a 5 to 4, a 13 to 12, a 19 to 16 or 24. | `layout-and-spacing` §2, §6, §8 |
+| 3 | Type scale | At most five sizes from one base (11, 13, 16, 24, 36) instead of 12, 15, 18 and 26 picked one at a time. | `typography` §1 |
 | 4 | Nested radius | Outer radius = inner radius + the padding between them, so an 8px button inside 16px of padding sits in a 24px card. | `visual-polish-details` §1 |
 | 5 | Two shadows | A small one for things resting on the page (cards) and a large one for things floating over it (menus, toasts, dragged rows). Nothing in between. | `color-and-palettes` §7 |
 
@@ -67,7 +67,7 @@ body        { background: var(--surface-0); color: var(--text-1); font-size: var
 
 In a Tailwind project the same five sets live in `theme`: `colors` by role (`background`, `surface`, `foreground`, `muted`, `primary`), the default spacing scale with no arbitrary `p-[13px]`, the five-size `fontSize` from `typography`, two `borderRadius` values related by the padding, and two `boxShadow` values.
 
-**Audit an existing screen:** paste the console check in [references/token-audit.md](references/token-audit.md) into the browser. It lists gaps off the 4px grid, font sizes and colours beyond the expected handful, nested boxes whose radius ignores the padding, and how many different shadows the page uses. Fix the worst set first, in the order above.
+**Audit an existing screen:** paste the console check in [references/token-audit.md](references/token-audit.md) into the browser. It lists the font sizes and colours in use, nested boxes whose radius ignores the padding, and how many different shadows the page uses. For spacing, run the 8px grid check in `layout-and-spacing`, section 8, which also says which step each value should snap to. Fix the worst set first, in the order above.
 
 Native apps map the five sets onto their theme: SwiftUI colour assets per role plus a spacing enum, text styles, `RoundedRectangle` radii and two shadow modifiers; Compose and Flutter `ColorScheme` roles (`surface`, `surfaceContainer`, `onSurface`, `onSurfaceVariant`, `primary`, `onPrimary`), a spacing object, `Typography` or `TextTheme`, `Shapes` and two elevations. The native snippets are in each skill named in the table.
 
