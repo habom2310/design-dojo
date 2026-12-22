@@ -11,8 +11,8 @@ DD.skill({
   slug: 'landing-page-sections',
   name: 'Landing page sections',
   group: 'Pages',
-  tagline: 'From a generic AI hero to one that looks chosen.',
-  blurb: 'Drop the eyebrow badge and the status dots, stop boxing everything in, keep one primary action, tighten the headline, swap the glow orb for a backdrop that fits the product, add grain, make the product shot look live, stagger the entrance and give the shot a gentle 3D tilt.',
+  tagline: 'From a generic AI page to one that looks chosen.',
+  blurb: 'Name the outcome in the headline, use one real quote as proof and let feature cards show the product. Then drop the eyebrow badge and the status dots, stop boxing everything in, keep one primary action, tighten the headline, swap the glow orb for a backdrop that fits the product, add grain, make the product shot look live, stagger the entrance and give the shot a gentle 3D tilt.',
   css: `
   .lp { position: relative; isolation: isolate; width: 100%; border-radius: 24px; overflow: hidden; padding: 28px 20px 0; display: grid; justify-items: center; text-align: center; gap: 14px; color: white; perspective: 1400px;
     background: radial-gradient(40% 40% at 25% 30%, oklch(65% .2 50 / .6), transparent), radial-gradient(40% 40% at 75% 60%, oklch(60% .2 30 / .5), transparent), oklch(15% .01 270); }
@@ -56,7 +56,46 @@ DD.skill({
   .lp-st p { font-size: 14px; color: var(--ink-2); }
   .lp-st .b { background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; }
   .lp-st .img { width: 100%; height: 90px; border-radius: 14px; background: linear-gradient(135deg in oklch, oklch(80% .1 200), oklch(60% .15 260)); }
-  @media (prefers-reduced-motion: reduce) { .lp-st.go > * { animation: none; opacity: 1; translate: none; } .lp .shot { transition: none; } }
+  .lp-pg { container-type: inline-size; width: 100%; max-width: 700px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 20px; padding: 28px 24px; min-height: 270px; display: grid; align-content: center; text-align: left; }
+  .lp-pg > div { display: grid; gap: 14px; justify-items: start; } .lp-pg > div[hidden] { display: none; }
+  .lp-pg > div { animation: lp-in 260ms var(--ease-out); } @keyframes lp-in { from { opacity: 0; } }
+  .lp-pg :is(h4, h5, p, ul, figure, blockquote) { margin: 0; padding: 0; }
+  .lp-pg h4 { font-size: 32px; line-height: 1.08; letter-spacing: -0.03em; font-weight: 700; max-width: 15ch; text-wrap: balance; }
+  .lp-pg p { font-size: 15px; line-height: 1.5; color: var(--ink-2); max-width: 40ch; }
+  .lp-pg .cta { background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .lp-pg small { font-size: 13px; color: var(--ink-2); }
+  .lp-pg .slop { justify-items: center; text-align: center; }
+  .lp-pg .slop h4 { background: linear-gradient(90deg, oklch(58% .22 295), oklch(62% .22 350)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lp-pg s { text-decoration-thickness: 2px; text-decoration-color: var(--danger); }
+  .lp-logos { display: flex; flex-wrap: wrap; gap: 14px 22px; justify-content: center; opacity: .55; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+  .lp-pg blockquote { font-size: 21px; line-height: 1.4; letter-spacing: -0.01em; max-width: 30ch; text-wrap: pretty; }
+  .lp-pg blockquote mark { background: none; color: inherit; font-weight: 650; }
+  .lp-by { display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.4; }
+  .lp-by i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 600; font-size: 13px; background: var(--accent-soft); }
+  .lp-by span span { color: var(--ink-2); }
+  .lp-parts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lp-parts button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 13px; min-height: 44px; cursor: pointer; }
+  .lp-parts button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: transparent; }
+  .lp-pg [data-p] { border-radius: 4px; transition: box-shadow 200ms var(--ease-out), background 200ms var(--ease-out); }
+  .lp-pg [data-p].on { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .lp-pg .lp-feats { display: grid; gap: 20px; width: 100%; list-style: none; justify-items: stretch; }
+  .lp-feats li { display: grid; gap: 6px; align-content: start; }
+  .lp-feats h5 { font-size: 16px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 600; }
+  .lp-feats p { font-size: 14px; }
+  .lp-peek { background: var(--surface); border-radius: 14px; padding: 14px; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 1.35; margin-bottom: 4px; }
+  .lp-peek b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lp-peek .ok { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; } .lp-peek .ok svg { width: 16px; height: 16px; color: var(--accent); }
+  .lp-gen li { background: var(--surface); border-radius: 14px; padding: 16px; }
+  .lp-gen i { width: 32px; height: 32px; border-radius: 50%; color: white; display: grid; place-items: center; } .lp-gen i svg { width: 16px; height: 16px; }
+  @container (min-width: 540px) {
+    .lp-pg h4 { font-size: 42px; }
+    .lp-gen { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .lp-show { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .lp-show li:first-child { grid-column: span 2; }
+    .lp-show .lp-peek { min-height: 96px; }
+    .lp-show li + li .lp-peek { flex-direction: column; align-items: flex-start; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lp-pg > div { animation: none; } .lp-st.go > * { animation: none; opacity: 1; translate: none; } .lp .shot { transition: none; } }
   `,
   demos: [
     {
@@ -88,6 +127,49 @@ DD.skill({
         const st = $(el, '.lp-st');
         $(el, '.btn').onclick = () => restart(st, 'go');
         $(el, '.seg-slot').replaceWith(DD.seg([['stagger', 'Staggered'], ['once', 'All at once']], 'stagger', v => { st.dataset.v = v; restart(st, 'go'); }, 'Entrance'));
+      },
+    },
+    {
+      key: 'outcome-headline', f: 'pages',
+      t: 'Say the outcome, and for whom',
+      n: 'Switch between the two, then tap <b>Strike the filler</b> on the first one: cross out every word that would fit any product and see what is left. The second says what you end up with, and who it is for.',
+      h: `<div class="stack-v"><div class="lp-pg"><div class="slop" data-s="filler"></div><div data-s="outcome" hidden><h4>Send the quote before you leave the job.</h4><p>Quoting for plumbers and electricians, from your phone.</p><span class="cta">Start free</span><small>No card needed. Cancel any time.</small></div></div><div class="ctl-row"><span class="seg-slot"></span><button class="btn quiet small strike" type="button" aria-pressed="false">Strike the filler</button></div></div>`,
+      i(el) {
+        const slop = $(el, '[data-s=filler]'), strike = $(el, '.strike');
+        const draw = on => {
+          const x = t => on ? `<s>${t}</s>` : t;
+          slop.innerHTML = `<h4>${x('Supercharge')} your quotes ${x('with AI')}</h4><p>The ${x('all-in-one platform')} to ${x('streamline, automate and scale')} your business ${x('seamlessly')}.</p><span class="cta">Get started</span>`;
+          slop.classList.toggle('struck', on);
+          strike.setAttribute('aria-pressed', String(on)); strike.textContent = on ? 'Undo' : 'Strike the filler';
+        };
+        draw(false);
+        strike.onclick = () => draw(strike.getAttribute('aria-pressed') !== 'true');
+        $(el, '.seg-slot').replaceWith(DD.seg([['filler', 'Adjectives'], ['outcome', 'Outcome']], 'filler', v => { $$(el, '[data-s]').forEach(d => { d.hidden = d.dataset.s !== v; }); strike.hidden = v !== 'filler'; }, 'Headline'));
+      },
+    },
+    {
+      key: 'one-real-quote', f: 'pages',
+      t: 'One real quote beats a big number',
+      n: 'Switch to <b>One quote</b> and tap Name, Role and Result to find the three parts that make it checkable. This customer is an example: on a real page, only use words a real customer said and agreed to share.',
+      h: `<div class="stack-v"><div class="lp-pg"><div class="slop" data-s="count"><p>Trusted by <b>10,000+</b> happy users worldwide</p><div class="lp-logos" aria-hidden="true"><span>Nimbly</span><span>ACORN</span><span>vertex</span><span>Loopo</span><span>Brightly</span></div></div><div data-s="quote" hidden><blockquote>Quotes went from <mark data-p="result">two evenings a week to 20 minutes</mark>. I send them from the van.</blockquote><div class="lp-by"><i aria-hidden="true">RO</i><span><b data-p="name">Rhea Osman</b><br><span data-p="role">Owner, Osman Plumbing</span></span></div><div class="lp-parts" role="group" aria-label="Parts of the quote"><button type="button" data-k="name" aria-pressed="false">Name</button><button type="button" data-k="role" aria-pressed="false">Role</button><button type="button" data-k="result" aria-pressed="false">Result</button></div></div></div><div class="ctl-row"><span class="seg-slot"></span></div></div>`,
+      i(el) {
+        $(el, '.lp-parts').onclick = e => {
+          const b = e.target.closest('button'); if (!b) return;
+          const on = b.getAttribute('aria-pressed') !== 'true';
+          b.setAttribute('aria-pressed', String(on));
+          $(el, `[data-p="${b.dataset.k}"]`).classList.toggle('on', on);
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg([['count', 'Big number'], ['quote', 'One quote']], 'count', v => $$(el, '[data-s]').forEach(d => { d.hidden = d.dataset.s !== v; }), 'Proof'));
+      },
+    },
+    {
+      wide: true,
+      key: 'show-the-product', f: 'pages',
+      t: 'Show the product, not adjectives',
+      n: 'Fast, Secure and Easy could sit on any site. Switch to <b>Product</b>: each card holds one small piece of the real screen, and its title says what it does for you.',
+      h: `<div class="stack-v"><div class="lp-pg"><div data-s="words"><ul class="lp-feats lp-gen"><li><i style="background:oklch(55% .18 255)">${DD.icon.play}</i><h5>Fast</h5><p>Lightning speed for every task.</p></li><li><i style="background:oklch(52% .13 155)">${DD.icon.check}</i><h5>Secure</h5><p>Security you can count on.</p></li><li><i style="background:oklch(52% .2 300)">${DD.icon.heart}</i><h5>Easy</h5><p>Simple, intuitive and friendly.</p></li></ul></div><div data-s="product" hidden><ul class="lp-feats lp-show"><li><div class="lp-peek" aria-hidden="true"><span>Swap kitchen mixer tap<br><small>Parts and 1 hour</small></span><b>£145.00</b></div><h5>A photo becomes a priced line</h5><p>Take a picture of the job and check the price before it is added.</p></li><li><div class="lp-peek" aria-hidden="true"><span>Quote 118</span><span class="ok">Opened 14:02</span></div><h5>See when they open it</h5><p>Call while it is on their screen.</p></li><li><div class="lp-peek" aria-hidden="true"><b>£240</b><span class="ok">${DD.icon.check} Deposit paid</span></div><h5>Get the deposit with the yes</h5><p>They accept and pay in one step.</p></li></ul></div></div><div class="ctl-row"><span class="seg-slot"></span></div></div>`,
+      i(el) {
+        $(el, '.seg-slot').replaceWith(DD.seg([['words', 'Adjectives'], ['product', 'Product']], 'words', v => $$(el, '[data-s]').forEach(d => { d.hidden = d.dataset.s !== v; }), 'Feature cards'));
       },
     },
   ],

@@ -108,7 +108,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [landing-page-sections](skills/landing-page-sections/SKILL.md) | Ten fixes that make a hero or an app's welcome screen look less AI-generated: no eyebrow badge that repeats the headline, no borders around everything, no decorative status dots, one primary button plus a text link, tight headline leading and gaps that grow down the page, a backdrop that fits the product instead of glow orbs, grain on gradients, a product shot whose figures tick, an entrance that leads with the headline, and a gentle 3D parallax on the product shot | "Unslop this hero section", "My landing page looks AI-generated, what should change?", "Make the welcome screen of my app feel less generic" |
+| [landing-page-sections](skills/landing-page-sections/SKILL.md) | Thirteen fixes that make a landing page or an app's welcome screen look less AI-generated: a headline that names the outcome and who it's for, one real quote with a name, a role and a number instead of "trusted by 10,000+", feature cards that show the product instead of Fast, Secure and Easy, no eyebrow badge that repeats the headline, no borders around everything, no decorative status dots, one primary button plus a text link, tight headline leading and gaps that grow down the page, a backdrop that fits the product instead of glow orbs, grain on gradients, a product shot whose figures tick, an entrance that leads with the headline, and a gentle 3D parallax on the product shot | "Unslop this hero section", "My landing page looks AI-generated, what should change?", "Make the welcome screen of my app feel less generic", "Rewrite this headline so it says something" |
 
 ### Before you publish
 
@@ -118,7 +118,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 ### Coming next
 
-More landing page sections (pricing, features, testimonials), more layout patterns (grids, two-pane tablet layouts), page, route and app navigation transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
+More landing page sections (pricing, FAQ, footer), more layout patterns (grids, two-pane tablet layouts), page, route and app navigation transitions, scroll-driven animation, and full component recipes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how topics become skills.
 
 ## Repo layout
 

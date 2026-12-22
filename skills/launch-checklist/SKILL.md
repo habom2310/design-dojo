@@ -191,7 +191,7 @@ Run every item over each page. The skill in brackets has the fix.
 16. Shadows on coloured surfaces are tinted, not grey. (`color-and-palettes`)
 17. Quote marks hang outside the text edge. (`visual-polish-details`)
 
-On a landing page or an app's welcome screen, also run the ten hero checks in `landing-page-sections` (eyebrow badge, borders, status dots, one primary action, spacing, backdrop, grain, live product shot, entrance order, parallax).
+On a landing page or an app's welcome screen, also run the thirteen checks in `landing-page-sections` (outcome headline, one real quote, feature cards that show the product, eyebrow badge, borders, status dots, one primary action, spacing, backdrop, grain, live product shot, entrance order, parallax).
 
 When reporting an audit, list only what fails, each with the page, the element and the one-line fix.
 

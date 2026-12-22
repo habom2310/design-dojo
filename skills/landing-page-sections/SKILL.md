@@ -1,11 +1,11 @@
 ---
 name: landing-page-sections
-description: Unslop a landing page hero or an app welcome, onboarding or paywall screen (web, iOS, Android, Flutter) - drop eyebrow badges, stop boxing everything in borders, remove decorative status dots, one primary CTA plus a text link, tight headline leading and spacing that grows down the page, a backdrop that fits the product instead of glow orbs, grain on gradients, a live-looking product shot, a staggered entrance led by the headline, and a gentle 3D parallax on the product shot. Use when building or reviewing a hero, landing or marketing page or first screen. Not for the type scale and line heights (see typography), type and alignment details (see visual-polish-details), palettes (see color-and-palettes) or card hover tilt (see hover-depth-effects).
+description: Unslop a landing page or an app welcome, onboarding or paywall screen (web, iOS, Android, Flutter) - an outcome headline in plain text, one primary CTA plus a text link, one real testimonial instead of "trusted by 10,000+", feature cards that show the product, no eyebrow badge, boxes or status dots, tight headline leading, a fitting backdrop instead of glow orbs, grain, a live product shot, a staggered entrance, 3D parallax. Use when building, writing or reviewing a hero, features or social proof section or first screen. Not for the type scale (see typography), alignment details (see visual-polish-details), palettes (see color-and-palettes) or card hover tilt (see hover-depth-effects).
 ---
 
 # Landing page sections
 
-A generated hero tends to look the same everywhere: an eyebrow pill, two glowing orbs on near-black, a border around every box, little green dots, two equal buttons and everything fading in together. Each fix below removes a habit or replaces it with something chosen for this product. Run them top to bottom on the first screen; most are deletions.
+A generated hero tends to look the same everywhere: an eyebrow pill, two glowing orbs on near-black, a border around every box, little green dots, two equal buttons and everything fading in together. The words have the same habit: a headline made of adjectives, a user count nobody can check, three cards that say Fast, Secure and Easy. Each fix below removes a habit or replaces it with something chosen for this product. Sections 1 to 10 are about how the first screen looks and moves; 11 to 13 are about what the page says. If you're writing the page from scratch, start with 11.
 
 Shared timing tokens (`--ease-out`, `--dur-*`, `--stagger`) come from `motion-principles`.
 
@@ -65,7 +65,7 @@ Shared timing tokens (`--ease-out`, `--dur-*`, `--stagger`) come from `motion-pr
 
 **Looks like:** before, two similar pill buttons sit side by side and nothing stands out. After, the headline is a step larger, the primary button is bigger and filled, and the second action is a plain text link with an arrow ("See how it works →").
 
-**Rule of thumb:** one filled button per screen. The second action is a text link or a quiet ghost button, never a twin. Give the headline a clear size step over everything else (at least 2× the subhead), so the eye lands headline → button.
+**Rule of thumb:** one filled button per screen. The second action is a text link or a quiet ghost button, never a twin: two buttons of the same size and weight compete for the same click. Give the headline a clear size step over everything else (at least 2× the subhead), so the eye lands headline → button.
 
 ```css
 .hero h1  { font-size: clamp(2.5rem, 6vw, 4.5rem); }
@@ -99,7 +99,7 @@ Tight tracking on big type is covered in `visual-polish-details` (section 13); f
 
 **Looks like:** two soft orange orbs on near-black become a dusk sky: deep navy at the top fading to a warm horizon behind the product shot, which suits a solar-forecast product.
 
-**Rule of thumb:** the blurred glow orb is the most common AI hero background. Pick a backdrop that says something about the product: a sky for weather or energy, paper for writing tools, a map for logistics. A gradient is fine; it just shouldn't be the default purple or orange blob.
+**Rule of thumb:** the blurred glow orb is the most common AI hero background. Pick a backdrop that says something about the product: a sky for weather or energy, paper for writing tools, a map for logistics. A gradient is fine; it just shouldn't be the default purple or orange blob. Plain is fine too: with no backdrop at all, spend the one accent colour on the product shot and the primary button, and nowhere else on the screen.
 
 ```css
 .hero {
@@ -229,13 +229,168 @@ if (fine && !reduce) {
 
 ---
 
+## 11. Say the outcome, and for whom
+
+**Looks like:** "Supercharge your quotes with AI", centred in gradient text, becomes "Send the quote before you leave the job." in plain ink, with "Quoting for plumbers and electricians, from your phone." under it.
+
+**Rule of thumb:** the headline is what the customer has at the end, and the line under it says what the product is and who it's for. Strike out every adjective and every verb that would fit any product (supercharge, streamline, seamless, all-in-one, powerful). If nothing is left, the line had no message yet. Then set it in one plain colour: gradient text decorates words that should carry themselves.
+
+- **Swap test:** put a competitor's name on the page. If the headline still works, it isn't about your product.
+- **Make it concrete:** a moment, a time or an amount beats a quality. "Before you leave the job" beats "faster". Only promise what the product really does.
+- **Left aligned** reads quicker once there's a product shot to sit beside it.
+- **Remove a doubt at the button** with one short true line, such as "No card needed. Cancel any time."
+
+```html
+<!-- before -->
+<h1 class="gradient-text">Supercharge your quotes with AI</h1>
+<p>The all-in-one platform to streamline and scale your business.</p>
+
+<!-- after: outcome, then what it is and for whom -->
+<h1>Send the quote before you leave the job.</h1>
+<p class="lede">Quoting for plumbers and electricians, from your phone.</p>
+<a class="btn-primary" href="/start">Start free</a>
+<p class="reassure">No card needed. Cancel any time.</p>
+```
+
+```css
+.hero    { text-align: start; }
+.hero h1 { color: var(--text); max-width: 14ch; text-wrap: balance; }
+.reassure { font-size: 0.875rem; color: var(--text-muted); }
+```
+
+Native apps: the same two lines head a welcome screen and the first line of the store listing. Use the platform's large title style in the normal label colour (`.font(.largeTitle.bold())`, `MaterialTheme.typography.displaySmall`, `textTheme.displaySmall`), and keep it to three lines at the default text size.
+
+---
+
+## 12. One real quote beats a big number
+
+**Looks like:** "Trusted by 10,000+ users" over a row of five grey logos is replaced by one sentence from a customer, with their name, their job and a figure in it.
+
+**Rule of thumb:** proof is something a visitor could check. A round user count and unnamed logos can't be, so they read as filler. One quote needs three things: a **name**, a **role and company**, and a **result with a unit** (hours, days, money, a count). "Great tool, love it" has none.
+
+- **Only real quotes.** Never make one up, and never let generated copy fill the gap. Get the person's permission for the words, name and photo. No customers yet? Leave the section out, or show the product instead.
+- **Get the number by asking** "What did this take before, and what does it take now?"
+- **Weight the result, not the praise.** The figure can be bolder; the quote marks stay small.
+- A logo row can stay when the companies are real customers who agreed, best next to a quote from one of them.
+
+```html
+<figure class="quote">
+  <blockquote>
+    <p>Quotes went from <strong>two evenings a week to 20 minutes</strong>. I send them from the van.</p>
+  </blockquote>
+  <figcaption>
+    <img src="/people/customer.jpg" alt="" width="40" height="40">
+    <span><b>Full name</b><br>Role, Company</span>
+  </figcaption>
+</figure>
+```
+
+```css
+.quote { margin: 0; max-width: 44ch; }
+.quote blockquote { margin: 0; font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; }
+.quote strong { font-weight: 650; }
+.quote figcaption { display: flex; gap: 12px; align-items: center; margin-top: 16px; font-size: 0.875rem; }
+.quote img { border-radius: 50%; object-fit: cover; }
+```
+
+```jsx
+// React: a quote missing its name, role or company doesn't render
+function Quote({ children, name, role, company, photo }) {
+  if (!name || !role || !company) return null;
+  return (
+    <figure className="quote">
+      <blockquote><p>{children}</p></blockquote>
+      <figcaption>
+        {photo && <img src={photo} alt="" width="40" height="40" />}
+        <span><b>{name}</b><br />{role}, {company}</span>
+      </figcaption>
+    </figure>
+  );
+}
+```
+
+Native apps: on a paywall, one quote above the price does more than a carousel of five-star cards. Group it so screen readers read the quote and the name as one item.
+
+```swift
+// SwiftUI
+VStack(alignment: .leading, spacing: 12) {
+  Text(quote).font(.title3)
+  Text("\(name), \(role), \(company)").font(.subheadline).foregroundStyle(.secondary)
+}
+.accessibilityElement(children: .combine)
+```
+
+```kotlin
+// Compose
+Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+  Text(quote, style = MaterialTheme.typography.titleLarge)
+  Text("$name, $role, $company", style = MaterialTheme.typography.bodyMedium,
+       color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+```
+
+```dart
+// Flutter
+MergeSemantics(child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
+  Text(quote, style: Theme.of(context).textTheme.titleLarge),
+  Text('$name, $role, $company', style: Theme.of(context).textTheme.bodyMedium),
+]))
+```
+
+---
+
+## 13. Show the product, not adjectives
+
+**Looks like:** three matching cards with a coloured icon and one word each (Fast, Secure, Easy) become three cards that each hold a small working piece of the product, titled with what it does for you: a quote line with its price, an "Opened 14:02" receipt, a deposit marked paid.
+
+**Rule of thumb:** each feature card answers "what will I see on my screen?" Replace the icon with a cropped piece of the real interface holding believable data, and replace the adjective with a verb and a result. If a card has nothing to show, it's a sentence, not a feature: move it to the text or drop it.
+
+| Instead of | Write | Show |
+| --- | --- | --- |
+| Fast | A photo becomes a priced line | The line item with its price |
+| Secure | Only your team sees costs | The share dialog with who can view |
+| Easy | See when they open it | The "Opened 14:02" row |
+
+- **Crop to one thing.** One row or one control at readable size (12px text or more), not a whole dashboard shrunk to a thumbnail.
+- **Build it in HTML when you can,** so it's sharp, follows dark mode and can be read. Mark it `aria-hidden="true"` when the title already says the same thing.
+- **Cards don't have to match.** Give the most important feature two columns, and let the others be smaller.
+- **Drop "Learn more"** under every card unless there really is a page with more; then name it ("How deposits work").
+
+```html
+<ul class="features">
+  <li class="feature wide">
+    <div class="peek" aria-hidden="true"><span>Swap kitchen mixer tap</span><b>£145.00</b></div>
+    <h3>A photo becomes a priced line</h3>
+    <p>Take a picture of the job and check the price before it's added.</p>
+  </li>
+  <li class="feature">…</li>
+  <li class="feature">…</li>
+</ul>
+```
+
+```css
+.features { display: grid; gap: 16px; padding: 0; list-style: none; }
+.feature  { display: grid; gap: 8px; align-content: start; }
+.peek     { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 96px;
+            padding: 16px; border-radius: 16px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+@media (min-width: 720px) {
+  .features { grid-template-columns: repeat(4, 1fr); }
+  .feature.wide { grid-column: span 2; }
+}
+```
+
+Native apps: on onboarding pages, render the real component with sample data (the same `QuoteRow` the app uses) instead of an illustration. It never goes out of date and it teaches the interface before the first tap.
+
+---
+
 ## Mobile and tablet notes
 
-- **Same habits in apps:** welcome, onboarding and paywall screens show the same slop (a badge, glow orbs, two equal buttons). Apply 1–7 and 9 there too.
+- **Same habits in apps:** welcome, onboarding and paywall screens show the same slop (a badge, glow orbs, two equal buttons). Apply 1–7, 9 and 11–13 there too.
 - **One primary action:** on phones the primary button sits full width near the bottom, inside the safe area; the second action is a text button under it. Touch targets 44×44 pt (iOS), 48×48 dp (Android), so give the text link real padding.
 - **Spacing:** keep the same rhythm but scale it down (for example 12, 24, 48); fit the first screen with `100svh` (see `visual-polish-details`).
 - **No cursor on touch:** skip the 3D parallax on phones. Don't swap in device-motion tilt by default; it needs a permission prompt on iOS web and drains battery. A slow scroll-linked rise of the product shot is enough. iPad with a trackpad can keep the pointer version.
 - **Grain:** use a tiled image, not a full-screen SVG filter, on phones; full-screen filters cost frames on older devices.
 - **Live figures:** pause on Low Power Mode and when the app is in the background.
 - **Reduced motion and text size:** show everything at once without the stagger when reduced motion is on, and check the hero with the largest text size so the headline still wraps cleanly.
+- **Copy on phones:** the headline, the line under it and the button should all fit above the fold at 375 px. Cut words before cutting type size. Feature cards stack in one column, most important first; don't hide them in a carousel.
 - **Tablets:** in landscape the product shot can sit beside the text (two columns); in portrait stack it under the buttons.
