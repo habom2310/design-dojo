@@ -1,6 +1,6 @@
 ---
 name: icon-and-button-feedback
-description: Button, icon and form-control micro-interactions on web and in iOS, Android and Flutter apps - instant press (0 ms) that sinks to 95-97% and springs back, blurred icon swap, toggle knob that stretches, success check, pulse and drawn tick, self-drawing checkbox, like pop, confetti, gooey FAB menu, error shake, learn-more arrow, add-to-cart fly, submit button that morphs to a tick, swinging notification bell, touch targets, haptics. Use when polishing buttons (copy, like, cart, submit), taps, toggles, switches, checkboxes, FABs, notification icons, or success/error feedback. Not for animated label text (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Button, icon and form-control micro-interactions on web and in iOS, Android and Flutter apps - instant press (0 ms) that sinks to 95-97% and springs back, blurred icon swap, toggle knob that stretches, drawn success tick, self-drawing checkbox, like pop, optimistic like that updates at once and rolls back if saving fails, confetti, gooey FAB menu, error shake, learn-more arrow, add-to-cart fly, submit button that morphs to a tick, swinging bell, touch targets, haptics. Use when polishing buttons (copy, like, save, cart, submit), taps, toggles, checkboxes, FABs, or success/error feedback. Not for animated label text (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Icon and button feedback
@@ -17,6 +17,7 @@ Pick the recipe by intent:
 | Binary choice confirmed | Self-drawing checkbox, or a toggle knob that stretches |
 | Saved, quietly | Success pulse |
 | Delight on a social action | Like pop |
+| A tap that nearly always works shouldn't wait for the server | Instant like that rolls back |
 | Big moment (publish, purchase, finish) | Confetti burst |
 | One button that opens a few actions | Gooey plus reveal |
 | Input rejected | Error shake |
@@ -268,6 +269,69 @@ function likeBurst(button) {
   border-radius: 50%; background: oklch(65% 0.22 15); pointer-events: none; }
 ```
 
+## Instant like that rolls back (optimistic UI)
+
+**Looks like:** you tap the heart and it fills and counts 128 → 129 straight away, while the save happens quietly behind it. If the save fails, the heart empties, the count goes back to 128 and a short message says why.
+
+**Rule of thumb:** change the screen on the tap, send the request after, and keep the last saved state so you can put it back. Use it only when the action nearly always works and is easy to undo: like, save, follow, mute, mark as read, reorder. Never for payments, bookings, sending a message as "delivered", or deleting for good. Those wait for the server (see the morphing submit button).
+
+```html
+<button class="like" type="button" aria-pressed="false" aria-label="Like">
+  <span class="heart" aria-hidden="true">♥</span> <span class="count">128</span>
+</button>
+<p role="status" class="like-status"></p>
+```
+
+```js
+// save(on) returns a promise that rejects when the server says no
+function optimisticLike(button, status, save) {
+  const count = button.querySelector('.count');
+  let saved = { on: button.getAttribute('aria-pressed') === 'true', n: Number(count.textContent) };
+  let shown = saved, sending = false;
+  const paint = () => {
+    button.setAttribute('aria-pressed', String(shown.on));
+    count.textContent = shown.n;
+  };
+  button.addEventListener('click', () => {
+    const on = !shown.on;
+    shown = on === saved.on ? saved : { on, n: saved.n + (on ? 1 : -1) };
+    status.textContent = '';
+    paint();                                   // 1. the screen changes now
+    sync();                                    // 2. the server hears about it after
+  });
+  async function sync() {
+    if (sending) return;                       // one request at a time, so quick taps can't cross over
+    sending = true;
+    while (shown.on !== saved.on) {
+      const attempt = shown;
+      try { await save(attempt.on); saved = attempt; }
+      catch {
+        if (shown.on === saved.on) break;      // already tapped back to what is saved
+        shown = saved; paint();                // 3. put back the last saved state
+        status.textContent = "Couldn't save that. Tap to try again.";
+      }
+    }
+    sending = false;
+  }
+}
+```
+
+```swift
+// SwiftUI
+func toggleLike() {
+  let before = (liked, count)
+  liked.toggle(); count += liked ? 1 : -1
+  isSaving = true                              // ignore taps while saving: .allowsHitTesting(!isSaving)
+  Task { @MainActor in
+    defer { isSaving = false }
+    do { try await api.setLiked(liked) }
+    catch { withAnimation(.easeOut(duration: 0.2)) { (liked, count) = before }; message = "Couldn't save that." }
+  }
+}
+```
+
+Play the like pop on the tap, not when the server answers. Make the rollback quiet: a plain 200 ms change back with no shake or particles, because the person did nothing wrong. Don't show "Saving…" next to the heart; the only message worth showing is the failure.
+
 ## Confetti burst from a button
 
 Easiest: the `canvas-confetti` library with its origin set to the button's position.
@@ -417,4 +481,5 @@ SwiftUI (iOS 18+): `Image(systemName: "bell").symbolEffect(.wiggle, value: unrea
 - **Reduced motion:** iOS `@Environment(\.accessibilityReduceMotion)`, Flutter `MediaQuery.disableAnimationsOf(context)`, Android "Remove animations" (animator duration scale 0). Keep the state change, drop the bounce.
 - **Add to cart on phones:** the cart often sits in a bottom tab bar, so the item drops down to it rather than up. Shorten the flight to about 400 ms when the distance is short, and pair the badge bump with a light haptic in native apps.
 - **Morphing submit on phones:** the 64 px circle is still a comfortable target. If the button is full width, make its slot `width: 100%` and let the circle shrink to the centre.
+- **Instant like on a weak signal:** phones drop requests often. Retry once in the background before rolling back, and give the light haptic on the tap only, never on the rollback.
 - **Notification bell:** don't ring for a notification the system already showed as a banner while the app was open, or one event gives two alerts.

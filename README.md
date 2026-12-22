@@ -12,7 +12,7 @@ The collection grows as new tips are added. Timings, easing and colour values ar
 
 ## Live demos
 
-Try the recipes before you install: **[habom2310.github.io/design-dojo](https://habom2310.github.io/design-dojo/)** has 117 live demos across all 15 skills, one page per skill, built to be tried on a phone. Each page links back to its `SKILL.md`. The site is plain HTML, CSS and JS in [`docs/`](docs/) with no build step.
+Try the recipes before you install: **[habom2310.github.io/design-dojo](https://habom2310.github.io/design-dojo/)** has 120 live demos across all 15 skills, one page per skill, built to be tried on a phone. Each page links back to its `SKILL.md`. The site is plain HTML, CSS and JS in [`docs/`](docs/) with no build step.
 
 ## Install
 
@@ -45,7 +45,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Press that moves the instant you touch (0 ms, not 120 ms), sinks to 95–97% and springs back, blurred icon swap, toggle knob that stretches 12% as it moves, success check, one-off success pulse, success tick that draws its circle then the tick, self-drawing checkbox, like pop, confetti, gooey plus menu, error shake, learn-more arrow, add to cart that flies into the cart, submit button that morphs into a spinner then a tick, swinging notification bell, touch targets and haptics | "Make the copy button swap to a check when clicked", "Make the buttons in my app feel springy when tapped", "Show a drawn success tick after payment", "Make Add to cart fly the item into the cart" |
+| [icon-and-button-feedback](skills/icon-and-button-feedback/SKILL.md) | Press that moves the instant you touch (0 ms, not 120 ms), sinks to 95–97% and springs back, blurred icon swap, toggle knob that stretches 12% as it moves, success check, one-off success pulse, success tick that draws its circle then the tick, self-drawing checkbox, like pop, instant like that rolls back if the save fails (optimistic UI), confetti, gooey plus menu, error shake, learn-more arrow, add to cart that flies into the cart, submit button that morphs into a spinner then a tick, swinging notification bell, touch targets and haptics | "Make the copy button swap to a check when clicked", "Make the buttons in my app feel springy when tapped", "Show a drawn success tick after payment", "Make the like button update instantly and undo itself if the server fails", "Make Add to cart fly the item into the cart" |
 | [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | Subtle card hover scale (2% in 150 ms), 3D tilt with glare, avatar group lift, card stack fan-out, animated glowing border, flashcard flip that lifts halfway, hover that doesn't flicker (hover the parent, move the child), and what to do instead on touch screens and iPad | "Give these product cards a 3D tilt on hover", "Why does my card hover feel sluggish?", "Make these flashcards flip when tapped", "My card flickers when I hover its edge" |
 
 ### Touch and gestures
@@ -64,7 +64,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Card that expands into its detail view (350 ms ease-out), menus and popovers that grow from their trigger (150–250 ms, from scale 0.95, with the Radix and Base UI origin variables) and shrink back into it, toolbar tooltips where only the first one waits and animates, alerts that grow out of a Dynamic Island style pill, bottom sheets on phones, toasts and snackbars, skeleton to content reveal, list rows that cascade in | "Add a skeleton loader that fades into the real cards", "Make this card open into its detail screen", "Show this alert growing out of a pill at the top", "Make the toolbar tooltips stop making me wait" |
+| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Card that expands into its detail view (350 ms ease-out), menus and popovers that grow from their trigger (150–250 ms, from scale 0.95, with the Radix and Base UI origin variables) and shrink back into it, toolbar tooltips where only the first one waits and animates, alerts that grow out of a Dynamic Island style pill, bottom sheets on phones, toasts and snackbars, skeleton screens instead of spinners (shapes that match the real content, one left-to-right shimmer, 0 px layout jump), list rows that cascade in | "Replace this spinner with a skeleton that matches the real cards", "Make this card open into its detail screen", "Show this alert growing out of a pill at the top", "Make the toolbar tooltips stop making me wait" |
 
 ### Colour and theming
 

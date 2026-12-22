@@ -57,6 +57,10 @@ DD.skill({
   .like { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--surface); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
   .like[aria-pressed="true"] { color: oklch(63% 0.22 15); }
   .like .heart { display: grid; }
+  .op-like { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--surface); color: var(--ink); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .op-like .heart { display: grid; color: var(--ink-2); transition: color 200ms var(--ease-out); } .op-like .heart path { fill: transparent; stroke: currentColor; stroke-width: 2; transition: fill 200ms var(--ease-out); }
+  .op-like[aria-pressed="true"] .heart { color: oklch(63% 0.22 15); } .op-like[aria-pressed="true"] .heart path { fill: currentColor; }
+  .op-server { font-size: 14px; color: var(--ink-2); margin: 0; min-height: 20px; } .op-server[data-s="failed"] { color: var(--danger); }
   .like-dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: oklch(65% 0.22 15); pointer-events: none; }
   .bf-pub { position: relative; }
   .fab { position: relative; width: 56px; height: 56px; margin-top: 150px; }
@@ -219,6 +223,39 @@ DD.skill({
               { duration: 500, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }).onfinish = () => dot.remove();
           }
         };
+      },
+    },
+    {
+      t: 'Instant like that rolls back',
+      n: 'The heart fills and the count moves <b>on the tap</b>, while the save takes 1.2 seconds behind it. Switch to a failing server: it quietly goes back to the last saved state and says why.',
+      h: `<div class="stack-v"><button class="op-like" type="button" aria-pressed="false" aria-label="Like"><span class="heart">${icon.heart}</span><span class="count">128</span></button><p class="op-server" role="status">Tap the heart</p><span class="seg-slot"></span></div>`,
+      i(el) {
+        const button = $(el, '.op-like'), count = $(el, '.count'), server = $(el, '.op-server');
+        let fails = false, saved = { on: false, n: 128 }, shown = saved, sending = false;
+        const say = (s, t) => { server.dataset.s = s; server.textContent = t; };
+        const paint = () => { button.setAttribute('aria-pressed', String(shown.on)); count.textContent = shown.n; };
+        const save = () => new Promise((ok, no) => setTimeout(fails ? no : ok, 1200));
+        const sync = async () => {
+          if (sending) return;
+          sending = true;
+          while (shown.on !== saved.on) {
+            const attempt = shown;
+            say('saving', 'Server: saving…');
+            try { await save(); saved = attempt; say('saved', 'Server: saved'); }
+            catch {
+              if (shown.on === saved.on) { say('saved', 'Server: nothing to change'); break; }
+              shown = saved; paint(); say('failed', "Couldn't save that. Tap to try again.");
+            }
+          }
+          sending = false;
+        };
+        button.onclick = () => {
+          const on = !shown.on;
+          shown = on === saved.on ? saved : { on, n: saved.n + (on ? 1 : -1) };
+          paint(); sync();
+          if (on && !reduce()) $(button, '.heart').animate([{ transform: 'scale(0.8)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg([['ok', 'Server works'], ['fail', 'Server fails']], 'ok', v => { fails = v === 'fail'; }, 'Server'));
       },
     },
     {

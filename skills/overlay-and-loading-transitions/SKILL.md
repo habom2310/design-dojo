@@ -1,6 +1,6 @@
 ---
 name: overlay-and-loading-transitions
-description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view (one shared element, about 350 ms ease-out), dropdowns, menus and popovers that grow from their trigger from scale 0.95 and shrink back into it, alerts that grow out of a pill, tooltip groups where only the first waits and animates, bottom sheets, toasts/snackbars that leave faster than they arrive, skeletons that cross-fade into content, list rows that cascade in. Use when building card-to-detail or shared element transitions, menus, popovers, sheets, tooltips, toasts, status pills, loading states, staggered lists or skeletons. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view, menus and popovers that grow from their trigger and shrink back, alerts that grow out of a pill, tooltips where only the first waits, bottom sheets, toasts/snackbars, skeleton screens instead of spinners (left-to-right shimmer, no layout shift, cross-fade into content), list rows that cascade in. Use when building card-to-detail transitions, menus, sheets, tooltips, toasts, status pills, loading states, loading spinners, placeholders or staggered lists. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Overlay and loading transitions
@@ -270,14 +270,43 @@ On an iPhone with a real Dynamic Island, live updates from your app (a timer, a 
 
 ## Skeleton to content reveal
 
-Grey placeholders turn into real content with an overlapping, blurred cross-fade, so there is no flash of empty space.
+**Looks like:** instead of a spinner in an empty card, you see the card itself in grey: a circle where the photo goes, a short bar for the name, long bars for the text, a block for the picture. A soft band of light sweeps across it from left to right, then the real content fades in exactly where the grey shapes were.
 
-Put the skeleton and the content in the same grid cell so they occupy exactly the same box:
+**Rule of thumb:** same shapes, same places, 0 px of movement when the content arrives. The wait is no shorter than with a spinner, but people can already see what is coming, so it feels shorter.
+
+**Skeleton or spinner?**
+
+| The wait | Show |
+| --- | --- |
+| Under about 300 ms | Nothing. A placeholder that flashes by is worse than a tiny pause |
+| Content with a known layout (feed, card, profile, table) | Skeleton |
+| A small action with no layout to preview (a button sending, pull to refresh) | Spinner, on the thing itself |
+| Long, or with real progress to report (upload, export) | Progress bar, with words saying what is happening |
+| A tap that nearly always works (like, save, follow) | No loader at all: the instant like in `icon-and-button-feedback` |
+
+**1. Match the real content.** Draw one grey shape per element, with that element's size, not a stack of identical bars:
+
+| Real element | Placeholder |
+| --- | --- |
+| Avatar | Circle of the same diameter |
+| Name or title | One short bar, about 40% wide |
+| Body text | As many bars as there will be lines, the last one about 60% wide |
+| Photo or video | Block with the same `aspect-ratio` and corner radius |
+
+Skip the small print (timestamps, badges, menu dots). Three to five shapes per card are enough to recognise it.
+
+**2. One shimmer, in reading direction.** A single band crosses the whole card from left to right, the way people read. Running right to left looks broken, and a separate shimmer on every bar looks busy. In a right-to-left language, flip it.
+
+**3. Same slot, zero jump.** Put the skeleton and the content in the same grid cell so they share one box, and keep the real sizes on both:
 
 ```html
-<div class="load-swap" data-loaded="false">
-  <div class="skeleton" aria-hidden="true">…placeholder blocks…</div>
-  <div class="content">…real content…</div>
+<div class="load-swap" data-loaded="false" aria-busy="true">
+  <div class="skeleton post" aria-hidden="true">
+    <span class="sk avatar"></span>
+    <span class="sk line" style="width:40%"></span>
+    <span class="sk photo"></span>
+  </div>
+  <article class="content post">…same grid, real avatar, name and photo…</article>
 </div>
 ```
 
@@ -285,21 +314,66 @@ Put the skeleton and the content in the same grid cell so they occupy exactly th
 .load-swap { display: grid; }
 .load-swap > * { grid-area: 1 / 1; transition: opacity 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
   filter 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.load-swap[data-loaded="false"] .content,
-.load-swap[data-loaded="true"] .skeleton { opacity: 0; filter: blur(6px); pointer-events: none; }
-.load-swap[data-loaded="true"] .content { opacity: 1; filter: none; }
+.load-swap:not([data-loaded="true"]) .content,
+.load-swap:not([data-loaded="false"]) .skeleton { opacity: 0; filter: blur(6px); visibility: hidden; }
+.load-swap[data-loaded="true"] .skeleton { transition: opacity 300ms, filter 300ms, visibility 0s 300ms; }
 
-/* the skeleton's own pulse */
-.skeleton .bar { height: 12px; border-radius: 6px; background: rgb(0 0 0 / 0.08);
-  animation: pulse 1.4s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.5; } }
+/* placeholders take the real element's size (light-dark() needs color-scheme: light dark on :root) */
+.sk { display: block; background: light-dark(rgb(0 0 0 / 0.09), rgb(255 255 255 / 0.1)); }
+.sk.avatar { width: 40px; height: 40px; border-radius: 50%; }
+.sk.line { height: 0.7em; margin-block: 0.4em; border-radius: 99px; }   /* 1.5em in total = one text line */
+.sk.photo { aspect-ratio: 16 / 9; border-radius: 12px; }
+
+/* one band of light over the whole card; only transform moves, so it stays smooth */
+.skeleton { position: relative; overflow: hidden; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 20%, light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)) 50%, transparent 80%);
+  animation: sk-sweep 1.5s ease-in-out infinite; }
+[dir="rtl"] .skeleton::after { animation-direction: reverse; }
+.load-swap[data-loaded="true"] .skeleton::after { animation: none; }
+@keyframes sk-sweep { to { transform: translateX(100%); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .skeleton .bar { animation: none; }
+  .skeleton::after { display: none; }                 /* still grey shapes, no sweep */
   .load-swap > * { filter: none !important; }
 }
 ```
 
-Make the skeleton match the real layout (same line count, same image ratio) so the swap does not shift anything. Set `aria-busy="true"` on the region while loading.
+```js
+// "pending" holds the space but shows nothing for 300 ms, so fast loads never flash a skeleton
+async function loadInto(box, getContent, render) {
+  box.dataset.loaded = 'pending';
+  box.setAttribute('aria-busy', 'true');
+  const show = setTimeout(() => { box.dataset.loaded = 'false'; }, 300);
+  try { render(box.querySelector('.content'), await getContent()); }
+  finally { clearTimeout(show); }
+  box.dataset.loaded = 'true';
+  box.setAttribute('aria-busy', 'false');
+}
+```
+
+If the load fails, replace the skeleton with a short message and a Try again button; never leave it shimmering. To check rule 3, note the height of the box before and after the swap, or watch Layout Shift in the browser's performance panel: it should be 0. Text that can run to any length needs a line clamp, or a skeleton with the most common number of lines.
+
+```swift
+// SwiftUI: the real view drawn as grey shapes, so it can't drift from the layout
+PostCard(post: post ?? .sample)
+  .redacted(reason: post == nil ? .placeholder : [])
+  .allowsHitTesting(post != nil)
+  .accessibilityHidden(post == nil)            // VoiceOver skips the sample text
+  .animation(.easeOut(duration: 0.3), value: post == nil)
+```
+
+```kotlin
+// Jetpack Compose: one band across the card, drawn over the grey shapes
+val x by rememberInfiniteTransition(label = "sk").animateFloat(-1f, 1f,
+  infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing)), label = "x")
+Column(Modifier.clip(RoundedCornerShape(16.dp)).drawWithContent {
+  drawContent()
+  translate(left = x * size.width) {
+    drawRect(Brush.horizontalGradient(0.2f to Color.Transparent, 0.5f to Color.White.copy(alpha = 0.6f), 0.8f to Color.Transparent))
+  }
+}) { PostPlaceholder() }
+```
 
 ## List rows that cascade in
 
@@ -345,4 +419,5 @@ Run the cascade on the first load and when a whole new set arrives (a new filter
 - **Pill alerts:** place the pill below the top safe area, never over the notch or Dynamic Island. On iPad and large screens, a pill at the top centre of the window still works; keep it to the width of its message rather than the window.
 - **Card expand on tablets:** in a two-pane layout (list beside detail), don't zoom the card full-screen; highlight the selected card and cross-fade the detail pane instead.
 - **Tooltips don't exist on touch.** Label icon buttons with visible text or an accessibility label; a long press can show the name (SwiftUI `.help()` shows on iPad pointer hover; Compose `TooltipBox` opens on long press). On iPad with a trackpad, the same first-waits, next-is-instant rule applies.
+- **Skeletons on phones and tablets:** fill the first screen and no more (three or four feed cards on a phone), with the same columns the tablet layout will have. Keep the header and tab bar real and usable while the content loads.
 - **List cascade:** count the 6 to 8 row cap from the rows that fit on screen, which is fewer on a phone. Rows that load later while scrolling just fade in, without the stagger. Native lists can stagger with a per-row delay (SwiftUI `.animation(.easeOut.delay(Double(index) * 0.07), value: loaded)`).

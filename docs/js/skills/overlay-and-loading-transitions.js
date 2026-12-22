@@ -1,13 +1,16 @@
 /* overlay-and-loading-transitions: expand, grow from trigger, tooltips, toasts, island, skeleton, cascade */
 {
 const { $, $$, restart, reduce, icon, toast, wait } = DD;
+// One post card and its matching skeleton, shared by the three skeleton demos
+const realPost = `<div class="sk-post sk-real"><span class="av"></span><b>Rosa Delgado</b><div class="txt"><span>First swim of the year.</span><span>Colder than it looks!</span></div><span class="pic"></span></div>`;
+const ghostPost = `<div class="sk-post sk-ghost" aria-hidden="true"><span class="av"></span><i style="width:55%"></i><div class="txt"><i></i><i style="width:60%"></i></div><span class="pic"></span></div>`;
 
 DD.skill({
   slug: 'overlay-and-loading-transitions',
   name: 'Overlay and loading transitions',
   group: 'Overlays and loading',
   tagline: 'Cards that open into detail, menus that grow from their button.',
-  blurb: 'Things that appear on top should come from somewhere: a card grows into its detail view, a menu grows out of its trigger and shrinks back into it, an alert grows out of a pill. Loading states cross-fade into content.',
+  blurb: 'Things that appear on top should come from somewhere: a card grows into its detail view, a menu grows out of its trigger and shrinks back into it, an alert grows out of a pill. Loading states show the shape of what is coming, then cross-fade into it.',
   css: `
   .ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; position: relative; min-height: 220px; }
   .ov-card { border: 0; border-radius: 16px; padding: 12px; text-align: left; cursor: pointer; color: white; font-weight: 600; display: grid; align-content: end; min-height: 100px; background: var(--c); }
@@ -38,21 +41,39 @@ DD.skill({
   .island-content small { display: block; opacity: .7; font-size: 13px; }
   .island[data-open="true"] .island-content { opacity: 1; filter: none; transition-delay: 180ms; }
   .island-stage .btn { position: absolute; bottom: 14px; left: 50%; translate: -50% 0; }
-  .load-swap { display: grid; width: 100%; max-width: 300px; }
-  .load-swap > * { grid-area: 1 / 1; transition: opacity 300ms var(--ease-out), filter 300ms var(--ease-out); }
-  .load-swap[data-loaded="false"] .content, .load-swap[data-loaded="true"] .skeleton { opacity: 0; filter: blur(6px); pointer-events: none; }
-  .skeleton, .content { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; background: var(--surface); border-radius: 16px; padding: 14px; }
-  .skeleton .av { width: 56px; height: 56px; border-radius: 50%; background: var(--line); animation: pulse 1.4s ease-in-out infinite; }
-  .skeleton .bar { height: 12px; border-radius: 6px; background: var(--line); animation: pulse 1.4s ease-in-out infinite; margin: 6px 0; }
-  @keyframes pulse { 50% { opacity: 0.5; } }
-  .content .av { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, oklch(75% .12 40), oklch(60% .15 10)); }
-  .content b { display: block; } .content span { font-size: 14px; color: var(--ink-2); }
+  .load-swap { display: grid; width: 100%; max-width: 300px; text-align: left; }
+  .load-swap > * { grid-area: 1 / 1; min-width: 0; transition: opacity 300ms var(--ease-out), filter 300ms var(--ease-out); }
+  .load-swap[data-loaded="false"] .sk-real, .load-swap[data-loaded="true"] .sk-ghost { opacity: 0; filter: blur(6px); pointer-events: none; }
+  .sk-post { display: grid; grid-template-columns: 40px 1fr; column-gap: 10px; align-content: start; align-items: center; background: var(--surface); border-radius: 16px; padding: 12px; font-size: 14px; line-height: 20px; }
+  .sk-post > * { min-width: 0; }
+  .sk-post .av { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, oklch(75% .12 40), oklch(60% .15 10)); }
+  .sk-post .txt { display: grid; grid-column: 1 / -1; margin: 8px 0; color: var(--ink-2); }
+  .sk-post .txt span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sk-post .pic { grid-column: 1 / -1; aspect-ratio: 16 / 9; border-radius: 10px; background: linear-gradient(160deg, oklch(80% .09 230), oklch(62% .11 150)); }
+  .sk-ghost { position: relative; overflow: hidden; align-self: start; }
+  .sk-ghost .av, .sk-ghost .pic, .sk-ghost i { background: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .12)); }
+  .sk-ghost i { display: block; height: 10px; margin: 5px 0; border-radius: 99px; }
+  .sk-ghost::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); animation: sk-sweep 1.5s ease-in-out infinite;
+    background: linear-gradient(90deg, transparent 20%, light-dark(rgb(255 255 255 / .75), rgb(255 255 255 / .1)) 50%, transparent 80%); }
+  .sk-ghost[data-dir="rtl"]::after { animation-direction: reverse; }
+  .load-swap[data-loaded="true"] .sk-ghost::after { animation: none; }
+  @keyframes sk-sweep { to { transform: translateX(100%); } }
+  .sk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 420px; }
+  .sk-pair > div { display: grid; gap: 8px; justify-items: center; align-content: start; min-width: 0; }
+  .sk-spin { display: grid; place-items: center; background: var(--surface); border-radius: 16px; }
+  .sk-spin::before { content: ""; width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--ink-2); animation: sk-turn 800ms linear infinite; }
+  .load-swap[data-loaded="true"] .sk-spin { opacity: 0; } .load-swap[data-loaded="true"] .sk-spin::before { animation: none; }
+  @keyframes sk-turn { to { transform: rotate(1turn); } }
+  .sk-jump { width: 100%; max-width: 300px; min-height: 350px; display: grid; align-content: start; gap: 8px; }
+  .sk-jump .sk-next { background: var(--surface); border-radius: 12px; padding: 10px 12px; font-size: 14px; text-align: left; }
+  .sk-jump[data-kind="generic"] .load-swap[data-loaded="false"] .sk-real { display: none; }
+  .sk-shift { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; min-height: 20px; margin: 0; } .sk-shift.bad { color: var(--danger); } .sk-shift.ok { color: var(--success); }
   .cascade { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; max-width: 300px; }
   .cascade > li { background: var(--surface); border-radius: 12px; padding: 12px 14px; font-size: 14px; display: flex; justify-content: space-between; animation: row-in 300ms var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 7) * 70ms); }
   .cascade > li span:last-child { color: var(--ink-2); font-variant-numeric: tabular-nums; }
   @keyframes row-in { from { opacity: 0; transform: translateY(8px); } }
   @media (prefers-reduced-motion: reduce) {
-    .island { transition-duration: 1ms; } .island-content { filter: none; } .skeleton .bar, .skeleton .av { animation: none; } .load-swap > * { filter: none !important; }
+    .island { transition-duration: 1ms; } .island-content { filter: none; } .sk-ghost::after { display: none; } .sk-spin::before { animation-duration: 2.4s; } .load-swap > * { filter: none !important; }
     .cascade > li { animation: row-fade 150ms linear both; animation-delay: 0ms; } @keyframes row-fade { from { opacity: 0; } }
   }`,
   demos: [
@@ -129,13 +150,45 @@ DD.skill({
       },
     },
     {
-      t: 'Skeleton to content',
-      n: 'The real content sits in the same grid cell as the skeleton, so it <b>cross-fades through a blur</b> without any layout jump.',
-      h: `<div class="stack-v"><div class="load-swap" data-loaded="false"><div class="skeleton" aria-hidden="true"><span class="av"></span><div><div class="bar" style="width:60%"></div><div class="bar"></div></div></div><div class="content"><span class="av"></span><div><b>Rosa Delgado</b><span>Product designer · Lisbon</span></div></div></div><button class="btn quiet small" type="button">Reload</button></div>`,
+      t: 'Spinner or skeleton, same wait',
+      n: 'Both cards load in <b>1.8 seconds</b>. The spinner says "wait"; the skeleton shows what is coming, so the same wait feels shorter.',
+      h: `<div class="stack-v"><div class="sk-pair"><div><span class="lab">Spinner</span><div class="load-swap" data-loaded="false"><div class="sk-spin" aria-hidden="true"></div>${realPost}</div></div><div><span class="lab">Skeleton</span><div class="load-swap" data-loaded="false">${ghostPost}${realPost}</div></div></div><button class="btn quiet small" type="button">Load again</button></div>`,
       i(el) {
-        const sw = $(el, '.load-swap');
-        const load = async () => { sw.dataset.loaded = 'false'; await wait(1400); sw.dataset.loaded = 'true'; };
+        const boxes = $$(el, '.load-swap'); let run = 0;
+        const load = async () => { const r = ++run; boxes.forEach(b => b.dataset.loaded = 'false'); await wait(1800); if (r === run) boxes.forEach(b => b.dataset.loaded = 'true'); };
         load(); $(el, '.btn').onclick = load;
+      },
+    },
+    {
+      t: 'Shimmer in reading direction',
+      n: 'One band of light crosses the <b>whole card</b> from left to right, the way you read. Reverse it and the card looks like it is going backwards.',
+      h: `<div class="stack-v"><div class="load-swap" data-loaded="false">${ghostPost}</div><span class="seg-slot"></span></div>`,
+      i(el) {
+        const g = $(el, '.sk-ghost');
+        $(el, '.seg-slot').replaceWith(DD.seg([['ltr', 'Left to right'], ['rtl', 'Right to left']], 'ltr', v => { g.dataset.dir = v; }, 'Shimmer direction'));
+      },
+    },
+    {
+      t: 'Skeleton that matches, so nothing jumps',
+      n: 'Circle for the photo, short bar for the name, long bars for text, a block for the picture. Each lands in its own slot, so the row below moves <b>0 px</b>. Try three generic bars and watch it get shoved down.',
+      h: `<div class="stack-v"><div class="sk-jump" data-kind="match"><div class="load-swap" data-loaded="false">${realPost}</div><div class="sk-next">Next post</div><p class="sk-shift" role="status"></p></div><span class="seg-slot"></span><button class="btn quiet small" type="button">Load again</button></div>`,
+      i(el) {
+        const wrap = $(el, '.sk-jump'), sw = $(el, '.load-swap'), next = $(el, '.sk-next'), out = $(el, '.sk-shift');
+        const bars = `<div class="sk-post sk-ghost" aria-hidden="true" style="display:block"><i></i><i></i><i></i></div>`;
+        let run = 0;
+        const load = async () => {
+          const r = ++run;
+          $(sw, '.sk-ghost')?.remove();
+          sw.insertAdjacentHTML('afterbegin', wrap.dataset.kind === 'match' ? ghostPost : bars);
+          sw.dataset.loaded = 'false'; out.textContent = ''; out.className = 'sk-shift';
+          await wait(1500); if (r !== run) return;
+          const before = next.offsetTop;
+          sw.dataset.loaded = 'true';
+          const moved = Math.abs(next.offsetTop - before);
+          out.textContent = `Next post moved ${moved} px`; out.classList.add(moved ? 'bad' : 'ok');
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg([['match', 'Matching shapes'], ['generic', 'Generic bars']], 'match', v => { wrap.dataset.kind = v; load(); }, 'Skeleton'));
+        $(el, '.btn').onclick = load; load();
       },
     },
     {
