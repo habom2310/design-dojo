@@ -153,7 +153,7 @@ Spring equivalent in Motion (Framer Motion): `{ type: "spring", stiffness: 300, 
 
 - Fading out and then fading in leaves a **blank beat**, and people read it as a flicker.
 - Both states share one spot and cross over for most of the time.
-- In React, `mode="wait"` causes that gap. **`popLayout`** lets the new element take its place right away.
+- In React, `mode="wait"` causes that gap. `popLayout` lets the new element take its place right away.
 
 **Do**
 

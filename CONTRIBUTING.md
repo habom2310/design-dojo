@@ -40,7 +40,7 @@ Good to know:
 - Everything has to work by touch. Show what replaces hover on a phone.
 - Don't write totals or version numbers by hand on the site: it counts the demos itself, and publishing takes care of caching. `docs/data/` is generated and not committed.
 - To change a pattern, edit all the places that mention it. To rename one, rename it in all four.
-- A skill without a `references/web.md` hasn't moved to this format yet. Add to it the old way (a numbered section with code, and a demo) and it will be moved.
+- A rule with nothing to show, like matching icon strokes to text, can go in without a hook and a demo. The site skips it, and Claude still reads it.
 
 ## Platforms: web, mobile and tablet
 
@@ -119,5 +119,5 @@ Likely future skills: `page-and-route-transitions` (including app navigation tra
 
 ## 4. Register
 
-- Add or update the skill's row in the README **Skill catalog**, under its topic, with what it's for and a "Try asking" example. A new topic gets its own heading.
+- A new skill gets a row in the README **Skill catalog**, under its topic: one short line, one "Try asking" example and the link to its demos. Change a row only when the line no longer fits.
 - Bump `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (new skill: minor; edits: patch).
