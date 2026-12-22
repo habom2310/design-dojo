@@ -43,7 +43,8 @@ DD.skill({
   .sl-kpi small { display: block; font-size: 12px; color: var(--ink-2); }
   .sl-kpi strong { display: block; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; margin-block: 6px 4px; font-variant-numeric: tabular-nums; }
   [data-v=wrap] .sl-kpi strong { font-size: 48px; }
-  [data-v=line] .sl-kpi strong { font-size: 28px; white-space: nowrap; }
+  .sl-kpi { container-type: inline-size; }
+  [data-v=line] .sl-kpi strong { font-size: clamp(18px, 24cqi, 28px); white-space: nowrap; }
 
   .sl-touch { --h: 28px; --g: 4px; padding: 8px 12px; cursor: default; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .sl-touch[data-v=thumb] { --h: 44px; --g: 8px; }
@@ -87,7 +88,7 @@ DD.skill({
     {
       key: 'thumb-targets', f: 'buttons',
       t: '44px for thumbs, dense for a mouse',
-      n: 'Tap Edit or Share quickly at both sizes. At <b>28 px</b> a thumb lands between them; at <b>44 px</b> it doesn\'t. It starts on the size that suits what you\'re using now.',
+      n: 'Tap Edit or Share quickly at both sizes. At <b>28 px</b> a thumb easily hits the wrong one or the gap; at <b>44 px</b> there\'s room to be a little off. It starts on the size that suits what you\'re using now.',
       h: `<div class="stack-v">${slot}<div class="sl-phone"><div class="sl-touch">${['Oak desk', 'Reading lamp', 'Wool rug'].map(t => `<div class="sl-line"><span>${t}</span><button type="button">Edit</button><button type="button">Share</button></div>`).join('')}</div><i class="sl-thumb"></i></div><p class="sl-say" role="status"></p></div>`,
       i(el) {
         const coarse = matchMedia('(pointer: coarse)').matches;
