@@ -37,6 +37,15 @@ DD.skill({
   .vp-zero { display: grid; gap: 10px; font-family: "DD Inter Full", "Inter", var(--font); font-size: 22px; font-weight: 500; }
   .vp-zero div { display: grid; gap: 2px; } .vp-zero small { font: 500 11px/1 var(--font); color: var(--ink-2); }
   .vp-zero .on { font-feature-settings: "zero" 1; }
+  .vp-wt { width: 100%; max-width: 330px; background: var(--surface); border-radius: 16px; padding: 12px; display: grid; gap: 10px; }
+  .vp-wt nav { display: grid; gap: 2px; background: var(--surface-2); border-radius: 10px; padding: 6px; }
+  .vp-wt nav span { font-size: 13px; padding: 5px 8px; border-radius: 6px; color: var(--ink-2); }
+  .vp-wt nav span.on { background: var(--accent-soft); color: var(--ink); }
+  .vp-wt > div > * { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; }
+  .vp-wt h4 { font-size: 25px; line-height: 1.2; } .vp-wt h5 { font-size: 20px; line-height: 1.2; margin-top: 4px; } .vp-wt p { font-size: 14px; line-height: 1.5; }
+  .vp-wt code.w { font: 500 11px/1 var(--mono); color: var(--ink-2); background: var(--surface-2); border-radius: 6px; padding: 3px 5px; flex: none; }
+  .vp-wt pre { margin: 0; font: 400 12px/1.4 var(--mono); background: var(--surface-2); border-radius: 8px; padding: 8px; }
+  .vp-wt [data-w] { transition: font-weight 200ms; }
   .vp-thin { display: grid; gap: 14px; width: 100%; max-width: 300px; }
   .vp-thin p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
   .vp-thin small { display: block; font-size: 11px; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
@@ -116,6 +125,16 @@ DD.skill({
       n: 'Light weights vanish at 12 px, especially on dark screens. Below 14 px stay at <b>regular weight or heavier</b>.',
       h: `<div class="vp-thin"><div><small>Weight 300 at 12px</small><p style="font-weight:300">Your trial ends on 4 January. We'll remind you three days before.</p></div><div><small>Weight 450 at 12px</small><p style="font-weight:450">Your trial ends on 4 January. We'll remind you three days before.</p></div></div>`,
       i() {},
+    },
+    {
+      t: 'Two weights',
+      n: 'Mixing 500, 700, 800 and 900 makes every line shout. <b>400 for reading, 600 for emphasis</b> keeps the hierarchy, because size already does most of the work.',
+      h: `<div class="stack-v"><div class="vp-wt"><nav><span data-w="400,400">Introduction</span><span class="on" data-w="800,600">Getting started</span><span data-w="500,400">Components</span><span data-w="500,400">Theming</span></nav><div><h4><span data-w="900,600">Getting started</span><code class="w"></code></h4><h5><span data-w="700,600">Install</span><code class="w"></code></h5><p><span data-w="400,400">Add the package, then wrap your app in the provider.</span><code class="w"></code></p></div><pre>$ npm install stackbook</pre></div><span class="seg-slot"></span></div>`,
+      i(el) {
+        const set = v => $$(el, '[data-w]').forEach(n => { const w = n.dataset.w.split(',')[v === 'two' ? 1 : 0]; n.style.fontWeight = w; const tag = n.nextElementSibling; if (tag && tag.tagName === 'CODE') tag.textContent = w; });
+        $(el, '.seg-slot').replaceWith(DD.seg([['mix', 'Five weights'], ['two', '400 + 600']], 'two', set, 'Weights'));
+        set('two');
+      },
     },
     {
       t: 'Optical centre for the play icon',

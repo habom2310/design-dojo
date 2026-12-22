@@ -1,4 +1,4 @@
-/* typography: scale, line height by size, typeface mood, UI font comparison, tabular numbers */
+/* typography: scale, one ratio for app screens, line height by size, typeface mood, UI font comparison, tabular numbers */
 {
 const { $, $$ } = DD;
 const FONTS = [
@@ -7,6 +7,14 @@ const FONTS = [
   ['IBM Plex Sans', 'More character, dense data', 8],
   ['Manrope', 'Rounder, friendlier', 16],
   ['Satoshi', 'Geometric, premium', 12],
+];
+const RATIO_LINES = [
+  ['Essay · 6 min read', 15, 13, 400, 'muted'],
+  ['Why small teams ship faster', 23, 31, 600, ''],
+  ['Less process, more momentum.', 22, 20, 400, 'muted'],
+  ['Fewer handoffs', 17, 20, 600, ''],
+  ['A team of four can hold the whole product in their heads. Nobody waits on a ticket to move.', 14, 16, 400, ''],
+  ['By Ana Costa', 13, 13, 400, 'muted'],
 ];
 const ROWS = [['Northwind', '$11,111.11'], ['Acme Ltd', '$68,909.80'], ['Globex', '$88,048.60'], ['Initech', '$1,717.17']];
 
@@ -21,6 +29,13 @@ DD.skill({
   .ty-scale div { display: grid; grid-template-columns: 52px 1fr; align-items: baseline; gap: 10px; }
   .ty-scale code { font: 500 11px/1 var(--mono); color: var(--ink-2); }
   .ty-scale span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+  .ty-ratio { width: 100%; max-width: 340px; background: var(--surface); border-radius: 16px; padding: 16px; display: grid; gap: 8px; }
+  .ty-ratio > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 10px; }
+  .ty-ratio span { transition: font-size 250ms; letter-spacing: -0.01em; }
+  .ty-ratio code { font: 500 11px/1 var(--mono); color: var(--ink-2); background: var(--surface-2); border-radius: 6px; padding: 3px 5px; }
+  .ty-ratio .muted { color: var(--ink-2); }
+  .ty-steps { font: 500 12px/1.4 var(--mono); color: var(--ink-2); text-align: center; margin: 0; }
+  .ty-steps b { color: var(--accent); }
   .ty-lh { width: 100%; max-width: 330px; }
   .ty-lh h4 { margin: 0 0 10px; font-size: 34px; letter-spacing: -0.02em; font-weight: 700; transition: line-height 250ms; }
   .ty-lh h5 { margin: 0 0 6px; font-size: 22px; font-weight: 600; transition: line-height 250ms; }
@@ -57,6 +72,23 @@ DD.skill({
       n: 'Start at 16 px and multiply by <b>1.5</b> for each step up (24, 36, 54) and divide by 1.2 going down (13, 11). Six sizes cover a whole product.',
       h: `<div class="ty-scale">${[[54, 700, 'Display'], [36, 700, 'Headline'], [24, 600, 'Subheading'], [16, 400, 'Body text reads here'], [13, 500, 'Meta and captions'], [11, 500, 'TINY LABELS']].map(([s, w, t]) => `<div><code>${s}px</code><span style="font-size:${s}px;font-weight:${w};line-height:1.1">${t}</span></div>`).join('')}</div>`,
       i() {},
+    },
+    {
+      t: 'One ratio, five sizes',
+      n: 'Guessed sizes give six levels a pixel or two apart. For app screens multiply 16 by <b>1.25</b> (20, 25, 31, 39), divide once for 13, and keep a screen to five sizes at most.',
+      h: `<div class="stack-v"><div class="ty-ratio">${RATIO_LINES.map(([txt, g, r, w, c]) => `<div><span class="${c}" data-g="${g}" data-r="${r}" style="font-weight:${w};line-height:1.2">${txt}</span><code></code></div>`).join('')}</div><p class="ty-steps"></p><span class="seg-slot"></span></div>`,
+      i(el) {
+        const card = $(el, '.ty-ratio'), steps = $(el, '.ty-steps');
+        const set = v => {
+          const used = new Set();
+          $$(card, 'span').forEach(sp => { const px = +sp.dataset[v === 'ratio' ? 'r' : 'g']; used.add(px); sp.style.fontSize = px + 'px'; sp.nextElementSibling.textContent = px + 'px'; });
+          steps.innerHTML = v === 'ratio'
+            ? [13, 16, 20, 25, 31, 39].map(n => used.has(n) ? `<b>${n}</b>` : n).join(' · ') + `<br>×1.25 · ${used.size} sizes`
+            : [...used].sort((a, b) => a - b).join(' · ') + `<br>guessed · ${used.size} sizes`;
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg([['guess', 'Guessed'], ['ratio', '×1.25']], 'ratio', set, 'Scale'));
+        set('ratio');
+      },
     },
     {
       t: 'Bigger text, tighter line height',

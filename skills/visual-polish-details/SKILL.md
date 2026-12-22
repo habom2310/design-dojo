@@ -1,6 +1,6 @@
 ---
 name: visual-polish-details
-description: Static layout and typography rules that make web pages and iOS/Android screens look finished - concentric border radius, squircle corners, icon stroke matched to text, optical centring, tight tracking on big type, no lonely last word in headlines (orphans; text-wrap balance and pretty), frosted glass bars, masked scroller edges, 100svh heroes, safe areas, product shots on tint, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, 44px hit areas around small icons, slashed zeros, no thin small text. Use when polishing layout, alignment, icons, headings, line breaks, tab bars, buttons or app screens. Not about font sizes, type scale or line height (see typography), colour (see color-and-palettes), animation, or composing a whole hero (see landing-page-sections).
+description: Static layout and typography rules that make web pages and iOS/Android screens look finished - concentric border radius, squircle corners, icon stroke matched to text, optical centring, tight tracking on big type, no lonely last word in headlines (orphans; text-wrap balance and pretty), frosted glass bars, masked scroller edges, 100svh heroes, safe areas, product shots on tint, fewer alignment edges, highlights that stick out, hanging quotes, one-line button labels, 44px hit areas around small icons, slashed zeros, two font weights (400 and 600), no thin small text. Use when polishing layout, alignment, icons, headings, line breaks, tab bars, buttons or app screens. Not about font sizes, type scale or line height (see typography), colour (see color-and-palettes), animation, or composing a whole hero (see landing-page-sections).
 ---
 
 # Visual polish details
@@ -184,11 +184,33 @@ code, pre, kbd, .mono, .order-id, .api-key {
 
 Only works if the font has the `zero` feature (most code fonts, Inter, IBM Plex, JetBrains Mono do). Pair it with `tabular-nums` so digits line up in tables.
 
-## 11. No thin, small text
+## 11. Two weights, and no thin small text
 
-**Looks like:** small labels ("Free shipping", captions, footnotes) that stay crisp. Light or thin weights almost disappear at small sizes, especially on low-resolution screens or busy backgrounds.
+**Looks like:** a docs page (sidebar, "Getting started" title, an "Install" subheading, a paragraph, a code line). Set in 400, 700 and 900, every line shouts and the active sidebar item fights the title. Set in just 400 and 600, it reads calm and the levels still show, because size already separates them.
 
-**Rule of thumb:** below about 16px, use weight 400 or more; keep weights 100–300 for large display text only (roughly 32px and up).
+**Rule of thumb:** a UI needs two weights. **400 (regular)** for anything people read, **600 (semibold)** for anything that should stand out: headings, labels, the active nav item, button text, key numbers. Let the type scale (see `typography`) carry the levels and use weight only to mark emphasis. Skip 700 to 900 on top of big sizes; a 31px heading at 600 is already heavy. Fewer weights also means fewer font files to load.
+
+```css
+:root { --weight-regular: 400; --weight-strong: 600; }
+body { font-weight: var(--weight-regular); }
+h1, h2, h3, th, button, .label, .nav [aria-current="page"] { font-weight: var(--weight-strong); }
+```
+
+```swift
+Text("Install").font(.title3.weight(.semibold))       // SwiftUI: .regular and .semibold only
+```
+
+```kotlin
+TextStyle(fontWeight = FontWeight.SemiBold)            // Compose: FontWeight.Normal and SemiBold only
+```
+
+```dart
+TextStyle(fontWeight: FontWeight.w600)                 // Flutter: w400 and w600 only
+```
+
+The two exceptions below are tuning, not extra levels.
+
+**Small text, never thin:** small labels ("Free shipping", captions, footnotes) should stay crisp. Light or thin weights almost disappear at small sizes, especially on low-resolution screens or busy backgrounds. Below about 16px, use weight 400 or more; keep weights 100–300 for large display text only (roughly 32px and up). With a variable font, nudging small text to 450 is a tuned regular, not a third weight.
 
 ```css
 body { font-weight: 400; }

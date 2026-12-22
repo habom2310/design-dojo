@@ -1,6 +1,6 @@
 ---
 name: typography
-description: Type rules for web and iOS, Android and Flutter apps - a type scale from one base size (16px body, ×1.5 up to 24 and 36, ÷1.2 down to 13 and 11), text styles per role, line height that tightens as text grows, a typeface that doesn't look AI-made (skip Geist, Space Grotesk, Bricolage), a UI font for dashboards and apps (Inter, Geist, IBM Plex Sans, Manrope, Satoshi, and their licences), and tabular numbers so columns line up. Use when choosing fonts, font sizes, a type ramp or text styles, fixing a flat hierarchy, setting line height or aligning numbers. Not for letter spacing, line breaks or weights (see visual-polish-details), or composing a hero (see landing-page-sections).
+description: Type rules for web and iOS, Android and Flutter apps - a type scale from one base size (16px body, ×1.5 up to 24 and 36, ÷1.2 down to 13 and 11, or one ×1.25 ratio for app screens: 16, 20, 25, 31, 39), five font sizes per screen at most, text styles per role, line height that tightens as text grows, a typeface that doesn't look AI-made (skip Geist, Space Grotesk, Bricolage), a UI font for dashboards and apps (Inter, Geist, IBM Plex Sans, Manrope, Satoshi, and their licences), and tabular numbers so columns line up. Use when choosing fonts, font sizes, a type ramp or text styles, fixing a flat hierarchy or too many font sizes, setting line height or aligning numbers. Not for letter spacing, line breaks or font weights (see visual-polish-details), or composing a hero (see landing-page-sections).
 ---
 
 # Typography
@@ -25,7 +25,7 @@ Most text looks off because the sizes were guessed one by one: 20, 18, 16, 15, 1
 
 The steps up are bigger than the steps down on purpose: headings need a clear jump to read as headings, while small text runs out of room fast (11px is already the floor for most UI). Need a bigger display size for a hero? Go one more step up: 36 × 1.5 = 54.
 
-Five sizes are the whole palette. When you want another level, change weight or colour at an existing size instead of adding a 15px or a 20px.
+Five sizes are the whole palette. When you want another level, change weight or colour at an existing size instead of adding a 15px or a 20px (two weights are enough; see `visual-polish-details`, section 11).
 
 ```css
 :root {
@@ -70,6 +70,35 @@ On small phones a 54px hero can be too wide; let only the top step shrink with t
 
 Accessibility: set sizes in `rem` (web), points with Dynamic Type (iOS) or `sp` (Android) so people's text size settings still work, and keep 11px for short labels only, never for sentences.
 
+### One ratio for app screens: ×1.25
+
+**Looks like:** an analytics card (a title, "Last 30 days", two KPI tiles, a weekly chart, a list of top products) where each size was picked on its own: 13, 14, 15, 17, 19, 22, 23. Seven sizes a pixel or two apart, so nothing reads as a level. Rebuilt on one ratio, the same card uses five sizes (13, 16, 20, 25, 31) and the KPI figures, card title, rows and labels each sit at an obvious step.
+
+**Rule of thumb:** the ×1.5 scale above suits pages with big headlines. Inside an app, a dashboard or a reading view its jumps are too big (24 to 36 leaves nothing in between for a card title). There, use **one ratio both ways: ×1.25**. Four multiplications from 16 give the whole upper scale, 16, 20, 25, 31, 39, and one division gives the small size, 16 ÷ 1.25 ≈ 13. Round to whole pixels and stop.
+
+| Ratio | Sizes from 16 | Fits |
+| --- | --- | --- |
+| 1.2 | 16, 19, 23, 28, 33 | very dense tools, small steps |
+| 1.25 | 16, 20, 25, 31, 39 | app screens, dashboards, articles |
+| 1.333 | 16, 21, 28, 38, 51 | marketing pages with some drama |
+| 1.5 | 16, 24, 36, 54 | landing pages and editorial heroes (the scale above) |
+
+Count the sizes on each screen: **five at most**. Six or seven means two of them are doing the same job, so merge the neighbours. Body text stays at 16; the ratio only decides the other steps. Use one scale per surface: the marketing site on ×1.5 and the app on ×1.25 is fine, two scales on one screen is not.
+
+```css
+:root {
+  --ratio: 1.25;
+  --text-sm:  calc(1rem / var(--ratio));            /* ~13px: labels, meta, captions */
+  --text-md:  1rem;                                 /* 16px: body, list rows */
+  --text-lg:  calc(var(--text-md) * var(--ratio));  /* 20px: card titles, section heads */
+  --text-xl:  calc(var(--text-lg) * var(--ratio));  /* 25px: screen title */
+  --text-2xl: calc(var(--text-xl) * var(--ratio));  /* ~31px: KPI figures, page title */
+  --text-3xl: calc(var(--text-2xl) * var(--ratio)); /* ~39px: the one big number */
+}
+```
+
+Browsers draw 31.25px without trouble; if a design tool or a native app wants whole numbers, write the rounded values (13, 16, 20, 25, 31, 39) instead of the formula. Changing `--ratio` in one place reshapes the whole scale, which makes it easy to try 1.2 against 1.25 on a real screen.
+
 ---
 
 ## 2. Bigger text, tighter line height
@@ -95,6 +124,8 @@ body         { font-size: var(--text-base); line-height: 1.6; }
 ```
 
 Very large display type (a hero at 54px and up) can go even tighter, about 1.0–1.05; see `landing-page-sections` section 5.
+
+On the ×1.25 scale, headings from 20 to 39px sit around **1.2** and body stays at 1.5 to 1.6. The mistake to avoid is one value for everything: at 1.5, a two-line 31px title has a gap between its lines almost as tall as a line of body text, and it reads as two separate lines.
 
 Accessibility: WCAG asks that body text still works when people raise line height to 1.5 or more, so don't fix heights on text boxes; let them grow.
 
@@ -256,6 +287,8 @@ const textTheme = TextTheme(
 
 Bundling the typeface from section 3: on iOS add the font files to the target and list them under `UIAppFonts` (Fonts provided by application) in Info.plist, then use the font's PostScript name in `Font.custom`; on Android put them in `res/font/` and build a `FontFamily(Font(R.font.switzer_regular), Font(R.font.switzer_semibold, FontWeight.SemiBold))`; in Flutter list them under `fonts:` in `pubspec.yaml` and set `fontFamily` on the theme. An app needs an app (embedding) licence, which foundries often sell separately from the web licence.
 
+On the ×1.25 scale, swap the sizes for 31, 25, 20, 16 and 13 and give the three heading styles a line height of 1.2.
+
 React Native takes `lineHeight` in points, not a ratio: multiply it yourself (`{ fontSize: 16, lineHeight: 26 }`).
 
 ---
@@ -266,5 +299,6 @@ React Native takes `lineHeight` in points, not a ratio: multiply it yourself (`{
 - **Smallest size:** don't go below 11 pt on iOS or 11 sp on Android, and use those only for short labels.
 - **Text size settings:** tie every style to Dynamic Type (`relativeTo:`) or `sp` so the whole scale grows together; at the largest settings, let headings wrap rather than shrink.
 - **Phones:** the top step is the one to rein in on narrow screens (clamp it, or use 36 instead of 54 for the main title).
+- **App screens:** the ×1.25 scale (section 1) is the safer default inside an app: its steps stay small, so a 31 or 39px title fits a 375pt-wide phone without clamping.
 - **Typeface in apps:** the system font (SF Pro, Roboto) is the safe default for dense app UI and settings screens; a chosen face from section 3 earns its place in headings, onboarding and brand moments first. If you use it for body text too, check it at the largest text size setting.
 - **Tablets:** keep the same scale; give body text a readable line length (45 to 75 characters; see `layout-and-spacing`, section 4) instead of making the text bigger.
