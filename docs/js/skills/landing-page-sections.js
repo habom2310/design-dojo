@@ -132,7 +132,7 @@ DD.skill({
     {
       key: 'outcome-headline', f: 'pages',
       t: 'Say the outcome, and for whom',
-      n: 'Switch between the two, then tap <b>Strike the filler</b> on the first one: cross out every word that would fit any product and see what is left. The second says what you end up with, and who it is for.',
+      n: 'Tell people what they end up with, in words only your product could use. Tap <b>Strike the filler</b> to cross out every word that would fit any product, then switch to <b>Outcome</b>.',
       h: `<div class="stack-v"><div class="lp-pg"><div class="slop" data-s="filler"></div><div data-s="outcome" hidden><h4>Send the quote before you leave the job.</h4><p>Quoting for plumbers and electricians, from your phone.</p><span class="cta">Start free</span><small>No card needed. Cancel any time.</small></div></div><div class="ctl-row"><span class="seg-slot"></span><button class="btn quiet small strike" type="button" aria-pressed="false">Strike the filler</button></div></div>`,
       i(el) {
         const slop = $(el, '[data-s=filler]'), strike = $(el, '.strike');
@@ -150,8 +150,8 @@ DD.skill({
     {
       key: 'one-real-quote', f: 'pages',
       t: 'One real quote beats a big number',
-      n: 'Switch to <b>One quote</b> and tap Name, Role and Result to find the three parts that make it checkable. This customer is an example: on a real page, only use words a real customer said and agreed to share.',
-      h: `<div class="stack-v"><div class="lp-pg"><div class="slop" data-s="count"><p>Trusted by <b>10,000+</b> happy users worldwide</p><div class="lp-logos" aria-hidden="true"><span>Nimbly</span><span>ACORN</span><span>vertex</span><span>Loopo</span><span>Brightly</span></div></div><div data-s="quote" hidden><blockquote>Quotes went from <mark data-p="result">two evenings a week to 20 minutes</mark>. I send them from the van.</blockquote><div class="lp-by"><i aria-hidden="true">RO</i><span><b data-p="name">Rhea Osman</b><br><span data-p="role">Owner, Osman Plumbing</span></span></div><div class="lp-parts" role="group" aria-label="Parts of the quote"><button type="button" data-k="name" aria-pressed="false">Name</button><button type="button" data-k="role" aria-pressed="false">Role</button><button type="button" data-k="result" aria-pressed="false">Result</button></div></div></div><div class="ctl-row"><span class="seg-slot"></span></div></div>`,
+      n: 'A name, a role and a result are easier to believe than ten thousand users. Switch to <b>One quote</b> and tap each part to find it. This customer is an example: on a real page, only use words a real customer said and agreed to share.',
+      h: `<div class="stack-v"><div class="lp-pg"><div class="slop" data-s="count"><p>Trusted by <b>10,000+</b> happy users worldwide</p><div class="lp-logos" aria-hidden="true"><span>Nimbly</span><span>ACORN</span><span>vertex</span><span>Loopo</span></div></div><div data-s="quote" hidden><blockquote>Quotes went from <mark data-p="result">two evenings a week to 20 minutes</mark>. I send them from the van.</blockquote><div class="lp-by"><i aria-hidden="true">RO</i><span><b data-p="name">Rhea Osman</b><br><span data-p="role">Owner, Osman Plumbing</span></span></div><div class="lp-parts" role="group" aria-label="Parts of the quote"><button type="button" data-k="name" aria-pressed="false">Name</button><button type="button" data-k="role" aria-pressed="false">Role</button><button type="button" data-k="result" aria-pressed="false">Result</button></div></div></div><div class="ctl-row"><span class="seg-slot"></span></div></div>`,
       i(el) {
         $(el, '.lp-parts').onclick = e => {
           const b = e.target.closest('button'); if (!b) return;

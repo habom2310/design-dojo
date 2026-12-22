@@ -264,7 +264,7 @@ Native apps: the same two lines head a welcome screen and the first line of the 
 
 ## 12. One real quote beats a big number
 
-**Looks like:** "Trusted by 10,000+ users" over a row of five grey logos is replaced by one sentence from a customer, with their name, their job and a figure in it.
+**Looks like:** "Trusted by 10,000+ users" over a row of grey logos is replaced by one sentence from a customer, with their name, their job and a figure in it.
 
 **Rule of thumb:** proof is something a visitor could check. A round user count and unnamed logos can't be, so they read as filler. One quote needs three things: a **name**, a **role and company**, and a **result with a unit** (hours, days, money, a count). "Great tool, love it" has none.
 
