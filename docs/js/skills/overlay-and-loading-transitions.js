@@ -64,7 +64,7 @@ DD.skill({
   .sk-spin::before { content: ""; width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--ink-2); animation: sk-turn 800ms linear infinite; }
   .load-swap[data-loaded="true"] .sk-spin { opacity: 0; } .load-swap[data-loaded="true"] .sk-spin::before { animation: none; }
   @keyframes sk-turn { to { transform: rotate(1turn); } }
-  .sk-jump { width: 100%; max-width: 300px; min-height: 350px; display: grid; align-content: start; gap: 8px; }
+  .sk-jump { width: 100%; max-width: 300px; min-height: 372px; display: grid; align-content: start; gap: 8px; }
   .sk-jump .sk-next { background: var(--surface); border-radius: 12px; padding: 10px 12px; font-size: 14px; text-align: left; }
   .sk-jump[data-kind="generic"] .load-swap[data-loaded="false"] .sk-real { display: none; }
   .sk-shift { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; min-height: 20px; margin: 0; } .sk-shift.bad { color: var(--danger); } .sk-shift.ok { color: var(--success); }

@@ -228,12 +228,12 @@ DD.skill({
     {
       t: 'Instant like that rolls back',
       n: 'The heart fills and the count moves <b>on the tap</b>, while the save takes 1.2 seconds behind it. Switch to a failing server: it quietly goes back to the last saved state and says why.',
-      h: `<div class="stack-v"><button class="op-like" type="button" aria-pressed="false" aria-label="Like"><span class="heart">${icon.heart}</span><span class="count">128</span></button><p class="op-server" role="status">Tap the heart</p><span class="seg-slot"></span></div>`,
+      h: `<div class="stack-v"><button class="op-like" type="button" aria-pressed="false" aria-label="Like, 128 so far"><span class="heart">${icon.heart}</span><span class="count">128</span></button><p class="op-server" role="status">Tap the heart</p><span class="seg-slot"></span></div>`,
       i(el) {
         const button = $(el, '.op-like'), count = $(el, '.count'), server = $(el, '.op-server');
         let fails = false, saved = { on: false, n: 128 }, shown = saved, sending = false;
         const say = (s, t) => { server.dataset.s = s; server.textContent = t; };
-        const paint = () => { button.setAttribute('aria-pressed', String(shown.on)); count.textContent = shown.n; };
+        const paint = () => { button.setAttribute('aria-pressed', String(shown.on)); button.setAttribute('aria-label', `Like, ${shown.n} so far`); count.textContent = shown.n; };
         const save = () => new Promise((ok, no) => setTimeout(fails ? no : ok, 1200));
         const sync = async () => {
           if (sending) return;

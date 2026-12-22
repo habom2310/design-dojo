@@ -276,7 +276,7 @@ function likeBurst(button) {
 **Rule of thumb:** change the screen on the tap, send the request after, and keep the last saved state so you can put it back. Use it only when the action nearly always works and is easy to undo: like, save, follow, mute, mark as read, reorder. Never for payments, bookings, sending a message as "delivered", or deleting for good. Those wait for the server (see the morphing submit button).
 
 ```html
-<button class="like" type="button" aria-pressed="false" aria-label="Like">
+<button class="like" type="button" aria-pressed="false" aria-label="Like, 128 so far">
   <span class="heart" aria-hidden="true">♥</span> <span class="count">128</span>
 </button>
 <p role="status" class="like-status"></p>
@@ -290,6 +290,7 @@ function optimisticLike(button, status, save) {
   let shown = saved, sending = false;
   const paint = () => {
     button.setAttribute('aria-pressed', String(shown.on));
+    button.setAttribute('aria-label', `Like, ${shown.n} so far`);
     count.textContent = shown.n;
   };
   button.addEventListener('click', () => {
