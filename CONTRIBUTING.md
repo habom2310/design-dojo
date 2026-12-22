@@ -53,7 +53,7 @@ Group by what a developer would be doing when they need it, not by where it came
 | Small layout, alignment and type details: tracking, line breaks, weights, icons | `visual-polish-details` |
 | Choosing fonts and typefaces (brand and dashboard/app UI fonts, font licences), font sizes, type scale, text styles, line height and tabular numbers in tables | `typography` |
 | Pre-launch or pre-release checks for sites and apps | `launch-checklist` |
-| Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices, grouping by spacing | `ux-laws` |
+| Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices, grouping by spacing, crowded toolbars (Hick's law) | `ux-laws` |
 | One text field: labels, size, focus ring, border contrast, validation timing, keyboard type | `form-input-fields` |
 | Hero sections, landing page and marketing page sections, app welcome, onboarding and paywall screens | `landing-page-sections` |
 | White space, spacing scale, screen margins, line length, page and screen layouts (including adaptive phone and tablet layouts) | `layout-and-spacing` |

@@ -12,7 +12,7 @@ The collection grows as new tips are added. Timings, easing and colour values ar
 
 ## Live demos
 
-Try the recipes before you install: **[habom2310.github.io/design-dojo](https://habom2310.github.io/design-dojo/)** has 113 live demos across all 15 skills, one page per skill, built to be tried on a phone. Each page links back to its `SKILL.md`. The site is plain HTML, CSS and JS in [`docs/`](docs/) with no build step.
+Try the recipes before you install: **[habom2310.github.io/design-dojo](https://habom2310.github.io/design-dojo/)** has 114 live demos across all 15 skills, one page per skill, built to be tried on a phone. Each page links back to its `SKILL.md`. The site is plain HTML, CSS and JS in [`docs/`](docs/) with no build step.
 
 ## Install
 
@@ -95,7 +95,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [ux-laws](skills/ux-laws/SKILL.md) | Named UX laws as screen rules: let the next card peek about a third (closure), dim what's behind a dialog to about 2.5:1 (figure-ground), keep key messages from looking like ads (banner blindness), prefill and autofill forms, 30 keystrokes to 7 (Parkinson's law), join flow steps with a line (connectedness), lead with about three options (choice overload), space by group with gaps between groups at least 2x those inside (proximity) | "Review this checkout against UX laws", "Make this carousel show there's more to swipe", "Cut down what people type in this sign-up form", "Simplify this pricing page", "This event card looks messy, fix the spacing" |
+| [ux-laws](skills/ux-laws/SKILL.md) | Named UX laws as screen rules: let the next card peek about a third (closure), dim what's behind a dialog to about 2.5:1 (figure-ground), keep key messages from looking like ads (banner blindness), prefill and autofill forms, 30 keystrokes to 7 (Parkinson's law), join flow steps with a line (connectedness), lead with about three options (choice overload), space by group with gaps between groups at least 2x those inside (proximity), trim a crowded toolbar to 3 to 5 labelled tools with one accent action, the rest behind More and shortcuts for experts (Hick's law) | "Review this checkout against UX laws", "Make this carousel show there's more to swipe", "Cut down what people type in this sign-up form", "Simplify this pricing page", "This event card looks messy, fix the spacing", "My editor toolbar has too many icons, clean it up" |
 
 ### Forms and inputs
 
