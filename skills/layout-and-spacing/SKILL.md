@@ -343,6 +343,8 @@ LayoutBuilder(builder: (context, constraints) {
 | Item | Items in a list, cards from each other, a card's padding | 16 (`--space-4`) | 24 (`--space-6`) |
 | Section | Groups of items from each other, the page header from the content | 32 (`--space-8`) | 48 to 64 |
 
+The same three work in a chat thread: 8 between bubbles from the same person, 16 when the sender changes or around a date label, 32 above the message box. (Some teams call the middle value "default".)
+
 Each role is at least two steps (2x) above the one before, so grouping by proximity comes for free (`ux-laws`, section 7). Two exceptions don't count toward the three: the extra room around the one element the screen is for (section 3), and the padding inside controls, which follows the font size (section 7).
 
 ```css
@@ -423,6 +425,7 @@ Column(children: [
 }
 ```
 
+- **Space below a heading follows the heading.** A 40px screen title with 8px under it crowds the list that follows, though 8px is fine under a 16px label. Give a heading about 0.5em below it, snapped to the scale (24px under a 40px title, 16px under a 24px one), and keep that gap smaller than the space above the heading so it still belongs to what follows.
 - **Cards follow their biggest text too.** A card that holds a 32px figure needs a step more padding than a card of 14px list rows; going up one step on the scale (16 → 24) when the type goes up a step is a good start.
 - **Text size settings:** with em on the web, padding grows when people raise their browser's font size, so the label never touches the edge.
 
@@ -470,7 +473,7 @@ Touch targets still win: if em padding leaves a control under 44 pt (iOS) or 48 
 
 ## 8. The 8px grid check
 
-**Looks like:** the reel's opener: two cards 13px apart, 16px padding at the top, 15px and 19px elsewhere. Turn on an 8px grid overlay and nothing lands on a line. Snap each value to the scale and every edge sits on the grid.
+**Looks like:** two dashboard cards 13px apart under a 16px top padding, with 15px and 19px gaps further down. Turn on an 8px grid overlay and nothing lands on a line. Snap each value to the scale and every edge sits on the grid.
 
 **Rule of thumb:** every margin, padding and gap is a multiple of 8, with 4 and 12 allowed for small steps (that is exactly the `--space-N` scale). Fixed heights follow the same grid: icons 16, 20 or 24; controls 32, 40 or 48; list rows 48, 56 or 64. Line heights in multiples of 4 (14/20, 16/24, 24/32) keep text on it too (sizes live in `typography`). Anything else, like 13, 15, 19 or 22, is a guess: snap it to the nearest step.
 
