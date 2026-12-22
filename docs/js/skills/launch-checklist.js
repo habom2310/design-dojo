@@ -195,7 +195,7 @@ DD.skill({
       key: 'pre-publish-pass', f: 'pages',
       t: 'The 17-point pre-publish pass',
       n: 'Run every item over each page. Each one links to the skill with the fix and its demo. Ticks are not saved anywhere.',
-      h: `<div class="stack-v"><ol class="lc-pass">${PASS.map(([t, s], i) => `<li><label><input type="checkbox"><span>${t}<a data-site href="#${s}">${s === 'launch-checklist' ? 'above' : s.replace(/-/g, ' ')}</a></span></label></li>`).join('')}</ol><span class="lc-score">0 of 17 checked</span></div>`,
+      h: `<div class="stack-v"><ol class="lc-pass">${PASS.map(([t, s], i) => `<li><label><input type="checkbox"><span>${t}<a data-site href="#${s}">${s.replace(/-/g, ' ')}</a></span></label></li>`).join('')}</ol><span class="lc-score">0 of 17 checked</span></div>`,
       i(el) {
         const out = $(el, '.lc-score');
         $(el, '.lc-pass').addEventListener('change', () => { out.textContent = `${$$(el, '.lc-pass input:checked').length} of 17 checked`; });
