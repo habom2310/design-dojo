@@ -82,7 +82,38 @@ DD.skill({
   .cp-blur.is-on { filter: blur(10px); }
   .cp-blur div { border-radius: 14px; padding: 12px; display: grid; gap: 6px; }
   .cp-blur b { font-size: 13px; } .cp-blur span { border-radius: 8px; padding: 6px; font-size: 12px; text-align: center; font-weight: 600; }
-  .cp-sem { display: grid; gap: 8px; width: 100%; max-width: 320px; }
+  .cp-weight, .cp-player { width: 100%; max-width: 320px; border-radius: 22px; overflow: hidden; background: #111315; color: #F4F5F5; font-family: var(--font); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+  .cp-weight .hd { padding: 16px 16px 14px; display: flex; justify-content: space-between; align-items: center; transition: background 300ms, color 300ms; }
+  .cp-weight .hd b { display: block; font-size: 18px; } .cp-weight .hd small { font-size: 12px; opacity: .75; }
+  .cp-weight .av { width: 34px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: #24302E; color: #F4F5F5; }
+  .cp-weight[data-v=even] .hd { background: #F59E0B; color: #1F1300; }
+  .cp-weight[data-v=even] .av { background: #C97F06; color: #1F1300; }
+  .cp-weight .bd { padding: 12px 14px 14px; display: grid; gap: 8px; }
+  .cp-weight .bal { border-radius: 14px; padding: 12px; background: #16201F; border: 1px solid #23302E; }
+  .cp-weight[data-v=even] .bal, .cp-weight[data-v=even] .tx { background: #0F3B37; border-color: #145049; }
+  .cp-weight .bal small { font-size: 12px; color: #9AA5A3; } .cp-weight .bal .row { display: flex; align-items: center; gap: 8px; }
+  .cp-weight .bal strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+  .cp-weight .pill { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #F59E0B; color: #2A1A00; display: none; }
+  .cp-weight[data-v=fixed] .pill { display: inline-block; }
+  .cp-weight .tx { display: flex; justify-content: space-between; font-size: 13px; border-radius: 12px; padding: 9px 12px; background: #16201F; border: 1px solid #23302E; }
+  .cp-weight .tx span:last-child { font-variant-numeric: tabular-nums; }
+  .cp-share { width: 100%; max-width: 320px; display: grid; gap: 4px; }
+  .cp-share .bar { display: flex; gap: 3px; height: 10px; }
+  .cp-share .bar i { border-radius: 999px; transition: flex-grow 400ms var(--ease-out, ease); }
+  .cp-share .lbl { display: flex; justify-content: space-between; font: 600 11px/1 var(--mono); color: var(--ink-2); }
+  .cp-player { padding: 18px; display: grid; gap: 12px; --tl: #2DD4BF; }
+  .cp-player .art { aspect-ratio: 1.6; border-radius: 14px; background: linear-gradient(140deg, #1D2A29, #0E1514); display: grid; place-items: center; font-size: 34px; color: #3B4F4C; }
+  .cp-player .meta { display: flex; justify-content: space-between; align-items: center; }
+  .cp-player .meta b { font-size: 17px; display: block; } .cp-player .meta small { font-size: 12px; color: #8E9997; }
+  .cp-player .track { height: 5px; border-radius: 3px; background: #2A3331; overflow: hidden; } .cp-player .track i { display: block; height: 100%; width: 38%; background: var(--tl); }
+  .cp-player .ctl { display: flex; justify-content: space-between; align-items: center; }
+  .cp-player svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .cp-player .play { width: 52px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--tl); color: #062A25; }
+  .cp-player .play svg { fill: currentColor; stroke: none; }
+  .cp-player [data-a] { color: #C9D1CF; transition: color 250ms; } .cp-player .soft { color: #7D8987; }
+  .cp-player[data-v=many] [data-a] { color: var(--tl); } .cp-player[data-v=few] .meta b { color: #F4F5F5; }
+  .cp-count { font: 600 12px/1 var(--mono); color: var(--ink-2); }
+    .cp-sem { display: grid; gap: 8px; width: 100%; max-width: 320px; }
   .cp-sem div { display: flex; gap: 10px; align-items: center; border-radius: 12px; padding: 10px 12px; font-size: 14px; background: color-mix(in oklab, var(--c) 14%, var(--surface-2)); color: var(--ink); border: 1px solid color-mix(in oklab, var(--c) 35%, transparent); }
   .cp-sem i { width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: white; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 700; flex: none; }
   `,
@@ -120,6 +151,27 @@ DD.skill({
       n: 'Cream for about 60%, forest green for 30%, hot pink for <b>10% at most</b>: one word, one button. Split it evenly and nothing leads.',
       h: `<div class="stack-v"><div class="cp-603010" data-v="balanced"><h4>Plant swap,<br><em>this Sunday</em></h4><p>Bring a cutting, take a cutting. 10am in the park.</p><button class="pill" type="button">Save my spot</button></div><span class="seg-slot"></span></div>`,
       i(el) { const b = $(el, '.cp-603010'); $(el, '.seg-slot').replaceWith(DD.seg([['balanced', '60-30-10'], ['thirds', 'Even thirds']], 'balanced', v => b.dataset.v = v, 'Colour split')); },
+    },
+    {
+      t: 'Same weight looks cheap',
+      n: 'Dark body, teal cards and an amber header at about <b>40/30/30</b>: three colours at equal volume. Shrink the amber to one small "+2.4%" pill and the same three colours read as 60-30-10.',
+      h: `<div class="stack-v"><div class="cp-weight" data-v="even"><div class="hd"><div><b>Ledgerly</b><small>Good evening, JD</small></div><span class="av">JD</span></div><div class="bd"><div class="bal"><small>Balance</small><div class="row"><strong>$12,480.50</strong><span class="pill">+2.4%</span></div></div><div class="tx"><span>Coffee Lab</span><span>-$4.80</span></div><div class="tx"><span>Salary</span><span>+$3,200.00</span></div><div class="tx"><span>Rent</span><span>-$1,150.00</span></div></div></div><div class="cp-share" aria-hidden="true"><div class="bar"><i style="background:#2A3331"></i><i style="background:#14B8A6"></i><i style="background:#F59E0B"></i></div><div class="lbl"><span class="a"></span><span class="b"></span><span class="c"></span></div></div><span class="seg-slot"></span></div>`,
+      i(el) {
+        const card = $(el, '.cp-weight'), bars = $$(el, '.cp-share .bar i'), lbl = $$(el, '.cp-share .lbl span');
+        const shares = { even: [40, 30, 30], fixed: [60, 30, 10] };
+        const set = v => { card.dataset.v = v; shares[v].forEach((n, i) => { bars[i].style.flexGrow = n; lbl[i].textContent = n + '%'; }); };
+        $(el, '.seg-slot').replaceWith(DD.seg([['even', 'Even weight'], ['fixed', 'Amber shrunk']], 'even', set, 'Colour weight'));
+        set('even');
+      },
+    },
+    {
+      t: 'Three accent elements at most',
+      n: 'Title, heart, progress, shuffle, back, play and next all in teal is <b>7 accents</b>, and the eye has nowhere to land. Keep teal on play and progress only, and play reads first.',
+      h: `<div class="stack-v"><div class="cp-player" data-v="many"><div class="art" aria-hidden="true">♪</div><div class="meta"><div><b data-a>Night Drive</b><small>Lumen Park</small></div><span data-a aria-label="Liked"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span></div><div class="track" aria-hidden="true"><i></i></div><div class="ctl"><span data-a class="soft"><svg viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l2 3-2 3M18 14l2 3-2 3"/></svg></span><span data-a><svg viewBox="0 0 24 24"><path d="M18 6 9 12l9 6zM6 6v12"/></svg></span><span class="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span data-a><svg viewBox="0 0 24 24"><path d="m6 6 9 6-9 6zM18 6v12"/></svg></span><span class="soft"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div></div><span class="cp-count">7 accent elements</span><span class="seg-slot"></span></div>`,
+      i(el) {
+        const p = $(el, '.cp-player'), c = $(el, '.cp-count');
+        $(el, '.seg-slot').replaceWith(DD.seg([['many', 'Teal everywhere'], ['few', 'Teal on two']], 'many', v => { p.dataset.v = v; c.textContent = (v === 'many' ? 7 : 2) + ' accent elements'; }, 'Accent count'));
+      },
     },
     {
       wide: true,
