@@ -1,6 +1,6 @@
 # Ready-made four-colour palettes
 
-Five starter palettes for app UI, two light and three dark. Each is four colours in fixed roles. They are a starting point: drop one in, check it against the rules in `SKILL.md` (section 8, "Four-colour palettes for app UI"), then tune.
+Five starter palettes for app UI, two light and three dark. Each is four colours in fixed roles. They are a starting point: drop one in, check it against the rules in `SKILL.md` ("Five ready palettes, one set of roles"), then tune.
 
 ## The four roles
 
@@ -26,7 +26,7 @@ OKLCH values are converted from the hex, rounded.
 | **Velvet Orchid** (dark) | Night Violet `#0B0614` · `oklch(14% 0.032 300)` | Amethyst Shade `#1E1430` · `oklch(22% 0.054 298)` | Ultra Violet `#9D4EFF` · `oklch(61% 0.247 299)` | Orchid Pink `#E07FC0` · `oklch(72% 0.143 341)` |
 
 What the numbers show:
-- **The neutrals carry the accent's hue.** Lavender Mist, Midnight Ink and Electric Violet all sit at hue 286 to 295; Charcoal, Smoke Shade and Molten Amber at 63 to 73. Only the chroma differs (about 0.01 to 0.05 for the neutrals). That is section 4's "every grey from one hue", applied to the background and text.
+- **The neutrals carry the accent's hue.** Lavender Mist, Midnight Ink and Electric Violet all sit at hue 286 to 295; Charcoal, Smoke Shade and Molten Amber at 63 to 73. Only the chroma differs (about 0.01 to 0.05 for the neutrals). That is "Greys tinted with the brand hue", applied to the background and text.
 - **The dark shade is a small step.** Each dark `--contrast` is about 8 to 11 points of OKLCH lightness above its background, a contrast of only 1.1 to 1.2 to 1. Enough to read as a card, not enough to look like a second colour.
 - **The two accents are neighbours, not opposites.** Accent 2 sits 40 to 70 degrees of hue from accent 1 (violet to pink, lime to aqua, amber to ember, ultra violet to orchid). Mocha Cream instead pairs terracotta with a muted twin of itself. Neighbours keep the screen calm; the contrast comes from accent against neutral.
 

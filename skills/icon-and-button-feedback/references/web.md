@@ -124,7 +124,7 @@ Same recipe as the icon swap, with a slightly longer entry (about 300 ms) and th
 - **Toggle:** the switch's knob widens about 12% half-way across, then lands round (220 ms, ease-in-out, no bounce).
 - **Success pulse:** one soft ring spreads from the button and fades (about 500 ms), next to a readable "Saved" state. Never loop it.
 
-Full code, native notes and reduced motion: [references/toggle-and-pulse.md](toggle-and-pulse.md).
+Full code, native notes and reduced motion: [toggle-and-pulse](toggle-and-pulse.md).
 
 ## Self-drawing checkbox
 
@@ -274,7 +274,7 @@ A round "+" turns into "×" while small round action buttons squeeze out of it l
 
 **Rule of thumb:** keep the crisp icons and real buttons on a layer above the filtered blobs, stagger the actions 40 ms apart with a springy 450 ms move, and turn the "+" 45° into "×".
 
-Full HTML (the SVG filter, the blob layer and the button layer) and CSS are in [references/gooey-plus.md](gooey-plus.md).
+Full HTML (the SVG filter, the blob layer and the button layer) and CSS are in [gooey-plus](gooey-plus.md).
 
 ## Error shake
 
@@ -340,7 +340,7 @@ badge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transfo
   { duration: 250, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
 ```
 
-Full function (clone, measure, clean up, reduced motion, accessible count) in [references/cart-and-submit.md](cart-and-submit.md). The flying copy is decoration only: the cart button's accessible name carries the count ("Cart, 3 items") and a polite live region says "Added to cart". Under reduced motion, skip the flight and keep the badge update.
+Full function (clone, measure, clean up, reduced motion, accessible count) in [cart-and-submit](cart-and-submit.md). The flying copy is decoration only: the cart button's accessible name carries the count ("Cart, 3 items") and a polite live region says "Added to cart". Under reduced motion, skip the flight and keep the badge update.
 
 ## Submit button: pill, spinner, tick
 

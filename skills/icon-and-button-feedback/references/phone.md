@@ -49,7 +49,7 @@ SwiftUI `ButtonStyle.isPressed`, Compose `collectIsPressedAsState()` and Flutter
 
 ## Drawn success tick
 
-Native versions (SwiftUI `trim`, Compose `PathMeasure`, Flutter `PathMetric`) are in [references/drawn-tick.md](drawn-tick.md). Save this for moments that deserve it (payment done, upload finished); a small inline action still wants the quicker icon swap.
+Native versions (SwiftUI `trim`, Compose `PathMeasure`, Flutter `PathMetric`) are in [drawn-tick](drawn-tick.md). Save this for moments that deserve it (payment done, upload finished); a small inline action still wants the quicker icon swap.
 
 ## Instant like that rolls back
 
@@ -69,7 +69,7 @@ func toggleLike() {
 
 ## Submit button: pill, spinner, tick
 
-Full HTML, CSS (label fade, delayed spinner, tick that draws itself), the submit handler with `aria-busy` and a status message, and a SwiftUI version are in [references/cart-and-submit.md](cart-and-submit.md).
+Full HTML, CSS (label fade, delayed spinner, tick that draws itself), the submit handler with `aria-busy` and a status message, and a SwiftUI version are in [cart-and-submit](cart-and-submit.md).
 
 ## Notification bell swing
 

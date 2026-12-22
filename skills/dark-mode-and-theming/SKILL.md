@@ -5,90 +5,105 @@ description: Dark mode and light/dark theming for web and iOS, Android and Flutt
 
 # Dark mode and theming
 
-Palettes, greys and accents come from `color-and-palettes`; this skill is about how those colours stack into surfaces in a dark theme, and how light and dark versions are wired up.
+Palettes, greys and accents come from `color-and-palettes`. This skill is about how those colours stack into surfaces in a dark theme, and how the light and dark versions are wired up.
 
----
+**How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
-## 1. Lighter means closer
+## Lighter means closer
 
-A dark theme is not the light theme flipped. Inverting light mode turns white cards on a pale grey page into near-black cards on a near-white-turned-black page, and every layer ends up the same flat dark. Shadows barely show on dark backgrounds either, so a dark theme needs its own rule for depth: **the closer a layer sits to the user, the lighter its background.**
+> In the dark, the nearest thing is the lightest.
 
-Think in three layers:
+**Key insights**
 
-| Layer | Examples | Dark mode | Light mode |
-| --- | --- | --- | --- |
-| Background | page, app shell | darkest | light grey or white |
-| Cards | grouped lists, panels, tiles | a step lighter | white, often with a soft shadow |
-| Pop-ups | sheets, dialogs, menus, popovers, toasts | lightest | white with a stronger shadow |
+- **Page darkest, cards a step lighter, menus lightest.** Steps of about 4% lightness are easy to see.
+- Shadows barely show on dark backgrounds, so lightness has to do their job.
+- A dark theme needs its **own tokens**. Flipping the light one makes every layer the same black.
 
-Light mode shows depth mostly with shadow; dark mode shows it mostly with lightness. That's why the two themes need separate tokens rather than one inverted from the other.
+**Do**
 
-```css
-:root {
-  /* light: depth from shadow */
-  --surface-0: oklch(96.5% 0.004 270);   /* page, pale grey */
-  --surface-1: oklch(100% 0 0);          /* cards, white */
-  --surface-3: oklch(100% 0 0);          /* pop-ups, white */
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06);
-  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.14);
-  --border: rgb(0 0 0 / 0.08);
-}
-:root[data-theme="dark"] {
-  /* dark: depth from lightness */
-  --surface-0: oklch(18% 0.005 270);     /* page (about #141417) */
-  --surface-1: oklch(22% 0.006 270);     /* cards */
-  --surface-2: oklch(26% 0.007 270);     /* raised cards, sidebars */
-  --surface-3: oklch(30% 0.008 270);     /* menus, popovers, dialogs, sheets */
-  --shadow-1: none;
-  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.5);
-  --border: rgb(255 255 255 / 0.10);
-}
-body    { background: var(--surface-0); }
-.card   { background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow-1); }
-.menu,
-.dialog,
-.sheet  { background: var(--surface-3); box-shadow: var(--shadow-3); }
-```
+- Set up three surfaces: page, card, pop-up.
+- Use thin light borders at 8 to 12% white.
 
-Keep a tiny, consistent chroma and hue in the greys (as above) so the dark theme feels intentional rather than flat black. Steps of about 4% L are visible without looking banded.
+**Don't**
 
-## 2. Elevated context: the whole stack moves up when something opens on top
+- Invert the light theme.
+- Use the same grey for two layers that overlap.
 
-Apple's dark mode uses two sets of background colours, *base* and *elevated*. When a sheet, popover or modal opens, everything inside it switches to the elevated set, so the sheet's own page, cards and inner fields all sit one step lighter than the screen behind it. The sheet reads as closer without needing a heavy shadow, and its inner cards still stand out from the sheet itself.
+**Web:** `light-dark()` or a `data-theme` attribute over the same token names.
 
-Do the same on the web by re-pointing the tokens inside any overlay. Components keep using `--surface-0/1/2`; the overlay changes what those mean:
+**Phone:** give each colour a light and a dark value. Material has tonal surface roles for this.
 
-```css
-:root[data-theme="dark"] [data-elevated],
-:root[data-theme="dark"] dialog,
-:root[data-theme="dark"] [popover] {
-  --surface-0: oklch(26% 0.007 270);  /* the sheet's own background */
-  --surface-1: oklch(30% 0.008 270);  /* cards inside the sheet */
-  --surface-2: oklch(34% 0.009 270);  /* fields and rows inside those cards */
-}
-dialog, [popover], .sheet { background: var(--surface-0); }
-```
+## A sheet moves the whole stack up
 
-```html
-<div class="sheet" data-elevated>
-  <h2>Software update</h2>
-  <div class="card">A new version is ready to install.</div>
-</div>
-```
+> When something opens on top, everything inside it gets lighter too.
 
-Stacked overlays (a menu opened from inside a dialog) can nest another `[data-elevated]` step, but two levels is usually enough.
+**Key insights**
 
-## 3. Reference: Apple's iOS background layers
+- The sheet's background, cards and fields **all move up one step**.
+- That way the sheet reads as closer **without a heavy shadow**.
+- Components keep the same token names. Only what the names mean changes inside the sheet.
 
-Handy when a design should feel at home next to iOS, or as a sanity check for your own steps. Base values are from Apple's published system colours; the elevated values are the ones commonly reported for iOS and match Apple's gray scale, so check Apple Design Resources if you need them exact.
+**Do**
 
-| Role | Light | Dark, base | Dark, elevated |
-| --- | --- | --- | --- |
-| Background (`systemBackground`) | `#FFFFFF` | `#000000` | `#1C1C1E` |
-| Cards / grouped content (`secondarySystemBackground`) | `#F2F2F7` | `#1C1C1E` | `#2C2C2E` |
-| Content inside cards (`tertiarySystemBackground`) | `#FFFFFF` | `#2C2C2E` | `#3A3A3C` |
+- Change the tokens on the overlay itself.
+- Test it over a busy screen.
 
-For grouped screens like iOS Settings the light theme flips the first two (`systemGroupedBackground` is `#F2F2F7` and the cards are white), while dark mode still steps from black to `#1C1C1E` to `#2C2C2E`. In the web tokens above, prefer a near-black page over pure `#000000` unless you are targeting OLED and true-black on purpose.
+**Don't**
+
+- Reuse the page's dark for the sheet. It blends in.
+- Go past two levels.
+
+**Web:** a `[data-elevated]` block that points the surface tokens one step up.
+
+**Phone:** iOS does this by itself with system backgrounds. Custom colours need an elevated value in the asset catalog.
+
+## Apple's background layers
+
+> The values iPhone users already have in their eyes.
+
+**Key insights**
+
+- Dark steps go from **black** to **#1C1C1E** to **#2C2C2E**. In a sheet, each starts one step higher.
+- In light mode, grouped screens are grey with white cards.
+- They're a good sanity check for your own steps, even on the web.
+
+**Do**
+
+- Use the system colours in an iOS app and get both themes for free.
+- Pick a near-black page on the web unless you want true black.
+
+**Don't**
+
+- Copy the hex values into an iOS app. The named colours adapt, hex doesn't.
+- Expect the same steps to suit a warm palette.
+
+**Web:** treat the table in the code file as a reference, not a rule.
+
+**Phone:** `systemBackground`, `secondarySystemBackground` and `tertiarySystemBackground`.
+
+## Try this whole site in either theme
+
+> One set of names, two themes, one switch.
+
+**Key insights**
+
+- Page, card and menu are **separate tokens**, each with a light and a dark value.
+- **System** is the default, so the site follows the phone.
+- A choice people make is remembered.
+
+**Do**
+
+- Offer System, Light and Dark.
+- Match the browser bar with `theme-color`.
+
+**Don't**
+
+- Flash the wrong theme while the page loads.
+- Test only one theme before you ship.
+
+**Web:** `color-scheme: light dark` makes scrollbars and form fields follow.
+
+**Phone:** follow the system setting. Add a switch only if people ask for one.
 
 ## Checklist for a dark theme
 
@@ -97,13 +112,3 @@ For grouped screens like iOS Settings the light theme flips the first two (`syst
 - Borders are light alpha (`rgb(255 255 255 / 0.08–0.12)`), not dark lines.
 - Text still meets contrast on the lightest surface, not only on the page.
 - Test with the overlay open over a busy screen; if the sheet blends in, raise its step before adding shadow.
-
----
-
-## Mobile and tablet notes
-
-- **Light and dark pairs:** give every token both appearances (asset catalog "Any / Dark", `darkColorScheme()` in Compose, `ThemeData` with `brightness: Brightness.dark` in Flutter) instead of computing dark mode at runtime.
-- **Elevation in dark mode:** iOS lightens sheets and pop-ups through its elevated background colours; Material 3 uses tonal surface roles (`surfaceContainerLowest` to `surfaceContainerHighest`). Both follow section 1's rule that closer layers are lighter.
-- **Dynamic colour:** Android 12+ can recolour Material apps from the wallpaper. Decide whether your brand accent opts out, and keep the 60-30-10 balance either way.
-- **System bars:** match the status and navigation bars to the top and bottom surfaces. Mobile web: `<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">` plus a dark one.
-- **Test both themes:** switch dark mode on in system settings and walk through every screen, with a sheet or dialog open over a busy screen.

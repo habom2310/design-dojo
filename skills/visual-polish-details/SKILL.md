@@ -5,433 +5,402 @@ description: Static layout and typography rules that make web pages and iOS/Andr
 
 # Visual polish details
 
-Quick rules to apply during a design or code review. Each one is a one-line fix with a visible payoff.
+Small rules for a design or code review. Most are a one-line fix you can see right away.
 
----
+**How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
-## 1. Concentric radius
+## Concentric radius
 
-When a rounded box sits inside another, the inner radius should be the outer radius minus the gap between them, so the curves run parallel. Same radius on both looks "pinched" at the corners.
+> Curves inside curves should run parallel.
 
-```css
-.outer { --r-outer: 24px; --pad: 8px; border-radius: var(--r-outer); padding: var(--pad); }
-.outer > .inner { border-radius: max(0px, calc(var(--r-outer) - var(--pad))); } /* 16px */
-```
+**Key insights**
 
-Worked example: a 36px card with 12px of padding holds an inner panel with a 24px radius (36 − 12 = 24). Keep going for each level of nesting, and stop at 0 when the padding is bigger than the radius. Working from the inside out gives the same rule the other way round: outer = inner + padding, so an 8px button with 16px of padding around it sits in a 24px card.
+- Inner radius = **outer radius minus the padding**. A 36px card with 12px padding holds a 24px panel.
+- The same radius on both **pinches** the corner.
+- Working outwards, add instead: an 8px button in 16px padding wants a 24px card.
 
-```swift
-// SwiftUI: compute the inner radius the same way
-let outer: CGFloat = 36, pad: CGFloat = 12
-RoundedRectangle(cornerRadius: outer, style: .continuous)
-  .overlay(RoundedRectangle(cornerRadius: max(0, outer - pad), style: .continuous).padding(pad))
-```
+**Do**
 
-Applies to: buttons inside pill inputs, images inside cards, segmented controls, nested panels, app icons inside tiles.
+- Repeat it for every level.
+- Stop at 0 when the padding is bigger than the radius.
 
-## 2. Match icon stroke to text weight
+**Don't**
 
-An icon's stroke should match the weight of the text next to it.
+- Give every box the same radius.
+- Round a small thing more than the box it sits in.
 
-| Text weight | Stroke width (24px icon grid) |
-| --- | --- |
-| Regular (400) | ~1.5 |
-| Medium (500) | ~1.75 |
-| Semibold/Bold (600–700) | ~2 |
+**Web:** `calc(var(--radius) - var(--pad))`.
 
-```jsx
-import { ArrowRight } from 'lucide-react';
-<button className="font-semibold">Continue <ArrowRight strokeWidth={2} size={16} /></button>
-<a className="font-normal">Details <ArrowRight strokeWidth={1.5} size={16} /></a>
-```
+**Phone:** cards near the screen edge should follow the curve of the screen itself.
 
-Smaller icons need relatively thicker strokes to look the same weight; Lucide's `absoluteStrokeWidth` keeps strokes constant when resizing.
+## Masked edges on scrolling rows
 
-**Check by eye, not by number.** The stroke should look as thick as the vertical strokes of the letters beside it. Bold, iOS-style labels can need a heavier line than the table suggests: an iPhone-style tab bar can need 2.4px strokes so the icons sit at the same weight as the bold text around them. Zoom in on a screenshot and compare the icon's line to a letter's stem.
+> A soft edge says there's more. A hard cut says something broke.
 
-## 3. Masked edges on scrolling rows
+**Key insights**
 
-Fade the edges of a horizontally scrolling row or carousel instead of cutting items off hard. It hints there is more to scroll.
+- A **24px** fade at the edge hints that the row scrolls.
+- Fade only the side that still **has something hidden**.
+- A mask works on any background, where a white overlay doesn't.
 
-```css
-.scroller {
-  overflow-x: auto;
-  mask-image: linear-gradient(90deg, transparent, #000 15% 85%, transparent);
-}
-```
+**Do**
 
-Refinement: only fade the side that still has content, by toggling classes on scroll:
+- Remove the fade when the row reaches its end.
+- Let the last item come fully clear of it.
 
-```css
-.scroller { --fade-l: 0%; --fade-r: 15%; mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l) calc(100% - var(--fade-r)), transparent); }
-.scroller.can-left  { --fade-l: 15%; }
-.scroller.at-end    { --fade-r: 0%; }
-```
+**Don't**
 
-```js
-scroller.addEventListener('scroll', () => {
-  scroller.classList.toggle('can-left', scroller.scrollLeft > 4);
-  scroller.classList.toggle('at-end', scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 4);
-}, { passive: true });
-```
+- Fade the vertical edges of a whole page.
+- Make the fade so wide that it hides a label.
 
-## 4. Full-screen sections: 100svh for heroes, not 100vh
+**Web:** `mask-image` with a linear gradient.
 
-`100vh` is taller than what you can see on a phone while the browser's address bar is showing, so the bottom of a hero gets cut off. `100dvh` fixes that but changes size every time the bar hides or shows, so the headline and button jump while the user scrolls. For a hero, use `svh` (the small viewport): it fits the screen with the bar showing and stays put when the bar hides.
+**Phone:** `.mask` in SwiftUI, a gradient drawn with `BlendMode.DstIn` in Compose.
 
-```css
-.hero {
-  min-height: 100vh;    /* fallback for older browsers */
-  min-height: 100svh;   /* fits with the address bar, never jumps */
-}
-```
+## Highlights stick out, text stays put
 
-Use `dvh` only for things that should track the live size, like a full-screen app shell or a bottom sheet, and `lvh` for a fixed background that should always cover the screen.
+> Line up the words, and let the colour spill over.
 
-## 5. Product shots on a white background
+**Key insights**
 
-A product photo shot on white leaves a white box on tinted or coloured sections. `mix-blend-mode: multiply` makes the white disappear into the colour behind it.
+- The selected pill reaches **past the text** on both sides.
+- Every label stays on the **same edge**, selected or not.
+- A negative margin equal to the padding does it.
 
-```css
-.product-tile { background: oklch(95% 0.02 80); }
-.product-tile img { mix-blend-mode: multiply; }
-```
+**Do**
 
-Works best when the backdrop is light and the photo's background is pure or near white. Don't use it on dark sections (the product will darken) or on transparent PNGs (no need).
+- Use it for sidebars, menus, table rows and hover states.
+- Leave room at the sides for the pill.
 
-## 6. Fewer alignment lines
+**Don't**
 
-**Looks like:** a section where the eyebrow, headline, body text and button all start on the same left edge. Each extra starting point (a centred button under left-aligned text, a card inset 4px further than its title) adds a line the eye has to track, and the layout feels loose.
+- Let the active label jump sideways.
+- Start the pill flush with the first letter.
 
-**Rule of thumb:** count the distinct left edges in a section and get it down to one or two. Snap everything to the container's padding or to grid columns, and avoid one-off margins.
+**Web:** `padding-inline: 10px; margin-inline: -10px`.
 
-```css
-.section { --edge: clamp(20px, 5vw, 64px); padding-inline: var(--edge); }
-.section > * { margin-inline: 0; }            /* no stray indents */
-.section .actions { justify-content: flex-start; } /* button sits on the text edge */
-```
+**Phone:** inset the list by the pill's padding, so nothing gets clipped.
 
-In review, draw vertical guides (DevTools grid/flex overlays, or a temporary `outline: 1px solid red` on children) and remove any edge that serves only one element.
+## Hang the quote marks
 
-## 7. Highlights stick out, text stays put
+> The mark sits in the margin, so the words can line up.
 
-**Looks like:** in a sidebar or list, the selected row's pill reaches past the item text on both sides, while the icon and label stay exactly in line with the rows above and below. When the padding sits inside the row instead, the active row's text shifts sideways or the pill starts flush with the text.
+**Key insights**
 
-**Rule of thumb:** align the text, then let the background bleed out with a negative margin equal to its padding.
+- Pull the opening mark out by **its own width**.
+- Then the first letter of every line starts on **one edge**.
+- The bigger the type, the more it shows.
 
-```css
-.nav { padding-inline: 16px; }
-.nav a {
-  --bleed: 10px;
-  display: flex; gap: 10px; align-items: center;
-  padding: 8px var(--bleed);
-  margin-inline: calc(var(--bleed) * -1);     /* pill sticks out, text stays on the edge */
-  border-radius: 10px;
-}
-.nav a[aria-current="page"] { background: var(--accent-soft); }
-```
+**Do**
 
-The same trick works for hover states on text links, menu items, table rows and code-line highlights.
+- Use it on pull quotes and headings that open with a quote.
+- Do the same with bullets in large lists.
 
-## 8. Hang the quote marks
+**Don't**
 
-**Looks like:** a pull quote whose opening quotation mark sits in the margin, so the first letter of every line starts on one edge. When the mark sits inside the text block, the first line is pushed in and the quote looks misaligned with everything around it.
+- Hang marks in body text.
+- Let the mark fall off a narrow screen.
 
-**Rule of thumb:** pull the opening mark out by its own width.
+**Web:** `text-indent: -0.45em`, or `hanging-punctuation` where it's supported.
 
-```css
-blockquote p { text-indent: -0.45em; }          /* tune to the font's quote width */
+**Phone:** the side margin has to be wide enough for the mark.
 
-/* Where supported (Safari), the browser does it for you */
-blockquote p { hanging-punctuation: first; }
-```
+## Button labels stay on one line
 
-```css
-/* Or render the mark separately */
-blockquote { position: relative; }
-blockquote::before { content: "\201C"; position: absolute; right: 100%; padding-right: 0.05em; }
-```
+> A button label on two lines looks broken.
 
-Also applies to bullets in large display lists and to headings that start with a quote.
+**Key insights**
 
-## 9. Button labels stay on one line
+- When space runs out, **shorten the label or stack the buttons**.
+- A wrapped label also makes the buttons in a row different heights.
+- **Translated labels** are the ones that break first.
 
-**Looks like:** "Get started" on one line at every screen width. A label that wraps to two lines inside a button looks broken and makes buttons in a row different heights.
+**Do**
 
-**Rule of thumb:** never let a button label wrap. If there isn't room, shorten the label or stack the buttons full-width, rather than squeeze the text.
+- Test with your longest language.
+- Stack buttons at full width on narrow screens.
 
-```css
-.btn { white-space: nowrap; flex-shrink: 0; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; }
-@media (max-width: 420px) {
-  .actions .btn { flex: 1 1 100%; justify-content: center; }   /* stack, full width */
-}
-```
+**Don't**
 
-Check translated or longer labels too; they're the ones that break.
+- Squeeze the text smaller.
+- Cut a label off with dots.
 
-## 10. Slashed zeros in code and IDs
+**Web:** `white-space: nowrap` with a flex row that wraps.
 
-**Looks like:** `0` and `O` are easy to tell apart in API keys, order numbers, coupon codes and code blocks.
+**Phone:** at the largest text sizes, stack first. If it still can't fit, let the button grow taller.
 
-**Rule of thumb:** turn on the font's slashed-zero feature wherever people read or copy characters one by one.
+## Slashed zeros in codes and IDs
 
-```css
-code, pre, kbd, .mono, .order-id, .api-key {
-  font-variant-numeric: slashed-zero tabular-nums;
-}
-```
+> Nobody should have to guess whether it's an O or a 0.
 
-Only works if the font has the `zero` feature (most code fonts, Inter, IBM Plex, JetBrains Mono do). Pair it with `tabular-nums` so digits line up in tables.
+**Key insights**
 
-## 11. Two weights, and no thin small text
+- Turn on the font's **slashed zero** wherever people copy characters by eye.
+- That means booking codes, keys, order numbers and coupons.
+- It's a setting in the font you already have, if the font **supports it**.
 
-**Looks like:** a docs page (sidebar, "Getting started" title, an "Install" subheading, a paragraph, a code line). Set in 400, 700 and 900, every line shouts and the active sidebar item fights the title. Set in just 400 and 600, it reads calm and the levels still show, because size already separates them.
+**Do**
 
-**Rule of thumb:** a UI needs two weights. **400 (regular)** for anything people read, **600 (semibold)** for anything that should stand out: headings, labels, the active nav item, button text, key numbers. Let the type scale (see `typography`) carry the levels and use weight only to mark emphasis. Skip 700 to 900 on top of big sizes; a 31px heading at 600 is already heavy. Fewer weights also means fewer font files to load.
+- Pair it with tabular numbers.
+- Offer a copy button next to long codes.
 
-```css
-:root { --weight-regular: 400; --weight-strong: 600; }
-body { font-weight: var(--weight-regular); }
-h1, h2, h3, th, button, .label, .nav [aria-current="page"] { font-weight: var(--weight-strong); }
-```
+**Don't**
 
-```swift
-Text("Install").font(.title3.weight(.semibold))       // SwiftUI: .regular and .semibold only
-```
+- Turn it on for prices and normal text.
+- Assume it works. Look at the result.
 
-```kotlin
-TextStyle(fontWeight = FontWeight.SemiBold)            // Compose: FontWeight.Normal and SemiBold only
-```
+**Web:** `font-variant-numeric: slashed-zero`.
 
-```dart
-TextStyle(fontWeight: FontWeight.w600)                 // Flutter: w400 and w600 only
-```
+**Phone:** the system's monospaced font already has a slashed zero on iOS.
 
-The two exceptions below are tuning, not extra levels.
+## No thin, small text
 
-**Small text, never thin:** small labels ("Free shipping", captions, footnotes) should stay crisp. Light or thin weights almost disappear at small sizes, especially on low-resolution screens or busy backgrounds. Below about 16px, use weight 400 or more; keep weights 100–300 for large display text only (roughly 32px and up). With a variable font, nudging small text to 450 is a tuned regular, not a third weight.
+> Thin letters vanish when they're small.
 
-```css
-body { font-weight: 400; }
-small, .caption, .label, .badge { font-size: 0.8125rem; font-weight: 450; }   /* variable fonts */
-.display { font-weight: 300; font-size: clamp(2.5rem, 6vw, 5rem); }        /* thin only when big */
-```
+**Key insights**
 
-Also check contrast: small text needs at least 4.5:1 against its background.
+- Under about 16px, use **regular weight or heavier**.
+- Keep weights of 100 to 300 for text over about **32px**.
+- Dark screens and cheap displays make it worse.
 
-## 12. Optical centre: centre by eye, not by box
+**Do**
 
-**Looks like:** the play triangle in a round button looks dead centre. Centred by its bounding box, the same triangle looks pushed to the left, because most of its mass sits near the flat side.
+- Check small text for **4.5:1** contrast.
+- Nudge small text to 450 with a variable font.
 
-**Rule of thumb:** nudge lopsided shapes toward their point until they look centred. For a right-pointing triangle of width `w`, its centre of mass sits `w/6` left of the box centre; a shift of about half to all of that looks right. On a large play button that can be around 11px to the right.
+**Don't**
 
-```css
-.play-button { display: grid; place-items: center; width: 72px; aspect-ratio: 1; border-radius: 50%; }
-.play-button svg { width: 32px; translate: 8% 0; }   /* about w/12: nudge toward the point */
-```
+- Use a light weight to make a caption feel quiet. Use a softer colour.
+- Judge it only on a sharp screen.
 
-Better still, bake the offset into the icon itself (shift the path inside its `viewBox`) so every place that uses it is centred without extra CSS. The same goes for other lopsided glyphs: arrows and chevrons in circles, the triangle in a "next" button, a speech-bubble tail.
+**Web:** set the caption style's weight in one place.
 
-```swift
-// SwiftUI: SF Symbols "play.fill" is already optically balanced; for a custom triangle:
-Image("play").offset(x: 3)   // nudge toward the point, tuned by eye
-```
+**Phone:** respect the Bold Text setting. System fonts do it by themselves.
 
-## 13. Big type, tighter letter spacing
+## Two weights
 
-**Looks like:** a large clock, balance or hero headline whose letters sit snugly together. At default spacing, big text looks loose and airy, as if each digit stood alone.
+> Regular for reading. Semibold for what stands out.
 
-**Rule of thumb:** the bigger the text, the tighter the tracking. Body text keeps the font's default; headings and big numbers get negative letter spacing. A lock-screen-sized clock can take around −6px. In CSS, use `em` so the amount scales with the size:
+**Key insights**
 
-```css
-h1, .display { letter-spacing: -0.02em; }          /* ~32px and up */
-.hero-number, .clock {
-  font-size: clamp(4rem, 18vw, 7rem);
-  letter-spacing: -0.05em;                          /* very large numbers */
-  font-variant-numeric: tabular-nums;               /* digits don't jiggle as they change */
-  line-height: 1;
-}
-```
+- **400 and 600** are enough for a whole product.
+- Size already shows the levels, so weight only marks emphasis.
+- With 700, 800 and 900 around, every line **shouts**.
 
-Starting points: about −0.01em to −0.02em for headings around 32 to 48px, about −0.04em to −0.06em for display numbers of 80px and up. Never tighten small text (under about 20px): it gets harder to read. Some fonts already tighten at large sizes (Apple's SF Pro does this automatically in native apps), so check before adding more.
+**Do**
 
-```swift
-Text(time).font(.system(size: 96, weight: .semibold)).tracking(-4).monospacedDigit()   // SwiftUI
-```
+- Use 600 for headings, labels, buttons and key numbers.
+- Load two font files instead of five.
 
-```kotlin
-Text(time, fontSize = 96.sp, letterSpacing = (-0.05).em)   // Jetpack Compose
-```
+**Don't**
 
-```dart
-Text(time, style: const TextStyle(fontSize: 96, letterSpacing: -4, fontFeatures: [FontFeature.tabularFigures()]))   // Flutter
-```
+- Add 800 to a large title. It's heavy enough at 600.
+- Bold half a paragraph.
 
-## 14. Frosted bars: blur, don't block
+**Web:** two weight tokens.
 
-**Looks like:** a tab bar or top bar that lets the content scroll underneath it as a soft, blurred glow. A solid bar cuts the screen off; a see-through bar without blur makes its labels hard to read over busy content.
+**Phone:** `.regular` and `.semibold`, or the matching weights in your theme.
 
-**Rule of thumb:** a translucent background plus a strong backdrop blur. Around 30px of blur behind a tab bar works well. Keep the bar's own fill partly opaque so its text and icons stay readable, and give it a hairline edge so it separates from content of the same colour.
+## Optical centre for the play icon
 
-```css
-.tab-bar {
-  position: fixed; inset: auto 0 0 0;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: oklch(99% 0 0 / 0.72);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
-  border-top: 1px solid oklch(0% 0 0 / 0.08);
-}
-@supports not (backdrop-filter: blur(1px)) {
-  .tab-bar { background: oklch(99% 0 0 / 0.96); }    /* no blur: go nearly solid */
-}
-@media (prefers-reduced-transparency: reduce) {
-  .tab-bar { background: oklch(99% 0 0); backdrop-filter: none; }   /* where supported */
-}
-```
+> Trust your eye over the numbers.
 
-Use it for bars and floating chrome over scrolling content (tab bars, nav bars, toolbars, sticky headers). Don't stack several blurred layers on top of each other: it costs performance on phones and turns into grey mush.
+**Key insights**
 
-```swift
-// SwiftUI: system tab and navigation bars are already frosted. For a custom bar:
-CustomTabBar().background(.ultraThinMaterial)   // respects Reduce Transparency automatically
-```
+- A play triangle centred by its box looks **pushed to the left**.
+- Its weight sits near the flat side, so nudge it about **8%** towards the point.
+- The same goes for arrows, chevrons and speech bubbles.
 
-```dart
-// Flutter
-ClipRect(child: BackdropFilter(
-  filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
-  child: Container(color: Colors.white.withValues(alpha: 0.72), child: tabBar),
-));
-```
+**Do**
 
-Jetpack Compose has no built-in modifier that blurs what is behind a view (`Modifier.blur` blurs the view's own content). Material apps usually use a solid or tonal bar instead; if you need the frosted look, use a backdrop-blur library and fall back to a solid bar on older Android versions.
+- Build the shift into the icon file, so every place gets it.
+- Check it by squinting.
 
-## 15. Continuous corners: the curve ramps in
+**Don't**
 
-**Looks like:** a rounded card or button whose corner eases out of the straight edge gradually, like an iPhone app icon. A normal rounded corner is a quarter circle stuck onto a straight line, and the eye catches the point where the straight edge suddenly starts bending. Continuous corners have no such jump.
+- Nudge symmetrical icons.
+- Use a fixed pixel shift at every size.
 
-**Rule of thumb:** on surfaces people look at closely (cards, app icons, sheets, large buttons), use continuous ("squircle") corners where the platform has them, and fall back to normal rounding where it doesn't. At the same radius a continuous corner looks a little tighter, so you may want a slightly larger radius; tune it by eye.
+**Web:** `transform: translateX(8%)`, or move the path inside its `viewBox`.
 
-```css
-.card {
-  border-radius: 28px;           /* every browser: ordinary circular corners */
-}
-@supports (corner-shape: squircle) {
-  .card { corner-shape: squircle; }   /* newer Chromium browsers: continuous corners */
-}
-```
+**Phone:** system symbols are usually adjusted already. Check your own icons.
 
-`corner-shape` is new in CSS and only some browsers support it; the `@supports` check keeps the ordinary corner everywhere else, which is a fine fallback. Combine it with the concentric radius rule (section 1) for nested shapes.
+## Big type, tighter letter spacing
 
-```swift
-// SwiftUI: ask for the continuous style explicitly
-RoundedRectangle(cornerRadius: 28, style: .continuous)
-Image("cover").clipShape(.rect(cornerRadius: 28, style: .continuous))   // iOS 17+
-// UIKit: view.layer.cornerCurve = .continuous
-```
+> The bigger the letters, the closer they want to be.
 
-```dart
-// Flutter: ContinuousRectangleBorder draws a smooth corner. Its radius reads smaller than
-// BorderRadius.circular, so start with a larger number and match it by eye.
-Material(
-  shape: ContinuousRectangleBorder(borderRadius: BorderRadius.circular(56)),
-  clipBehavior: Clip.antiAlias,
-  child: card,
-)
-```
+**Key insights**
 
-Jetpack Compose's `RoundedCornerShape` is circular. For continuous corners, draw a custom `Shape` with cubic curves or use a squircle shape library; Material apps often keep circular corners, which is fine there.
+- Fonts are spaced for body text, so at **44px** the gaps look loose.
+- About **-0.02em** at 40px and **-0.04 to -0.06em** from 80px.
+- Use `em`, so the amount follows the size.
 
-## 16. No lonely last word: balance headlines, let paragraphs wrap pretty
+**Do**
 
-**Looks like:** a headline or paragraph whose last line holds a single word ("Our rye loaves return after the oven / **repair**"). That lone word is called an orphan (some typographers say widow or runt), and it makes the text look unfinished. Once you notice it at the end of a headline, you see it everywhere.
+- Tighten headlines, clocks and balances.
+- Look at pairs like "rn" and "11" to see that they don't touch.
 
-**Rule of thumb:** never leave one word alone on the last line.
+**Don't**
 
-- **Fixed text** (a slide, a social post, an image, an email header at one width): move a word down yourself so the last line has company.
-- **Text that reflows** (a website, an app on many screen sizes, translated copy): the lines change with every width, so don't hand-place breaks with `<br>`. Let the wrap setting do it:
-  - **Headlines:** `balance`, which evens out the line lengths so a two-line title splits roughly in half.
-  - **Paragraphs:** `pretty`, which keeps normal wrapping but avoids a single short word on the last line.
-- **Design tools:** Figma has the same choice in its type settings: set Text wrap from Auto to Balance for headlines and Pretty for paragraphs, so the mockup matches the build.
+- Tighten anything under 20px.
+- Tighten a font that already does it at large sizes.
 
-```css
-h1, h2, h3, blockquote, figcaption, .card-title { text-wrap: balance; }
-p, li, dd { text-wrap: pretty; }
-```
+**Web:** put it in the same style as the font size.
 
-Notes:
+**Phone:** Apple's system font tightens by itself. Your own font doesn't.
 
-- Browsers that don't support a value fall back to normal wrapping, so these lines are safe to add everywhere. `balance` is widely supported; `pretty` is newer, and browsers differ in how much they rebalance.
-- `balance` is meant for short blocks: browsers only balance text up to a handful of lines, so don't put it on long body copy. `pretty` costs a little layout time, so it suits articles and cards, not a 10,000-row table.
-- Balanced lines make the text block narrower than its box. That is the point for centred titles; on a left-aligned headline next to a button, check that the gap it leaves still looks intended.
-- For a short phrase that must never split (a price and its unit, "5 min"), a non-breaking space (`&nbsp;`, `\u00A0`) is still the right tool. Don't use it to fix orphans in reflowing paragraphs: at another width it moves the problem elsewhere.
+## Frosted bars: blur, don't block
 
-Native apps:
+> Let the content glow through, but keep the labels sharp.
 
-```kotlin
-// Jetpack Compose: Heading balances line lengths, Paragraph uses higher-quality breaking
-Text(title, style = MaterialTheme.typography.headlineMedium.copy(lineBreak = LineBreak.Heading))
-Text(body,  style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Paragraph))
-// Android views: android:breakStrategy="balanced" on a TextView
-```
+**Key insights**
 
-```swift
-// iOS: the standard line-break strategy (UIKit's lineBreakStrategy = .standard, which includes .pushOut)
-// already tries to push a word down so the last line isn't a lone word. SwiftUI Text uses system wrapping.
-// There is no "balance" switch, so for a short fixed title tune the copy or width, not a manual \n.
-label.lineBreakStrategy = .standard
-```
+- A **72% fill with 30px of blur** keeps labels readable over anything.
+- A solid bar cuts the screen off. A clear one is hard to read.
+- A **hairline edge** separates the bar from content of the same colour.
 
-Flutter has no balance or pretty setting. For a short headline, join the last two words with a non-breaking space (`'\u00A0'`) when building the string, or let the title wrap in a narrower `ConstrainedBox`; check it at the largest text size.
+**Do**
 
-## 17. Small icons, 44px hit areas
+- Use it for bars that content scrolls under.
+- Fall back to a solid bar where blur isn't supported.
 
-**Looks like:** a 24px bell icon in a header. The icon can stay small, but the area that answers a tap or click should be at least 44 × 44 px. With only 24px, people miss it and tap the row underneath.
+**Don't**
 
-**Rule of thumb:** keep the icon its design size and grow the invisible hit area around it. Padding works when the layout allows it; when it doesn't, add a `::before` that sticks out past the icon, so the layout doesn't move.
+- Stack blurred layers.
+- Blur behind body text.
 
-```css
-.icon-button { position: relative; inline-size: 24px; block-size: 24px; }
-.icon-button::before {
-  content: ""; position: absolute;
-  inset: 50% auto auto 50%; translate: -50% -50%;
-  inline-size: max(100%, 44px); block-size: max(100%, 44px);   /* min 44 × 44 around the icon */
-}
-```
+**Web:** `backdrop-filter: blur(30px)` on a sticky header.
 
-- Leave at least a few pixels between neighbouring hit areas so they don't overlap; if two would, space the icons apart.
-- Check it in DevTools by giving `::before` a temporary outline.
-- Apple asks for 44 × 44 pt and Material for 48 × 48 dp; WCAG 2.2 sets 24 × 24 CSS px as the bare minimum.
+**Phone:** it's the default for iOS bars. Android apps usually use a tonal bar instead.
 
-Native apps:
+## Continuous corners
 
-```swift
-// SwiftUI: small symbol, 44 pt tap area
-Button(action: openInbox) {
-  Image(systemName: "bell")
-    .frame(minWidth: 44, minHeight: 44)   // grow the label, not the button's outside
-    .contentShape(Rectangle())            // the empty space answers taps too
-}
-```
+> The curve eases in, like the corner of an app icon.
 
-```kotlin
-// Compose: Material 3 IconButton is already 48 dp; for a custom clickable icon:
-Icon(Icons.Outlined.Notifications, null,
-  Modifier.minimumInteractiveComponentSize().clickable(onClick = openInbox))
-```
+**Key insights**
 
-Flutter's `IconButton` is 48 × 48 by default; keep `materialTapTargetSize: MaterialTapTargetSize.padded` in the theme, and wrap custom `GestureDetector` icons in a `SizedBox(width: 48, height: 48)` with `behavior: HitTestBehavior.opaque`.
+- A normal corner is a **quarter circle stuck on a straight line**, and the eye catches the join.
+- A **squircle** starts bending earlier, so there's no join.
+- It looks a little tighter, so add a bit more radius.
 
-## Mobile and tablet notes
+**Do**
 
-- **Safe areas:** keep text and buttons out of the notch, Dynamic Island, rounded corners and home indicator. Web: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` and `padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)`. SwiftUI and Compose (`WindowInsets.safeDrawing`) and Flutter (`SafeArea`) give you the insets; let backgrounds run under them, keep content inside.
-- **Concentric radius applies to the device too.** Cards and sheets near the screen edge look best when their corner radius follows the screen's own curve minus the margin, the same rule as nested boxes (iOS sheets already do this).
-- **Continuous corners are the iOS look.** Use them in iOS and iPadOS apps; Android's Material shapes are circular, so follow each platform rather than forcing one shape on both.
-- **Larger text settings:** one-line button labels and thin-weight rules must still hold at the biggest Dynamic Type or font-scale setting. Let buttons grow taller or stack rather than truncate the label.
-- **Icon weights:** SF Symbols take a weight that matches the text next to them (`.fontWeight(.semibold)`, `.imageScale`); Material Symbols have a weight axis (100–700) for the same job.
-- **Frosted bars on iOS and iPadOS** are the system default for tab bars, navigation bars and toolbars; only build your own for custom chrome. Honour Reduce Transparency (materials do this for you).
-- **Optical centring and tracking at large text sizes:** check the play icon and big numbers at the largest Dynamic Type or font-scale setting too; a fixed pixel nudge or letter spacing can look wrong once the text grows.
-- **No lonely last words at every size:** a headline that wraps cleanly on a phone can leave an orphan on a tablet, in landscape, at the largest text size or in another language. Use the wrap settings in section 16 instead of manual line breaks, and check the longest translation.
-- **Tablets:** keep text columns at a readable width (45 to 75 characters; see `layout-and-spacing`, section 4), and use the extra width for a second pane or a grid, not wider paragraphs. Test portrait, landscape and split-screen sizes.
+- Use it on cards, sheets, app icons and large buttons.
+- Let other browsers show a normal corner.
+
+**Don't**
+
+- Bother on small chips.
+- Force it on Android, where round corners are the custom.
+
+**Web:** `corner-shape: squircle` behind `@supports`.
+
+**Phone:** `style: .continuous` in SwiftUI, `RoundedSuperellipseBorder` in Flutter.
+
+## No lonely last word
+
+> Never leave one word alone on the last line.
+
+**Key insights**
+
+- **`balance`** evens out the lines of a headline.
+- **`pretty`** keeps one short word from ending a paragraph.
+- Breaks placed by hand only work at one width.
+
+**Do**
+
+- Add both to your base styles. Older browsers just ignore them.
+- Join a price and its unit with a non-breaking space.
+
+**Don't**
+
+- Balance long body text.
+- Fix it with `<br>` on a page that reflows.
+
+**Web:** `text-wrap: balance` for headings, `text-wrap: pretty` for paragraphs.
+
+**Phone:** Compose has `LineBreak.Heading` and `LineBreak.Paragraph`. Elsewhere, check the longest title at the largest text size.
+
+## Small icons, 44 px hit areas
+
+> The icon can be small. The target can't.
+
+**Key insights**
+
+- Keep the icon at **24px** and grow the invisible area to **44 by 44**.
+- Apple asks for 44pt and Material for **48dp**.
+- With only the icon to hit, people tap the row underneath.
+
+**Do**
+
+- Add padding, or a `::before` that sticks out.
+- Leave a few pixels between neighbouring areas.
+
+**Don't**
+
+- Scale the icon up to fix the target.
+- Let two areas overlap.
+
+**Web:** 24 by 24 is the bare minimum for a mouse. Use 44 wherever people touch.
+
+**Phone:** `.contentShape` with a 44pt frame, or `minimumInteractiveComponentSize()`.
+
+## Match icon stroke to text weight
+
+**Key insights**
+
+- About **1.5px** next to regular text, 1.75 next to medium and **2px** next to semibold.
+- Compare the icon's line with the stem of a letter, by eye.
+
+**Do**
+
+- Use an icon set with adjustable weight.
+
+**Don't**
+
+- Mix thin icons with bold labels.
+
+## 100svh for full-screen heroes
+
+**Key insights**
+
+- `100vh` is taller than what a phone shows while the browser bar is open, so the button gets **cut off**.
+- `100svh` fits with the bar showing and **stays still** when it hides.
+
+**Do**
+
+- Use `100dvh` only for things that should follow the live height, like an app shell.
+
+**Don't**
+
+- Let a headline jump while people scroll.
+
+## Product shots on a white background
+
+**Key insights**
+
+- `mix-blend-mode: multiply` makes a photo's white box **disappear** into a light tint.
+- It needs a light backdrop and a photo shot on pure white.
+
+**Do**
+
+- Use a cut-out image on dark sections.
+
+**Don't**
+
+- Multiply over a dark colour. The product goes dark too.
+
+## Fewer alignment lines
+
+**Key insights**
+
+- Count the different **left edges** in a section and get down to one or two.
+- Each extra edge is one more line for the eye to track.
+
+**Do**
+
+- Snap everything to the container or the column grid.
+
+**Don't**
+
+- Centre a button under left-aligned text.

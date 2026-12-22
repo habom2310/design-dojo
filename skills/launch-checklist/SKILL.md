@@ -5,171 +5,155 @@ description: Polish pass and pre-publish audit for a website or a mobile/tablet 
 
 # Launch checklist
 
-The last pass before a site goes public. Most of what makes a quickly built site look "generated" is a dozen small misses, and each one has a one-line fix. Run the checklist at the end of this skill over every page, fix what fails, and use the sections below for the checks that aren't covered by another skill, starting with the five-token pass for a screen that still looks like a wireframe.
+The last pass before something goes public. Most of what makes a quick build look unfinished is a dozen small misses, and each has a short fix. Run the 17 points at the end over every page, fix what fails, and use the patterns here for the checks no other skill covers.
 
----
+**How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
-## Five tokens: from grey wireframe to finished screen
+## Five tokens: grey wireframe to finished screen
 
-**Looks like:** a screen that still reads as a wireframe (grey boxes, gaps of 5, 13 and 19px, font sizes picked by eye, the same corner on every box, no depth) becomes a finished screen without adding a single element. Every value moves onto five small sets of tokens, applied in this order.
+> Nothing gets added. Every value just finds its place.
 
-**Rule of thumb:** if a colour, gap, font size, corner radius or shadow isn't a token, it's a guess. Five sets cover almost all of them:
+**Key insights**
 
-| # | Token set | The rule | Details in |
-| --- | --- | --- | --- |
-| 1 | Colour roles | Name colours by job, not hue: background, surface, text, muted text, primary (plus on-primary for text on it). Primary goes only on the main action and the newest data. | `color-and-palettes` §8, `dark-mode-and-theming` §1 |
-| 2 | Spacing on 4 | Every padding, margin and gap is a step of the 4px scale (4, 8, 12, 16, 24, 32, 48). Snap a 5 to 4, a 13 to 12, a 19 to 16 or 24. | `layout-and-spacing` §2, §6, §8 |
-| 3 | Type scale | At most five sizes from one base (11, 13, 16, 24, 36) instead of 12, 15, 18 and 26 picked one at a time. | `typography` §1 |
-| 4 | Nested radius | Outer radius = inner radius + the padding between them, so an 8px button inside 16px of padding sits in a 24px card. | `visual-polish-details` §1 |
-| 5 | Two shadows | A small one for things resting on the page (cards) and a large one for things floating over it (menus, toasts, dragged rows). Nothing in between. | `color-and-palettes` §7 |
+- Five sets, in this order: **colour roles, spacing on 4, type scale, nested radius, two shadows**.
+- Colour changes the most at once. Shadows come last, because depth only reads on a tidy layout.
+- If a value isn't a token, it's a **guess**.
 
-Colour comes first because it changes the most at once, and shadows last because depth only reads once the flat layout is right.
+**Do**
 
-```css
-:root {
-  /* 1. colour roles (light; dark values in dark-mode-and-theming) */
-  --surface-0: oklch(96.5% 0.004 270);   /* background */
-  --surface-1: oklch(100% 0 0);          /* surface: cards, rows */
-  --text-1:    oklch(22% 0.01 270);      /* text */
-  --text-2:    oklch(50% 0.01 270);      /* muted text */
-  --accent:    oklch(62% 0.13 180);      /* primary */
-  --on-accent: oklch(20% 0.03 180);
+- Snap each value to the nearest token: 13px to 12, 19px to 16 or 24.
+- Fix the worst set first.
 
-  /* 2. spacing on 4 */
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+**Don't**
 
-  /* 3. type scale from 16 */
-  --text-base: 1rem;
-  --text-up-1: calc(var(--text-base) * 1.5);      /* 24 */
-  --text-down-1: calc(var(--text-base) / 1.2);    /* ~13 */
-  --text-down-2: calc(var(--text-down-1) / 1.2);  /* ~11 */
+- Add decoration to hide a loose layout.
+- Name tokens after a hue. Name them after their job.
 
-  /* 4. nested radius: pick the inner one, add the padding */
-  --radius-inner: 8px;
-  --card-pad: var(--space-4);
-  --radius-card: calc(var(--radius-inner) + var(--card-pad));   /* 24 */
+**Web:** a console check that lists stray values is in [token-audit](references/token-audit.md).
 
-  /* 5. two shadows */
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.04);
-  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.14);
-}
+**Phone:** put the same five sets in the platform theme, and check they still scale with text size.
 
-body        { background: var(--surface-0); color: var(--text-1); font-size: var(--text-base); }
-.card       { background: var(--surface-1); padding: var(--card-pad); border-radius: var(--radius-card); box-shadow: var(--shadow-1); display: grid; gap: var(--space-4); }
-.card h2    { font-size: var(--text-up-1); }
-.card .meta { font-size: var(--text-down-1); color: var(--text-2); }
-.card .row,
-.card button { border-radius: var(--radius-inner); padding: var(--space-3) var(--space-4); }
-.btn-primary { background: var(--accent); color: var(--on-accent); }
-.toast,
-.menu       { box-shadow: var(--shadow-3); }
-```
+## Share previews
 
-In a Tailwind project the same five sets live in `theme`: `colors` by role (`background`, `surface`, `foreground`, `muted`, `primary`), the default spacing scale with no arbitrary `p-[13px]`, the five-size `fontSize` from `typography`, two `borderRadius` values related by the padding, and two `boxShadow` values.
+> The first impression often happens in a group chat.
 
-**Audit an existing screen:** paste the console check in [references/token-audit.md](references/token-audit.md) into the browser. It lists the font sizes and colours in use, nested boxes whose radius ignores the padding, and how many different shadows the page uses. For spacing, run the 8px grid check in `layout-and-spacing`, section 8, which also says which step each value should snap to. Fix the worst set first, in the order above.
+**Key insights**
 
-Native apps map the five sets onto their theme: SwiftUI colour assets per role plus a spacing enum, text styles, `RoundedRectangle` radii and two shadow modifiers; Compose and Flutter `ColorScheme` roles (`surface`, `surfaceContainer`, `onSurface`, `onSurfaceVariant`, `primary`, `onPrimary`), a spacing object, `Typography` or `TextTheme`, `Shapes` and two elevations. The native snippets are in each skill named in the table.
+- Without tags, a link shows the **starter template's title** and a grey box.
+- Every public page needs a **real title, one line of description and a 1200 by 630 image**.
+- Chat apps crop the edges, so keep the message in the middle.
 
----
+**Do**
 
-## Share previews (meta tags and preview image)
+- Paste the link into a real chat after you deploy.
+- Add a favicon.
 
-**Looks like:** when the link is pasted into a group chat or shows up in Google, it has the site's real name, a one-line pitch and a picture. Without tags it shows the framework's default title ("Create Next App"), its boilerplate description and a grey placeholder.
+**Don't**
 
-**Rule of thumb:** every public page gets a real `<title>`, a description, Open Graph and Twitter tags, a 1200×630 preview image and a favicon. Remove the starter template's defaults.
+- Leave "Create Next App" as the title.
+- Put small text in the image.
 
-```html
-<title>Marée · Rooms by the sea</title>
-<meta name="description" content="Twelve rooms, every one facing the sea.">
-<link rel="canonical" href="https://example.com/">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+**Web:** Open Graph and Twitter tags in the page head.
 
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Marée">
-<meta property="og:title" content="Marée: rooms by the sea">
-<meta property="og:description" content="Twelve rooms, every one facing the sea.">
-<meta property="og:url" content="https://example.com/">
-<meta property="og:image" content="https://example.com/og.jpg">  <!-- absolute URL, 1200×630 -->
-<meta property="og:image:alt" content="Sunset over the bay from a Marée room">
-<meta name="twitter:card" content="summary_large_image">
-```
-
-```js
-// Next.js App Router: app/layout.tsx
-export const metadata = {
-  title: { default: 'Marée', template: '%s · Marée' },
-  description: 'Twelve rooms, every one facing the sea.',
-  openGraph: { images: [{ url: '/og.jpg', width: 1200, height: 630 }] },
-  twitter: { card: 'summary_large_image' },
-};
-```
-
-Keep important content of the image away from the edges (chat apps crop it), and test the link in a real chat or a preview checker after deploying.
+**Phone:** the app's version of this is its icon, launch screen and store screenshots. Show the real screens.
 
 ## Keep the focus ring
 
-**Looks like:** pressing Tab moves a clear outline from field to field and button to button. A global `outline: none` (common in resets and generated CSS) leaves keyboard users with no idea where they are.
+> People who use a keyboard need to see where they are.
 
-**Rule of thumb:** never remove focus outlines without a replacement. Style `:focus-visible` so the ring shows for keyboard use and stays hidden for mouse clicks.
+**Key insights**
 
-```css
-/* Delete any bare `outline: none` / `outline: 0` on :focus, then: */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus, oklch(60% 0.18 250));
-  outline-offset: 2px;
-}
-```
+- One global `outline: none` leaves them with **no idea what's selected**.
+- `:focus-visible` shows the ring for keys and **not for clicks**.
+- The ring needs **3:1** contrast with what's around it.
 
-The ring needs 3:1 contrast against what's around it (the field version, with colour values, is in `form-input-fields`). Check by tabbing through every page once, including menus and dialogs, and make sure focus never lands on something hidden.
+**Do**
+
+- Tab through every page once, menus and dialogs included.
+- Give the ring a small offset, so it doesn't touch the edge.
+
+**Don't**
+
+- Remove an outline without a replacement.
+- Let focus land on something hidden.
+
+**Web:** one `:focus-visible` rule for the whole site.
+
+**Phone:** the match is a label on every icon button and a sensible reading order for screen readers.
 
 ## Nothing scrolls sideways
 
-**Looks like:** on a phone the page only scrolls up and down. One long URL, code line, table or wide image makes the whole page wiggle left and right.
+> One long link can make a whole page wiggle.
 
-**Rule of thumb:** long unbroken strings wrap, wide things scroll inside their own box, and flex/grid children are allowed to shrink.
+**Key insights**
 
-```css
-html, body { overflow-x: clip; }        /* safety net only; fix the cause below */
+- The usual causes are a long URL, a wide image, a table or a **line of code**.
+- Long text wraps, images stop at **100%**, and code scrolls in **its own box**.
+- Flex and grid children need permission to shrink: `min-width: 0`.
 
-p, li, td, a { overflow-wrap: anywhere; }   /* long URLs and IDs wrap */
-img, video, iframe, svg { max-width: 100%; height: auto; }
-pre, .table-wrap { overflow-x: auto; }      /* wide content scrolls in place */
-.row > * { min-width: 0; }                  /* flex/grid children can shrink */
-```
+**Do**
 
-Find the culprit in the console:
+- Test at 320px wide.
+- Find the culprit with the one-line console check.
 
-```js
-[...document.querySelectorAll('*')].filter(el => el.getBoundingClientRect().right > innerWidth + 1)
-```
+**Don't**
 
-Test at 320px wide. Don't hide the problem with `overflow-x: hidden` on body alone; it can break `position: sticky`.
+- Hide it with `overflow-x: hidden` on the body. Sticky headers can break.
+- Shrink a table until nobody can read it.
 
-## Say urgency in words, not only red
+**Web:** `overflow-wrap: anywhere` and a scroll box for wide things.
 
-**Looks like:** a billing card that reads "⚠ Past due" with a strong "Pay now" button, instead of "Due Aug 9" printed in red and a plain "Pay". People with colour blindness, or anyone glancing at a phone in sunlight, can't see that red means late.
+**Phone:** check the smallest phone at the largest text size too.
 
-**Rule of thumb:** every state that colour shows must also be said in text, and preferably with an icon. Make the action match the urgency.
+## Say urgency in words
 
-```html
-<p class="status status--danger">
-  <svg aria-hidden="true" class="icon"><use href="#alert-triangle"/></svg>
-  Past due since Aug 9
-</p>
-<button class="btn btn--primary">Pay now</button>
-```
+> Red says something. Words say what.
 
-```css
-.status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.status--danger { color: var(--danger); }
-```
+**Key insights**
 
-The same goes for form errors (said next to the field, see `form-input-fields`), required fields, chart series (add labels or patterns) and online/offline dots.
+- **"Past due since Aug 9"** works for everyone. A red date doesn't.
+- An icon helps people who scan.
+- The button should match the urgency: a strong **Pay now**, not a quiet Pay.
 
----
+**Do**
+
+- Pair every coloured state with text.
+- Check the screen in greyscale.
+
+**Don't**
+
+- Mark required fields or errors only in red.
+- Use the same alarm for "due soon" and "overdue".
+
+**Web:** put the words in the page, not in a tooltip.
+
+**Phone:** sunlight washes colours out, so words matter even more.
 
 ## The 17-point pre-publish pass
+
+> Seventeen small checks, one page at a time.
+
+**Key insights**
+
+- Each point is a **yes or no**, and each has a fix in one of the skills.
+- Run it on **every page**, not only the home page.
+- Reporting only what fails keeps the list useful.
+
+**Do**
+
+- Name the page, the element and the one-line fix.
+- Run it again after the fixes.
+
+**Don't**
+
+- Save it for launch day. An hour the week before is calmer.
+- Tick a point you haven't looked at.
+
+**Web:** check at 320, 768 and 1440px, in both themes.
+
+**Phone:** add the smallest and largest phone, a tablet, the largest text size, safe areas and a screen reader.
+
+## The 17 points
 
 Run every item over each page. The skill in brackets has the fix.
 
@@ -194,16 +178,3 @@ Run every item over each page. The skill in brackets has the fix.
 On a landing page or an app's welcome screen, also run the thirteen checks in `landing-page-sections` (outcome headline, one real quote, feature cards that show the product, eyebrow badge, borders, status dots, one primary action, spacing, backdrop, grain, live product shot, entrance order, parallax).
 
 When reporting an audit, list only what fails, each with the page, the element and the one-line fix.
-
-## Mobile and tablet notes
-
-Most of the 17 points apply to apps too (alignment, greys, wrapping buttons, red-only urgency, smooth motion). For an app release, add these checks:
-
-- **Screen sizes:** the smallest phone you support (iPhone SE class, 320–375 pt wide), the largest phone, and a tablet in portrait, landscape and split screen. Nothing clips, nothing scrolls sideways.
-- **Text size:** the largest Dynamic Type / font-scale setting. Labels wrap or the layout reflows; nothing is cut off with "…" that matters.
-- **Safe areas:** no content under the notch, Dynamic Island, home indicator or Android gesture bar, in both orientations.
-- **Screen readers:** every icon button has a label in VoiceOver and TalkBack, and the reading order follows the screen. This is the app version of the focus-ring check.
-- **Touch targets:** 44×44 pt (iOS) and 48×48 dp (Android) at minimum (how to grow a small icon's hit area: `visual-polish-details`, section 17).
-- **Dark mode and reduced motion:** switch both on in system settings and walk through every screen (dark surfaces: `dark-mode-and-theming`; reduced motion: `motion-principles`).
-- **Tokens in apps:** the five-token pass applies as written; put the sets in the platform theme (colour assets or `ColorScheme`, text styles, shapes, two elevations) and check that type and spacing next to text still scale with the text size setting.
-- **The share preview's app twin:** app icon at every size, launch screen, and store screenshots that show the real UI, instead of Open Graph tags. A mobile web app still needs the tags plus `theme-color` and an `apple-touch-icon`.

@@ -1,12 +1,12 @@
 # Five-token audit (console check)
 
-Paste this into the browser console on any page. It reads the computed styles of every visible element and prints a table for four of the token sets in the five-token pass in `SKILL.md`. It changes nothing on the page. Spacing has its own check, with the snap-to step for each value: run the 8px grid check in `layout-and-spacing`, section 8, next to this one.
+Paste this into the browser console on any page. It reads the computed styles of every visible element and prints a table for four of the token sets in the five-token pass in `SKILL.md`. It changes nothing on the page. Spacing has its own check, with the snap-to step for each value: run the 8px grid check in `layout-and-spacing`, "The 8 px grid check", next to this one.
 
 What each table means:
 
 - **Font sizes:** every size in use and how many elements use it. More than five on one screen, or near neighbours like 15 and 16, means the type scale in `typography` isn't being followed.
 - **Colours:** every text and background colour in use. Expect the five roles plus a few states; a long tail of one-off greys usually means hard-coded values.
-- **Nested radius:** rounded boxes inside rounded boxes whose radius isn't the parent's radius minus the gap between them (within 2px). The fix is in `visual-polish-details`, section 1.
+- **Nested radius:** rounded boxes inside rounded boxes whose radius isn't the parent's radius minus the gap between them (within 2px). The fix is in `visual-polish-details`, "Concentric radius".
 - **Shadows:** every distinct `box-shadow`. More than two (one resting, one floating) means depth is being guessed.
 
 ```js

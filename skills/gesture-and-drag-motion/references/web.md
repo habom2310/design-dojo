@@ -304,7 +304,7 @@ const landing = x + glideDistance(v);
 
 Per frame: `x += v * dt; v *= DECEL ** dt;` and stop when `|v|` drops under about 0.02 px/ms. If the glide runs into an edge, hand its speed to the rubber band and spring back. When the finger lands on a gliding list, stop it where it is (see "Interruptible" in `motion-principles`).
 
-The full throwable carousel (velocity tracking, glide, rubber band while dragging and on impact, catching it mid-glide, reduced motion, click suppression after a drag) is in [references/momentum-and-rubber-band.md](momentum-and-rubber-band.md).
+The full throwable carousel (velocity tracking, glide, rubber band while dragging and on impact, catching it mid-glide, reduced motion, click suppression after a drag) is in [momentum-and-rubber-band](momentum-and-rubber-band.md).
 
 **Don't rebuild scrolling.** Native page and list scrolling already has momentum and the right edge effect on every platform. Use `overflow: auto` with `scroll-snap-type` for ordinary carousels, and build this only for surfaces that aren't scroll containers: canvases, maps, card stacks, sheets, custom sliders.
 

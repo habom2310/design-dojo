@@ -1,6 +1,6 @@
 # Colour checks for the browser console
 
-Two rough checks for the proportion rules in `color-and-palettes` (section 8). Paste them into the console on a finished page.
+Two rough checks for the proportion rules in `color-and-palettes`, "60-30-10 instead of thirds". Paste them into the console on a finished page.
 
 ## Count accent elements
 

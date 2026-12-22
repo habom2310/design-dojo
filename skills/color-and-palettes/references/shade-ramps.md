@@ -47,7 +47,7 @@ Hex values are converted here and rounded. They are for exporting to tools and a
 
 ### Why chroma rises as it darkens
 
-A very light colour can't hold much chroma before it looks fluorescent or leaves the screen's gamut, and a mid colour looks grey without it. Adding about 0.02 per step keeps the five shades looking equally "blue". This ramp stops at L 0.52, the middle of the scale. If you extend it toward near-black (L 0.30 and below), let chroma fall again, as in the tonal scale in `SKILL.md` section 1.
+A very light colour can't hold much chroma before it looks fluorescent or leaves the screen's gamut, and a mid colour looks grey without it. Adding about 0.02 per step keeps the five shades looking equally "blue". This ramp stops at L 0.52, the middle of the scale. If you extend it toward near-black (L 0.30 and below), let chroma fall again, as in the tonal scale in `SKILL.md` "Same lightness in OKLCH vs HSL".
 
 ### Contrast of the five shades (hue 235, start 0.03)
 
