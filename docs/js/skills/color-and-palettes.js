@@ -89,13 +89,12 @@ DD.skill({
   .cp-weight[data-v=even] .hd { background: #F59E0B; color: #1F1300; }
   .cp-weight[data-v=even] .av { background: #C97F06; color: #1F1300; }
   .cp-weight .bd { padding: 12px 14px 14px; display: grid; gap: 8px; }
-  .cp-weight .bal { border-radius: 14px; padding: 12px; background: #16201F; border: 1px solid #23302E; }
-  .cp-weight[data-v=even] .bal, .cp-weight[data-v=even] .tx { background: #0F3B37; border-color: #145049; }
+  .cp-weight .bal { border-radius: 14px; padding: 12px; background: #0F3B37; border: 1px solid #145049; }
   .cp-weight .bal small { font-size: 12px; color: #9AA5A3; } .cp-weight .bal .row { display: flex; align-items: center; gap: 8px; }
   .cp-weight .bal strong { font-size: 24px; font-variant-numeric: tabular-nums; }
   .cp-weight .pill { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #F59E0B; color: #2A1A00; display: none; }
   .cp-weight[data-v=fixed] .pill { display: inline-block; }
-  .cp-weight .tx { display: flex; justify-content: space-between; font-size: 13px; border-radius: 12px; padding: 9px 12px; background: #16201F; border: 1px solid #23302E; }
+  .cp-weight .tx { display: flex; justify-content: space-between; font-size: 13px; border-radius: 12px; padding: 9px 12px; background: #0F3B37; border: 1px solid #145049; }
   .cp-weight .tx span:last-child { font-variant-numeric: tabular-nums; }
   .cp-share { width: 100%; max-width: 320px; display: grid; gap: 4px; }
   .cp-share .bar { display: flex; gap: 3px; height: 10px; }
@@ -154,7 +153,7 @@ DD.skill({
     },
     {
       t: 'Same weight looks cheap',
-      n: 'Dark body, teal cards and an amber header at about <b>40/30/30</b>: three colours at equal volume. Shrink the amber to one small "+2.4%" pill and the same three colours read as 60-30-10.',
+      n: 'Dark body, teal cards and an amber header at about <b>40/30/30</b>: three colours at equal volume. Turn the header back to the dark surface, keep amber only on a small "+2.4%" pill, and the same three colours read as 60-30-10.',
       h: `<div class="stack-v"><div class="cp-weight" data-v="even"><div class="hd"><div><b>Ledgerly</b><small>Good evening, JD</small></div><span class="av">JD</span></div><div class="bd"><div class="bal"><small>Balance</small><div class="row"><strong>$12,480.50</strong><span class="pill">+2.4%</span></div></div><div class="tx"><span>Coffee Lab</span><span>-$4.80</span></div><div class="tx"><span>Salary</span><span>+$3,200.00</span></div><div class="tx"><span>Rent</span><span>-$1,150.00</span></div></div></div><div class="cp-share" aria-hidden="true"><div class="bar"><i style="background:#2A3331"></i><i style="background:#14B8A6"></i><i style="background:#F59E0B"></i></div><div class="lbl"><span class="a"></span><span class="b"></span><span class="c"></span></div></div><span class="seg-slot"></span></div>`,
       i(el) {
         const card = $(el, '.cp-weight'), bars = $$(el, '.cp-share .bar i'), lbl = $$(el, '.cp-share .lbl span');
