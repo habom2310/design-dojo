@@ -1,4 +1,4 @@
-/* launch-checklist: share previews, focus ring, no sideways scroll, urgency in words, the 17-point pass */
+/* launch-checklist: five tokens (wireframe to finished screen), share previews, focus ring, no sideways scroll, urgency in words, the 17-point pass */
 {
 const { $, $$, icon } = DD;
 const flip = (el, sel, opts, val, label) => { const b = $(el, sel); $(el, '.seg-slot').replaceWith(DD.seg(opts, val, v => b.dataset.v = v, label)); };
@@ -12,7 +12,7 @@ const PASS = [
   ['Codes, keys and IDs use slashed zeros.', 'visual-polish-details'],
   ['Overlapping items fade as a group.', 'motion-principles'],
   ['Active highlights stick out; the text stays on its edge.', 'visual-polish-details'],
-  ['Every colour, including success and error, comes from the design system.', 'color-and-palettes'],
+  ['Every colour, gap, font size, radius and shadow comes from a token.', 'launch-checklist'],
   ['Tabbing shows a visible focus ring everywhere.', 'launch-checklist'],
   ['Nothing scrolls sideways at 320px.', 'launch-checklist'],
   ['No thin weights on small text.', 'visual-polish-details'],
@@ -27,7 +27,7 @@ DD.skill({
   name: 'Launch checklist',
   group: 'Pages',
   tagline: 'The last pass before a site goes public.',
-  blurb: 'Most of what makes a quickly built site look generated is a dozen small misses, each with a one-line fix: real share previews, a visible focus ring, nothing scrolling sideways on a phone, urgency said in words, and a 17-point pass that links back to the skill with each fix.',
+  blurb: 'Most of what makes a quickly built site look generated is a dozen small misses, each with a one-line fix: five tokens that turn a grey wireframe into a finished screen, real share previews, a visible focus ring, nothing scrolling sideways on a phone, urgency said in words, and a 17-point pass that links back to the skill with each fix.',
   css: `
   .lc-share { width: 100%; max-width: 300px; display: grid; gap: 6px; }
   .lc-bubble { align-self: end; justify-self: end; background: oklch(62% .17 250); color: white; border-radius: 18px 18px 4px 18px; padding: 8px 12px; font-size: 14px; }
@@ -61,8 +61,102 @@ DD.skill({
   .lc-pass input:checked + span { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--line); }
   .lc-pass a { color: var(--accent); font-size: 12px; font-weight: 600; text-decoration: none; margin-left: 6px; white-space: nowrap; }
   .lc-score { font: 600 13px/1 var(--mono); color: var(--ink-2); }
+
+  .lc-tk { --tk-bg: light-dark(oklch(96.5% 0.004 265), oklch(16% 0.008 265)); --tk-surface: light-dark(oklch(100% 0 0), oklch(21% 0.01 265));
+    --tk-text: light-dark(oklch(22% 0.015 265), oklch(95% 0.006 265)); --tk-muted: light-dark(oklch(50% 0.012 265), oklch(72% 0.012 265));
+    --tk-primary: var(--accent); --tk-on-primary: var(--on-accent); --tk-tint: var(--accent-soft);
+    position: relative; width: 100%; max-width: 340px; padding: 20px 16px 44px; border-radius: 20px; background: var(--surface); }
+  .lc-tk * { margin: 0; transition: none; }
+  .lc-tk.anim * { transition: color .3s var(--ease-out), background-color .3s var(--ease-out), border-color .3s var(--ease-out), padding .3s var(--ease-out), gap .3s var(--ease-out), margin .3s var(--ease-out), font-size .3s var(--ease-out), border-radius .3s var(--ease-out), box-shadow .3s var(--ease-out); }
+  /* step 0: the wireframe - greys, guessed gaps, sizes by eye, one radius everywhere, no depth */
+  .tk-card { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); padding: 19px; border-radius: 14px; display: grid; }
+  .tk-head { display: flex; align-items: center; gap: 13px; }
+  .tk-av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 600 13px/1 var(--font); background: var(--line); color: var(--ink-2); flex: none; }
+  .tk-name { display: block; font-size: 15px; font-weight: 600; } .tk-role { display: block; font-size: 11px; }
+  .tk-title { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin-top: 13px; line-height: 1.2; }
+  .tk-sub { font-size: 14px; margin-top: 5px; }
+  .tk-rows { list-style: none; padding: 5px; margin-top: 13px; display: grid; gap: 5px; border: 1px solid var(--line); border-radius: 14px; }
+  .tk-rows li { display: flex; justify-content: space-between; align-items: center; padding: 13px 19px; border: 1px solid var(--line); border-radius: 14px; font-size: 15px; font-weight: 500; }
+  .tk-rows em { font-style: normal; font-size: 10px; font-weight: 600; padding: 3px 7px; border-radius: 5px; background: var(--line); color: var(--ink-2); }
+  .tk-actions { display: flex; gap: 5px; margin-top: 19px; }
+  .tk-actions button { flex: 1; min-height: 44px; font: 600 13px/1 var(--font); border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: 14px; }
+  .tk-actions .tk-pri { background: var(--line); }
+  .tk-toast { display: none; position: absolute; left: 50%; bottom: 24px; translate: -50% 0; white-space: nowrap; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; font: 600 var(--text-down-1)/1 var(--font); background: var(--tk-surface); color: var(--tk-text); }
+  .tk-toast svg { width: 16px; height: 16px; color: var(--tk-primary); }
+  /* 1. colour roles */
+  .lc-tk.s1 { background: var(--tk-bg); }
+  .lc-tk.s1 .tk-card { background: var(--tk-surface); border-color: transparent; color: var(--tk-text); }
+  .lc-tk.s1 .tk-av { background: var(--tk-primary); color: var(--tk-on-primary); }
+  .lc-tk.s1 .tk-role, .lc-tk.s1 .tk-sub { color: var(--tk-muted); }
+  .lc-tk.s1 .tk-rows { background: var(--tk-bg); border-color: transparent; }
+  .lc-tk.s1 .tk-rows li { background: var(--tk-surface); border-color: transparent; }
+  .lc-tk.s1 .tk-rows em { background: var(--line); color: var(--tk-muted); }
+  .lc-tk.s1 .tk-rows em.ok { background: var(--tk-tint); color: var(--tk-text); }
+  .lc-tk.s1 .tk-actions button { border-color: transparent; color: var(--tk-muted); }
+  .lc-tk.s1 .tk-actions .tk-pri { background: var(--tk-primary); color: var(--tk-on-primary); }
+  /* 2. spacing on 4 */
+  .lc-tk.s2 .tk-card { padding: var(--space-4); } .lc-tk.s2 .tk-head { gap: var(--space-3); }
+  .lc-tk.s2 .tk-title { margin-top: var(--space-4); } .lc-tk.s2 .tk-sub { margin-top: var(--space-1); }
+  .lc-tk.s2 .tk-rows { padding: var(--space-2); margin-top: var(--space-4); gap: var(--space-2); }
+  .lc-tk.s2 .tk-rows li { padding: var(--space-3) var(--space-4); } .lc-tk.s2 .tk-rows em { padding: var(--space-1) var(--space-2); }
+  .lc-tk.s2 .tk-actions { gap: var(--space-2); margin-top: var(--space-4); }
+  /* 3. type scale */
+  .lc-tk.s3 .tk-name, .lc-tk.s3 .tk-rows li, .lc-tk.s3 .tk-actions button { font-size: var(--text-base); }
+  .lc-tk.s3 .tk-role, .lc-tk.s3 .tk-sub, .lc-tk.s3 .tk-av { font-size: var(--text-down-1); }
+  .lc-tk.s3 .tk-title { font-size: var(--text-up-1); } .lc-tk.s3 .tk-rows em { font-size: var(--text-down-2); }
+  /* 4. nested radius: inner 8, group 8 + 8 = 16, card 8 + 16 = 24 */
+  .lc-tk.s4 .tk-rows li, .lc-tk.s4 .tk-actions button { border-radius: 8px; }
+  .lc-tk.s4 .tk-rows { border-radius: 16px; } .lc-tk.s4 .tk-card { border-radius: 24px; } .lc-tk.s4 .tk-rows em { border-radius: 999px; }
+  /* 5. two shadows: resting card, floating toast */
+  .lc-tk.s5 .tk-card { box-shadow: var(--shadow-1); }
+  .lc-tk.s5 .tk-toast { display: inline-flex; box-shadow: var(--shadow-3); animation: tk-toast .3s var(--ease-out) both; }
+  @keyframes tk-toast { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .lc-tk.anim * { transition: none; } .lc-tk.s5 .tk-toast { animation: none; } }
+  .tk-step { font-size: 14px; font-weight: 600; text-align: center; }
+  .tk-audit { font: 500 12px/1.5 var(--mono); color: var(--ink-2); text-align: center; max-width: 340px; }
   `,
   demos: [
+    {
+      wide: true,
+      t: 'Five tokens: grey wireframe to finished screen',
+      n: 'Step through the five token sets. No element is added: <b>colour roles</b>, gaps on a <b>4px grid</b>, a <b>type scale</b>, <b>nested radius</b> (outer = inner + padding) and <b>two shadows</b> (resting card, floating toast). The line under the card is the console audit from the skill, run live on this card.',
+      h: `<div class="stack-v"><div class="lc-tk"><div class="tk-card"><div class="tk-head"><span class="tk-av">JR</span><div><b class="tk-name">Jun Reyes</b><span class="tk-role">Product designer</span></div></div><h4 class="tk-title">Weekly report</h4><p class="tk-sub">9 tasks shipped, 2 waiting on review.</p><ul class="tk-rows"><li><span>Onboarding copy</span><em class="ok">Shipped</em></li><li><span>Settings page</span><em>In review</em></li><li><span>Empty states</span><em class="ok">Shipped</em></li></ul><div class="tk-actions"><button type="button" class="tk-pri">Send report</button><button type="button">Later</button></div></div><span class="tk-toast" role="status">${icon.check}Report sent</span></div><span class="tk-step" aria-live="polite"></span><span class="seg-slot"></span><span class="tk-audit"></span></div>`,
+      i(el) {
+        const box = $(el, '.lc-tk'), card = $(el, '.tk-card'), step = $(el, '.tk-step'), out = $(el, '.tk-audit');
+        const NAMES = ['The wireframe: greys and guessed values', '1 of 5: colour roles', '2 of 5: spacing on a 4px grid', '3 of 5: type scale', '4 of 5: nested radius', '5 of 5: two shadows'];
+        // The same checks as references/token-audit.md, scoped to this card.
+        const audit = () => {
+          const px = v => parseFloat(v) || 0;
+          const els = [card, ...box.querySelectorAll('*')].filter(e => e.getBoundingClientRect().width > 0);
+          let off = 0, bad = 0; const sizes = new Set(), shadows = new Set();
+          const props = ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'row-gap', 'column-gap'];
+          for (const e of els) {
+            const cs = getComputedStyle(e);
+            for (const p of props) { const v = Math.abs(px(cs.getPropertyValue(p))); if (v > 2 && Math.abs(v - Math.round(v / 4) * 4) > 0.5) off++; }
+            if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) sizes.add(Math.round(px(cs.fontSize) * 10) / 10);
+            if (cs.boxShadow !== 'none') shadows.add(cs.boxShadow);
+            const par = e.parentElement, rc = px(cs.borderTopLeftRadius);
+            if (e !== card && par && rc > 0) {
+              const rp = px(getComputedStyle(par).borderTopLeftRadius);
+              if (rp > 0) {
+                const a = par.getBoundingClientRect(), b = e.getBoundingClientRect(), gap = Math.max(b.left - a.left, b.top - a.top);
+                if (gap >= 0 && gap <= rp && Math.abs(rc - Math.max(0, rp - gap)) > 2) bad++;
+              }
+            }
+          }
+          out.textContent = `Audit: ${off} gaps off the grid · ${sizes.size} font sizes · ${bad} radius mismatches · ${shadows.size} shadows`;
+        };
+        let timer;
+        const set = n => {
+          box.classList.toggle('anim', !DD.reduce());
+          for (let i = 1; i <= 5; i++) box.classList.toggle('s' + i, i <= n);
+          step.textContent = NAMES[n];
+          clearTimeout(timer); timer = setTimeout(audit, DD.reduce() ? 0 : 360);
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg([['0', 'Grey'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']], '0', v => set(+v), 'Tokens applied'));
+        set(0);
+      },
+    },
     {
       t: 'Share previews',
       n: 'Paste a link in a group chat. Without tags you get the framework\'s default title and a grey box; with a real title, description and a <b>1200 by 630</b> image it looks like a product.',

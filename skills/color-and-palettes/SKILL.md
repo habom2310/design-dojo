@@ -1,6 +1,6 @@
 ---
 name: color-and-palettes
-description: Colour rules for web and iOS/Android/Flutter apps - the 60-30-10 split (two base colours plus one spark accent, three accents max, blur test), ready-made four-colour app palettes, OKLCH palettes, one-hue shade ramps and gradients, alpha borders, eased scrims, greys from one hue tinted toward the brand, on-brand status colours and tinted shadows. Use when choosing a palette, brand shades, colour combo, accent or third colour, colour tokens, greys or shadows, or when a screen looks cheap, busy or muddy or one colour's shades clash. Not for dark mode surfaces or light/dark themes (see dark-mode-and-theming) or animated colour effects (see hover-depth-effects).
+description: Colour rules for web and iOS/Android/Flutter apps - the 60-30-10 split (two base colours plus one spark accent, three accents max, blur test), ready-made four-colour app palettes, OKLCH palettes, one-hue shade ramps and gradients, alpha borders, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, two shadow levels and tinted shadows. Use when choosing a palette, brand shades, colour combo, accent or third colour, colour tokens, greys or shadows, or when a screen looks cheap, busy or muddy or one colour's shades clash. Not for dark mode surfaces or light/dark themes (see dark-mode-and-theming) or animated colour effects (see hover-depth-effects).
 ---
 
 # Colour and palettes: OKLCH and proportion
@@ -159,7 +159,7 @@ Keep the scrim colour as a darker version of the image's own tone (not pure blac
 
 When the project already has a design system, use its tokens for every colour, including states, rather than adding new hex values. Never rely on colour alone to carry the state: pair it with an icon and words (see `launch-checklist`).
 
-## 7. Tint shadows with the surface colour
+## 7. Two shadows, tinted with the surface colour
 
 **Looks like:** a card on a coloured background whose shadow looks like a deeper shade of that background. A black or grey shadow on a coloured surface looks dirty.
 
@@ -175,6 +175,19 @@ When the project already has a design system, use its tokens for every colour, i
 ```
 
 With relative colour syntax you can derive it from any background token: `oklch(from var(--section-bg) calc(l - 0.25) calc(c + 0.02) h / 0.3)`. On white or very light grey, a neutral shadow is fine.
+
+**Two shadow tokens are enough.** A small one for anything resting on the page (cards, list groups, inputs) and a large one for anything floating over it (menus, popovers, toasts, a dragged row). A third, in-between shadow is usually a guess, and a page with five different shadows reads as noisy rather than deep.
+
+```css
+:root {
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.04);   /* resting */
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.14);                              /* floating */
+}
+.card, .list-group       { box-shadow: var(--shadow-1); }
+.menu, .toast, .dragging { box-shadow: var(--shadow-3); }
+```
+
+The names match the surface steps in `dark-mode-and-theming`, where dark mode shows depth with lighter surfaces and the resting shadow drops to `none`. In apps use the same two levels: two `.shadow` modifiers in SwiftUI, and two elevations (about 1 and 8 dp) in Compose and Flutter.
 
 
 ## 8. Colour proportion: 60-30-10

@@ -1,11 +1,75 @@
 ---
 name: launch-checklist
-description: Pre-publish polish audit for a website or a mobile/tablet app - social share previews (title, description, Open Graph image), visible keyboard focus rings, no sideways scrolling on phones (long URLs and wide content wrap), status and urgency said in words and icons rather than red alone, a 17-point checklist that points to the fixes in the other design-dojo skills, and extra checks for apps (smallest and largest screens, text size, safe areas, screen readers). Use when asked to review, QA or polish a site or app before launch, release or publishing, or to make a vibe-coded or AI-built UI look less generated. Not for building one component (use the matching skill).
+description: Polish pass and pre-publish audit for a website or a mobile/tablet app - five design tokens that turn a grey wireframe or AI-built screen into a finished one (colour roles, 4px spacing, type scale, nested radius, two shadows) with a console audit for off-token values, share previews (title, description, Open Graph image), visible focus rings, no sideways scroll on phones, urgency in words not only red, a 17-point checklist pointing to the fixes in other design-dojo skills, and app release checks (screen sizes, text size, safe areas, screen readers). Use when setting up or auditing design tokens, or reviewing, QA-ing or polishing a site or app before launch, or when a UI looks like a wireframe or vibe-coded. Not for building one component (use the matching skill).
 ---
 
 # Launch checklist
 
-The last pass before a site goes public. Most of what makes a quickly built site look "generated" is a dozen small misses, and each one has a one-line fix. Run the checklist at the end of this skill over every page, fix what fails, and use the sections below for the four checks that aren't covered by another skill.
+The last pass before a site goes public. Most of what makes a quickly built site look "generated" is a dozen small misses, and each one has a one-line fix. Run the checklist at the end of this skill over every page, fix what fails, and use the sections below for the checks that aren't covered by another skill, starting with the five-token pass for a screen that still looks like a wireframe.
+
+---
+
+## Five tokens: from grey wireframe to finished screen
+
+**Looks like:** a screen that still reads as a wireframe (grey boxes, gaps of 5, 13 and 19px, font sizes picked by eye, the same corner on every box, no depth) becomes a finished screen without adding a single element. Every value moves onto five small sets of tokens, applied in this order.
+
+**Rule of thumb:** if a colour, gap, font size, corner radius or shadow isn't a token, it's a guess. Five sets cover almost all of them:
+
+| # | Token set | The rule | Details in |
+| --- | --- | --- | --- |
+| 1 | Colour roles | Name colours by job, not hue: background, surface, text, muted text, primary (plus on-primary for text on it). Primary goes only on the main action and the newest data. | `color-and-palettes` §8, `dark-mode-and-theming` §1 |
+| 2 | Spacing on 4 | Every padding, margin and gap is a step of the 4px scale (4, 8, 12, 16, 24, 32, 48). Snap a 5 to 4, a 13 to 12, a 19 to 16 or 24. | `layout-and-spacing` §2 |
+| 3 | Type scale | Five sizes from one base (11, 13, 16, 24, 36) instead of 12, 15, 18 and 26 picked one at a time. | `typography` §1 |
+| 4 | Nested radius | Outer radius = inner radius + the padding between them, so an 8px button inside 16px of padding sits in a 24px card. | `visual-polish-details` §1 |
+| 5 | Two shadows | A small one for things resting on the page (cards) and a large one for things floating over it (menus, toasts, dragged rows). Nothing in between. | `color-and-palettes` §7 |
+
+Colour comes first because it changes the most at once, and shadows last because depth only reads once the flat layout is right.
+
+```css
+:root {
+  /* 1. colour roles (light; dark values in dark-mode-and-theming) */
+  --surface-0: oklch(96.5% 0.004 270);   /* background */
+  --surface-1: oklch(100% 0 0);          /* surface: cards, rows */
+  --text-1:    oklch(22% 0.01 270);      /* text */
+  --text-2:    oklch(50% 0.01 270);      /* muted text */
+  --accent:    oklch(62% 0.13 180);      /* primary */
+  --on-accent: oklch(20% 0.03 180);
+
+  /* 2. spacing on 4 */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+
+  /* 3. type scale from 16 */
+  --text-base: 1rem;
+  --text-up-1: calc(var(--text-base) * 1.5);      /* 24 */
+  --text-down-1: calc(var(--text-base) / 1.2);    /* ~13 */
+  --text-down-2: calc(var(--text-down-1) / 1.2);  /* ~11 */
+
+  /* 4. nested radius: pick the inner one, add the padding */
+  --radius-inner: 8px;
+  --card-pad: var(--space-4);
+  --radius-card: calc(var(--radius-inner) + var(--card-pad));   /* 24 */
+
+  /* 5. two shadows */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.04);
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.14);
+}
+
+body        { background: var(--surface-0); color: var(--text-1); font-size: var(--text-base); }
+.card       { background: var(--surface-1); padding: var(--card-pad); border-radius: var(--radius-card); box-shadow: var(--shadow-1); display: grid; gap: var(--space-4); }
+.card h2    { font-size: var(--text-up-1); }
+.card .meta { font-size: var(--text-down-1); color: var(--text-2); }
+.card .row,
+.card button { border-radius: var(--radius-inner); padding: var(--space-3) var(--space-4); }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.toast,
+.menu       { box-shadow: var(--shadow-3); }
+```
+
+In a Tailwind project the same five sets live in `theme`: `colors` by role (`background`, `surface`, `foreground`, `muted`, `primary`), the default spacing scale with no arbitrary `p-[13px]`, the five-size `fontSize` from `typography`, two `borderRadius` values related by the padding, and two `boxShadow` values.
+
+**Audit an existing screen:** paste the console check in [references/token-audit.md](references/token-audit.md) into the browser. It lists gaps off the 4px grid, font sizes and colours beyond the expected handful, nested boxes whose radius ignores the padding, and how many different shadows the page uses. Fix the worst set first, in the order above.
+
+Native apps map the five sets onto their theme: SwiftUI colour assets per role plus a spacing enum, text styles, `RoundedRectangle` radii and two shadow modifiers; Compose and Flutter `ColorScheme` roles (`surface`, `surfaceContainer`, `onSurface`, `onSurfaceVariant`, `primary`, `onPrimary`), a spacing object, `Typography` or `TextTheme`, `Shapes` and two elevations. The native snippets are in each skill named in the table.
 
 ---
 
@@ -118,7 +182,7 @@ Run every item over each page. The skill in brackets has the fix.
 7. Codes, keys and IDs use slashed zeros. (`visual-polish-details`)
 8. Overlapping items fade as a group. (`motion-principles`)
 9. Active highlights stick out; the text stays on its edge. (`visual-polish-details`)
-10. Every colour, including success and error, comes from the design system. (`color-and-palettes`)
+10. Every colour (success and error included), gap, font size, radius and shadow comes from a token; the five-token audit finds the rest. (this skill, `color-and-palettes`)
 11. Tabbing shows a visible focus ring everywhere. (this skill)
 12. Nothing scrolls sideways at 320px. (this skill)
 13. No thin weights on small text. (`visual-polish-details`)
@@ -141,4 +205,5 @@ Most of the 17 points apply to apps too (alignment, greys, wrapping buttons, red
 - **Screen readers:** every icon button has a label in VoiceOver and TalkBack, and the reading order follows the screen. This is the app version of the focus-ring check.
 - **Touch targets:** 44×44 pt (iOS) and 48×48 dp (Android) at minimum (how to grow a small icon's hit area: `visual-polish-details`, section 17).
 - **Dark mode and reduced motion:** switch both on in system settings and walk through every screen (dark surfaces: `dark-mode-and-theming`; reduced motion: `motion-principles`).
+- **Tokens in apps:** the five-token pass applies as written; put the sets in the platform theme (colour assets or `ColorScheme`, text styles, shapes, two elevations) and check that type and spacing next to text still scale with the text size setting.
 - **The share preview's app twin:** app icon at every size, launch screen, and store screenshots that show the real UI, instead of Open Graph tags. A mobile web app still needs the tags plus `theme-color` and an `apple-touch-icon`.

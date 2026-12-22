@@ -70,7 +70,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [color-and-palettes](skills/color-and-palettes/SKILL.md) | 60-30-10 colour split with one loud accent (two base colours plus a spark, three accent elements max, blur test, console checks), five ready-made four-colour app palettes (two light, three dark), OKLCH palettes and gradients, one-hue shade ramps (five shades of a brand colour that never clash), alpha borders, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, tinted shadows | "Pick an accent colour for this hero so the CTA pops", "Add a third colour to this two-colour brand", "This dashboard looks cheap, fix the colour balance", "Give me a ready-made dark palette for this app", "My blues look off together, fix the shades" |
+| [color-and-palettes](skills/color-and-palettes/SKILL.md) | 60-30-10 colour split with one loud accent (two base colours plus a spark, three accent elements max, blur test, console checks), five ready-made four-colour app palettes (two light, three dark), OKLCH palettes and gradients, one-hue shade ramps (five shades of a brand colour that never clash), alpha borders, eased scrims, greys from one hue tinted toward the brand, on-brand status colours, two shadow levels (one resting, one floating), tinted shadows | "Pick an accent colour for this hero so the CTA pops", "Add a third colour to this two-colour brand", "This dashboard looks cheap, fix the colour balance", "Give me a ready-made dark palette for this app", "My blues look off together, fix the shades" |
 | [dark-mode-and-theming](skills/dark-mode-and-theming/SKILL.md) | Dark mode that isn't light mode flipped: layers that get lighter as they come closer (page, cards, pop-ups), Apple-style elevated colours inside sheets and dialogs, Apple's iOS background values, light alpha borders, light and dark token pairs, Material tonal surfaces, dynamic colour and system bars | "Add dark mode to this app", "Make the modal stand out in dark mode", "My dark theme looks flat, fix the surfaces" |
 
 ### Typography
@@ -113,7 +113,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [launch-checklist](skills/launch-checklist/SKILL.md) | A 17-point pre-launch pass, plus share previews (meta tags, OG image), visible focus rings, no sideways scroll on phones, urgency in words not only red, and app release checks (screen sizes, text size, safe areas, VoiceOver and TalkBack) | "Polish this site before I publish it", "Check my app before I submit it to the store" |
+| [launch-checklist](skills/launch-checklist/SKILL.md) | A five-token pass that turns a grey wireframe or AI-built screen into a finished one (colour roles, spacing on a 4px grid, a type scale, nested radius, two shadows) with a console audit for off-token values, a 17-point pre-launch pass, plus share previews (meta tags, OG image), visible focus rings, no sideways scroll on phones, urgency in words not only red, and app release checks (screen sizes, text size, safe areas, VoiceOver and TalkBack) | "Polish this site before I publish it", "This screen still looks like a wireframe, set up its tokens", "Audit this page for spacing and font sizes that aren't on a scale", "Check my app before I submit it to the store" |
 
 ### Coming next
 
