@@ -5,482 +5,410 @@ description: Button, icon and form-control micro-interactions on web and in iOS,
 
 # Icon and button feedback
 
-Small, fast feedback on the thing the user just touched. Use the tokens from the `motion-principles` skill (`--ease-out`, `--ease-spring`, `--dur-s`, `--blur-soft`). If they are not defined, use the literal values shown.
+Small, fast feedback on the thing someone just touched. Use the tokens from `motion-principles` (`--ease-out`, `--ease-spring`, `--dur-s`, `--blur-soft`), or the literal values in the code if they aren't defined.
 
-Pick the recipe by intent:
+Pick the pattern by what just happened:
 
-| Intent | Recipe |
+| What happened | Pattern |
 | --- | --- |
-| Any tappable button should feel physical and instant | Press and spring back (moves on touch-down) |
-| Icon changes meaning (copy → copied, play → pause) | Blurred icon swap |
-| Action succeeded | Success check (in place) or drawn success tick (a moment of its own) |
-| Binary choice confirmed | Self-drawing checkbox, or a toggle knob that stretches |
-| Saved, quietly | Success pulse |
-| Delight on a social action | Like pop |
+| Any button is touched | Press and spring back |
+| An icon changes meaning (copy to copied, play to pause) | Blurred icon swap |
+| An action succeeded | Success check in place, or Drawn success tick for a bigger moment |
+| A choice is on or off | Self-drawing checkbox, or Toggle knob that stretches |
+| Something saved quietly | Pulse to confirm success |
+| Someone liked something | Like pop with particles |
 | A tap that nearly always works shouldn't wait for the server | Instant like that rolls back |
-| Big moment (publish, purchase, finish) | Confetti burst |
-| One button that opens a few actions | Gooey plus reveal |
-| Input rejected | Error shake |
-| Text link with direction | Learn-more arrow |
-| Item added to a cart or basket | Add to cart fly and badge bump |
-| Form sends, waits, then succeeds | Morphing submit button |
+| A big moment (publish, purchase, finish) | Confetti burst from a button |
+| One button opens a few actions | Gooey plus menu |
+| Input was rejected | Error shake |
+| A text link points somewhere | Learn-more arrow |
+| An item went into the cart | Add to cart flies into the cart |
+| A form sends, waits, then succeeds | Submit button: pill, spinner, tick |
 | Something new arrived | Notification bell swing |
 
----
+**How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
 ## Press and spring back
 
-**Looks like:** the button sinks slightly under the finger, then springs back with a small bounce when released. Cheap buttons either don't move or snap straight back.
+> The button sinks the instant you touch it, not a moment later.
 
-**Rule of thumb:** scale to 95% quickly on press (about 100 ms, ease-out), then return to 100% with a springy overshoot on release (about 300–500 ms at real speed).
+**Key insights**
 
-```css
-.press {
-  transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1);   /* release: spring back */
-}
-.press:active {
-  scale: 0.95;
-  transition-duration: 100ms;                                  /* press: quick sink */
-  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@media (prefers-reduced-motion: reduce) { .press, .press:active { scale: none; transition: none; } }
-```
+- Sink to **95%** in about 100 ms, then spring back over 300 to 500 ms.
+- The sink has to **start at 0 ms**. A delay of 120 ms feels like the button missed your tap.
+- The bigger the thing, the smaller the sink: **0.95** for icon buttons, **0.97** for wide buttons and cards.
+- `click` only fires on release, so a press style tied to it is always late.
 
-The transition values on `:active` apply while pressing and the base values apply on release, so one rule gives a fast press and a slow spring. iOS Safari only shows `:active` when the page listens for touches: add `document.addEventListener('touchstart', () => {}, { passive: true })` once.
+**Do**
 
-```swift
-// SwiftUI
-struct PressStyle: ButtonStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .scaleEffect(configuration.isPressed ? 0.95 : 1)
-      .animation(.spring(response: 0.3, dampingFraction: 0.55), value: configuration.isPressed)
-  }
-}
-// Button("Pay") { pay() }.buttonStyle(PressStyle())
-```
+- Tie the press to `:active` or `pointerdown`.
+- Show the press before you call the network.
 
-```kotlin
-// Jetpack Compose
-val interaction = remember { MutableInteractionSource() }
-val pressed by interaction.collectIsPressedAsState()
-val scale by animateFloatAsState(
-  targetValue = if (pressed) 0.95f else 1f,
-  animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-  label = "press",
-)
-Button(onClick = ::pay, interactionSource = interaction,
-  modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) { Text("Pay") }
-```
+**Don't**
 
-```dart
-// Flutter: inside a StatefulWidget
-GestureDetector(
-  onTapDown: (_) => setState(() => pressed = true),
-  onTapUp: (_) => setState(() => pressed = false),
-  onTapCancel: () => setState(() => pressed = false),
-  onTap: pay,
-  child: AnimatedScale(
-    scale: pressed ? 0.95 : 1,
-    duration: Duration(milliseconds: pressed ? 100 : 400),
-    curve: pressed ? Curves.easeOut : Curves.easeOutBack,
-    child: const PayButton(),
-  ),
-)
-```
+- Add a delay or a timer before the press style.
+- Stack it with a hover lift on the same element.
 
-Use it on primary buttons, cards that open, and list rows. The bigger the thing, the smaller the sink: 0.95 for icon buttons, 0.97 for wide buttons and cards (about 150 ms). Don't stack it with a hover lift on the same element; pick one.
+**Web:** one `:active` rule gives a fast press and a slow spring. iOS Safari needs an empty `touchstart` listener on the page once.
 
-### Move on touch-down: 0 ms, not 120 ms
-
-**Looks like:** the button starts to sink the instant the finger lands. When it waits even a tenth of a second, the screen feels like it's lagging behind you.
-
-**Rule of thumb:** start the press state on touch-down with no delay. The sink can last 100 ms, but it must *start* at 0 ms.
-
-- Drive the press state from `:active` or `pointerdown`, never from `click` (which only fires on release) and never from the end of async work.
-- No `transition-delay` and no `setTimeout` before the press style.
-- Start the visual feedback before you call the network; show the result when it comes back.
-- `touch-action: manipulation` on tappable things stops double-tap zoom from holding taps back on older mobile browsers.
-
-```js
-// Custom controls without :active (canvas, SVG, div buttons)
-el.addEventListener('pointerdown', () => el.classList.add('is-pressed'));
-for (const t of ['pointerup', 'pointercancel', 'pointerleave'])
-  el.addEventListener(t, () => el.classList.remove('is-pressed'));
-```
-
-SwiftUI `ButtonStyle.isPressed`, Compose `collectIsPressedAsState()` and Flutter `onTapDown` (all in the snippets above) already fire on touch-down. Inside a scrolling list, iOS and Android may hold the highlight back for a moment to tell a tap from a scroll; keep that platform behaviour rather than fighting it.
+**Phone:** `ButtonStyle.isPressed`, `collectIsPressedAsState()` and `onTapDown` already fire on touch-down.
 
 ## Blurred icon swap
 
-Stack both icons in the same cell. The outgoing icon shrinks, blurs and fades; the incoming one does the reverse. About 200 ms, ease-out. The blur (the small blur of `motion-principles`, rule 4) is what hides the moment where the two shapes overlap.
+> Blur hides the moment when two icons overlap.
 
-```html
-<button class="icon-swap" aria-label="Copy" data-state="idle">
-  <svg class="icon icon-a" aria-hidden="true"><!-- copy icon --></svg>
-  <svg class="icon icon-b" aria-hidden="true"><!-- check icon --></svg>
-</button>
-```
+**Key insights**
 
-```css
-.icon-swap { display: grid; place-items: center; }
-.icon-swap .icon {
-  grid-area: 1 / 1;
-  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              filter 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-              transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.icon-swap .icon-b,
-.icon-swap[data-state="done"] .icon-a {
-  opacity: 0; filter: blur(4px); transform: scale(0.25);
-}
-.icon-swap[data-state="done"] .icon-b { opacity: 1; filter: none; transform: none; }
+- The old icon shrinks, blurs and fades while the new one does the reverse, in about **200 ms**.
+- Both icons sit in the **same grid cell**, so the button never changes size.
+- The **4px blur** is what makes two shapes read as one that changed.
 
-@media (prefers-reduced-motion: reduce) {
-  .icon-swap .icon { transition: opacity 120ms linear; transform: none !important; filter: none !important; }
-}
-```
+**Do**
 
-```js
-btn.addEventListener('click', async () => {
-  await navigator.clipboard.writeText(text);
-  btn.dataset.state = 'done';
-  btn.setAttribute('aria-label', 'Copied');
-  setTimeout(() => { btn.dataset.state = 'idle'; btn.setAttribute('aria-label', 'Copy'); }, 1500);
-});
-```
+- Turn back to the first icon after about 1.5 s when the state is temporary, like Copied.
+- Update the button's accessible name together with the icon.
+
+**Don't**
+
+- Swap icons with a hard cut.
+- Let the button's width jump.
+
+**Web:** stacked SVGs and a data attribute that flips.
+
+**Phone:** `.contentTransition(.symbolEffect(.replace))` does this for SF Symbols. Elsewhere, cross-fade with a small scale.
 
 ## Success check
 
-Same recipe as the icon swap, with a slightly longer entry (about 300 ms) and the springy curve `cubic-bezier(0.34, 1.56, 0.64, 1)` for a gentle overshoot. Optionally fade the button background to the success colour at the same time:
+> The same swap, with a small bounce, because it's good news.
 
-```css
-.btn[data-state="done"] { background: var(--success, oklch(70% 0.15 150)); transition: background 300ms; }
-.btn[data-state="done"] .icon-b { transition-duration: 300ms; transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
-```
+**Key insights**
 
-## Drawn success tick: circle first, then the tick
+- The check arrives over **300 ms** on a springy curve, slightly past its size and back.
+- Turning the button **green at the same time** makes it readable from the corner of an eye.
+- The bounce means something only when it's rare.
 
-**Looks like:** after a payment or upload, a circle draws itself around an empty centre, and only then the tick strokes in. The order tells a small story: the work closes, then it's confirmed.
+**Do**
 
-**Rule of thumb:** about 470 ms in total. The circle takes roughly the first 280 ms (ease-in-out), the tick the last 190 ms (ease-out), starting as the circle closes.
+- Save it for actions worth confirming.
+- Keep a word like "Saved" next to it, or in the accessible name.
 
-```html
-<div class="success" role="status">
-  <svg class="tick" viewBox="0 0 52 52" aria-hidden="true">
-    <circle cx="26" cy="26" r="24" pathLength="1" />
-    <path d="M15 27l7 7 15-16" pathLength="1" />
-  </svg>
-  <span class="visually-hidden">Payment complete</span>
-</div>
-```
+**Don't**
 
-```css
-.tick { width: 52px; height: 52px; fill: none; stroke: var(--success, oklch(65% 0.16 150));
-  stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.tick circle { transform: rotate(-90deg); transform-origin: center; transform-box: fill-box; }  /* start at 12 o'clock */
-.tick circle, .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.success.is-shown circle { animation: draw 280ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
-.success.is-shown path { animation: draw 190ms cubic-bezier(0.2, 0.8, 0.2, 1) 280ms forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .success.is-shown circle, .success.is-shown path { animation: none; stroke-dashoffset: 0; }
-}
-```
+- Rely on green alone.
+- Use the bounce for every small toggle.
 
-Native versions (SwiftUI `trim`, Compose `PathMeasure`, Flutter `PathMetric`) are in [references/drawn-tick.md](references/drawn-tick.md). Save this for moments that deserve it (payment done, upload finished); a small inline action still wants the quicker icon swap.
+**Web:** the icon swap with `cubic-bezier(0.34, 1.56, 0.64, 1)`.
 
-## Toggle knob stretch and success pulse
+**Phone:** add a light success haptic with the check.
 
-- **Toggle:** the switch's knob widens about 12% half-way across, then lands round (220 ms, ease-in-out, no bounce).
-- **Success pulse:** one soft ring spreads from the button and fades (about 500 ms), next to a readable "Saved" state. Never loop it.
+## Drawn success tick
 
-Full code, native notes and reduced motion: [references/toggle-and-pulse.md](references/toggle-and-pulse.md).
+> First the circle closes, then the tick lands.
+
+**Key insights**
+
+- About **470 ms** in all: 280 ms for the circle, 190 ms for the tick.
+- The **order** tells a small story: the work is finished, then it's confirmed.
+- `pathLength="1"` lets one dash value fit a path of any size.
+
+**Do**
+
+- Use it for payments and finished uploads.
+- Start the circle at 12 o'clock.
+
+**Don't**
+
+- Draw both strokes at once.
+- Use it for small inline actions. The icon swap is quicker.
+
+**Web:** `stroke-dashoffset` on two paths, the second one delayed.
+
+**Phone:** `trim` in SwiftUI, `PathMeasure` in Compose, `PathMetric` in Flutter. Code in [drawn-tick](references/drawn-tick.md).
+
+## Toggle knob that stretches
+
+> The knob squashes a little, like something soft being pushed.
+
+**Key insights**
+
+- It widens by about **12%** halfway across and is round again when it lands.
+- **220 ms**, ease-in-out, no bounce.
+- It stretches in both directions, on and off.
+
+**Do**
+
+- Keep a real checkbox or switch underneath.
+- Change the track colour during the same 220 ms.
+
+**Don't**
+
+- Leave the knob stretched at either end.
+- Rebuild the system switch in a native app.
+
+**Web:** a short keyframe on the knob's width while it travels. Code in [toggle-and-pulse](references/toggle-and-pulse.md).
+
+**Phone:** use the system switch, which already has its own feel, and add a light haptic.
+
+## Pulse to confirm success
+
+> One soft ring says "got it", then leaves.
+
+**Key insights**
+
+- A single ring grows **12px** and fades over about **500 ms**.
+- It runs **once**, so it confirms without nagging.
+- It sits next to a readable "Saved". The ring is the cue and the word is the message.
+
+**Do**
+
+- Use it for quiet saves, like settings.
+- Start it when the save has really finished.
+
+**Don't**
+
+- Loop it.
+- Use it as the only sign that something worked.
+
+**Web:** a pseudo-element with a scale and fade. Code in [toggle-and-pulse](references/toggle-and-pulse.md).
+
+**Phone:** an overlay ring with the same numbers, plus a light haptic.
 
 ## Self-drawing checkbox
 
-The box fill scales in first, then the tick draws itself stroke by stroke with `stroke-dashoffset`.
+> The box fills, then the tick writes itself.
 
-```html
-<label class="check">
-  <input type="checkbox" />
-  <span class="box" aria-hidden="true">
-    <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg>
-  </span>
-  Notify me
-</label>
-```
+**Key insights**
 
-```css
-.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.check input { position: absolute; opacity: 0; }
-.check .box {
-  width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center;
-  border: 1.5px solid rgb(0 0 0 / 0.25); position: relative; overflow: hidden;
-}
-.check .box::before {           /* the fill */
-  content: ""; position: absolute; inset: 0; background: var(--accent, #111);
-  transform: scale(0); border-radius: inherit;
-  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.check svg { width: 12px; height: 12px; position: relative; fill: none; stroke: #fff;
-  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.check path { stroke-dasharray: 1; stroke-dashoffset: 1;
-  transition: stroke-dashoffset 250ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.check input:checked + .box::before { transform: scale(1); }
-.check input:checked + .box path { stroke-dashoffset: 0; transition-delay: 120ms; }
-.check input:focus-visible + .box { outline: 2px solid var(--accent, #111); outline-offset: 2px; }
-```
+- The fill grows from the middle in **180 ms**, and the tick starts about **120 ms** in.
+- Drawing the stroke feels like a pen, where a fade feels like a light switch.
+- The real checkbox stays underneath, so keyboards and screen readers work as usual.
 
-`pathLength="1"` lets you use `1` as the dash length for any path, so you never measure it.
+**Do**
+
+- Make the whole row the target, label included.
+- Let it uncheck faster than it checks.
+
+**Don't**
+
+- Replace the input with a plain `div`.
+- Slow it down in long lists people tick through.
+
+**Web:** `stroke-dashoffset` driven by `:checked`.
+
+**Phone:** iOS uses switches and row ticks more than checkboxes. In Compose, Material's checkbox already draws its tick.
 
 ## Like pop with particles
 
-The heart scales 0.8 → 1.2 → 1 over about 300 ms while 6–10 dots fly out at random angles and fade over about 500 ms.
+> Squash, overshoot, settle, and a few dots fly out.
 
-```js
-function likeBurst(button) {
-  button.querySelector('.heart').animate(
-    [{ transform: 'scale(0.8)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }],
-    { duration: 300, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
-  );
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const count = 8;
-  for (let i = 0; i < count; i++) {
-    const dot = document.createElement('span');
-    dot.className = 'like-dot';
-    button.appendChild(dot);
-    const angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
-    const dist = 16 + Math.random() * 10;
-    dot.animate(
-      [
-        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-        { transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px)) scale(0.4)`, opacity: 0 }
-      ],
-      { duration: 500, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
-    ).onfinish = () => dot.remove();
-  }
-}
-```
+**Key insights**
 
-```css
-.like { position: relative; }
-.like-dot { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px;
-  border-radius: 50%; background: oklch(65% 0.22 15); pointer-events: none; }
-```
+- The heart goes **0.8, 1.2, 1** over about 300 ms.
+- **6 to 10 dots** fly out at random angles and fade within 500 ms.
+- The squash first is what gives the pop its energy.
 
-## Instant like that rolls back (optimistic UI)
+**Do**
 
-**Looks like:** you tap the heart and it fills and counts 128 → 129 straight away, while the save happens quietly behind it. If the save fails, the heart empties, the count goes back to 128 and a short message says why.
+- Pop only when someone likes, not when they take it back.
+- Keep only the colour change under reduced motion.
 
-**Rule of thumb:** change the screen on the tap, send the request after, and keep the last saved state so you can put it back. Use it only when the action nearly always works and is easy to undo: like, save, follow, mute, mark as read, reorder. Never for payments, bookings, sending a message as "delivered", or deleting for good. Those wait for the server (see the morphing submit button).
+**Don't**
 
-```html
-<button class="like" type="button" aria-pressed="false" aria-label="Like, 128 so far">
-  <span class="heart" aria-hidden="true">♥</span> <span class="count">128</span>
-</button>
-<p role="status" class="like-status"></p>
-```
+- Add dots to everyday actions like save or filter.
+- Leave the dots in the page after they fade.
 
-```js
-// save(on) returns a promise that rejects when the server says no
-function optimisticLike(button, status, save) {
-  const count = button.querySelector('.count');
-  let saved = { on: button.getAttribute('aria-pressed') === 'true', n: Number(count.textContent) };
-  let shown = saved, sending = false;
-  const paint = () => {
-    button.setAttribute('aria-pressed', String(shown.on));
-    button.setAttribute('aria-label', `Like, ${shown.n} so far`);
-    count.textContent = shown.n;
-  };
-  button.addEventListener('click', () => {
-    const on = !shown.on;
-    shown = on === saved.on ? saved : { on, n: saved.n + (on ? 1 : -1) };
-    status.textContent = '';
-    paint();                                   // 1. the screen changes now
-    sync();                                    // 2. the server hears about it after
-  });
-  async function sync() {
-    if (sending) return;                       // one request at a time, so quick taps can't cross over
-    sending = true;
-    while (shown.on !== saved.on) {
-      const attempt = shown;
-      try { await save(attempt.on); saved = attempt; }
-      catch {
-        if (shown.on === saved.on) break;      // already tapped back to what is saved
-        shown = saved; paint();                // 3. put back the last saved state
-        status.textContent = "Couldn't save that. Tap to try again.";
-      }
-    }
-    sending = false;
-  }
-}
-```
+**Web:** the Web Animations API with a few spans that remove themselves.
 
-```swift
-// SwiftUI
-func toggleLike() {
-  let before = (liked, count)
-  liked.toggle(); count += liked ? 1 : -1
-  isSaving = true                              // ignore taps while saving: .allowsHitTesting(!isSaving)
-  Task { @MainActor in
-    defer { isSaving = false }
-    do { try await api.setLiked(liked) }
-    catch { withAnimation(.easeOut(duration: 0.2)) { (liked, count) = before }; message = "Couldn't save that." }
-  }
-}
-```
+**Phone:** a symbol bounce plus a light haptic is often enough.
 
-Play the like pop on the tap, not when the server answers. Make the rollback quiet: a plain 200 ms change back with no shake or particles, because the person did nothing wrong. Don't show "Saving…" next to the heart; the only message worth showing is the failure.
+## Instant like that rolls back
+
+> Answer the tap now and check with the server after.
+
+**Key insights**
+
+- The heart fills and the count moves **on the tap**, while the save runs behind it.
+- Keep the **last saved state**, so a failed save can go back quietly and say why.
+- It fits only actions that nearly always work and are easy to undo: like, save, follow, mark as read.
+
+**Do**
+
+- Roll back with a plain 200 ms change and one short message.
+- Retry once before you roll back on a phone.
+
+**Don't**
+
+- Use it for payments, bookings or permanent deletes.
+- Shake or flash on failure. The person did nothing wrong.
+
+**Web:** update state first, then send the request, and ignore answers that arrive out of order.
+
+**Phone:** phones drop requests often. Give the haptic on the tap only, never on the rollback.
 
 ## Confetti burst from a button
 
-Easiest: the `canvas-confetti` library with its origin set to the button's position.
+> The celebration comes from the thing you pressed.
 
-```js
-import confetti from 'canvas-confetti';
+**Key insights**
 
-publishBtn.addEventListener('click', () => {
-  publishBtn.animate([{ transform: 'scale(0.96)' }, { transform: 'scale(1)' }], { duration: 160 });
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const r = publishBtn.getBoundingClientRect();
-  confetti({
-    particleCount: 60, spread: 70, startVelocity: 30, ticks: 120,
-    origin: { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight }
-  });
-});
-```
+- Pieces burst **from the button itself**, not the middle of the screen.
+- They leave fast (ease-out) and fall like something with weight (ease-in).
+- About **60 pieces**, once. Rarity is what makes it feel earned.
 
-No library: create 20–30 small spans, give each a random angle, distance and rotation, and animate them with the Web Animations API over 700–1000 ms. Use an ease-out for the burst and an ease-in on the fall so it feels like gravity. Remove the spans on finish.
+**Do**
 
-## Gooey plus reveal
+- Keep it for a real milestone: published, paid, finished.
+- Skip it under reduced motion and show the success state.
 
-A round "+" turns into "×" while small round action buttons squeeze out of it like drops of liquid. The trick is an SVG "goo" filter: blur everything, then crush the alpha channel so soft overlaps become one blobby shape.
+**Don't**
 
-**Rule of thumb:** keep the crisp icons and real buttons on a layer above the filtered blobs, stagger the actions 40 ms apart with a springy 450 ms move, and turn the "+" 45° into "×".
+- Celebrate a saved setting.
+- Let the pieces cover the next thing people need to press.
 
-Full HTML (the SVG filter, the blob layer and the button layer) and CSS are in [references/gooey-plus.md](references/gooey-plus.md).
+**Web:** `canvas-confetti` with its origin set to the button, or 20 to 30 spans.
+
+**Phone:** a short particle burst from the button's position, with a success haptic.
+
+## Gooey plus menu
+
+> Drops of liquid squeeze out of one button.
+
+**Key insights**
+
+- An SVG **blur plus a contrast filter** makes nearby circles melt into each other.
+- The icons sit on a **second layer without the filter**, so they stay sharp.
+- Actions leave **40 ms** apart on a 450 ms spring, and the plus turns 45° into a cross.
+
+**Do**
+
+- Keep it to 3 to 5 actions.
+- Close it with Escape, a tap outside or the cross.
+
+**Don't**
+
+- Put real buttons inside the filter.
+- Use it for menus people open all day.
+
+**Web:** an SVG filter with a blob layer and a button layer. Code in [gooey-plus](references/gooey-plus.md).
+
+**Phone:** a floating button is an Android habit. On iOS, use a toolbar button or a menu.
 
 ## Error shake
 
-Side-to-side shake that dies down, plus a red border. About 400 ms.
+> A quick head shake: no, not that.
 
-```css
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  15% { transform: translateX(-8px); }
-  30% { transform: translateX(8px); }
-  45% { transform: translateX(-6px); }
-  60% { transform: translateX(6px); }
-  80% { transform: translateX(-3px); }
-}
-.field.is-error { border-color: oklch(60% 0.2 25); animation: shake 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
-@media (prefers-reduced-motion: reduce) { .field.is-error { animation: none; } }
-```
+**Key insights**
 
-```js
-function shake(el) {
-  el.classList.remove('is-error');
-  void el.offsetWidth;            // restart the animation
-  el.classList.add('is-error');
-}
-```
+- **8px** side to side, dying down within about **400 ms**.
+- The shake gets attention. The **message under the field** does the explaining.
+- Shaking the field, not the page, points at what needs fixing.
 
-Always pair the shake with a visible text message and `aria-invalid="true"`; motion alone is not an error message.
+**Do**
 
-## Learn-more arrow hover
+- Set `aria-invalid="true"` and show text that says how to fix it.
+- Keep what the person typed.
 
-The arrow's shaft draws in and the head slides right about 3 px. About 200 ms.
+**Don't**
 
-```html
-<a class="learn-more" href="#">Learn more
-  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-    <path class="shaft" d="M2 8h10" pathLength="1" />
-    <path class="head" d="M8 4l4 4-4 4" />
-  </svg>
-</a>
-```
+- Shake without a message.
+- Shake while someone is still typing.
 
-```css
-.learn-more svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; }
-.learn-more .shaft { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.learn-more .head { transform: translateX(-3px); transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.learn-more:hover .shaft, .learn-more:focus-visible .shaft { stroke-dashoffset: 0; }
-.learn-more:hover .head, .learn-more:focus-visible .head { transform: translateX(0); }
-```
+**Web:** one keyframe animation, restarted for each failed try.
 
-## Add to cart: fly to the cart, then bump the badge
+**Phone:** pair it with an error haptic. A wrong passcode is the place people already expect it.
 
-**Looks like:** a small copy of the product image lifts off the card, travels along a curved arc into the cart icon and shrinks as it goes. When it lands, the cart's count badge bumps up and settles. About 500 ms for the flight.
+## Learn-more arrow
 
-**Rule of thumb:** an arc, not a straight line (why: `motion-principles`, "Move along an arc"). Move X at a steady pace and Y with an ease-in (gravity, the one place ease-in belongs), on two nested elements, and the path curves by itself. Bump the badge only when the item lands, so cause and effect read in order.
+> The arrow grows a shaft and leans forward.
 
-```js
-// the core of it: two easings on two nested elements make the arc
-outer.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }],
-  { duration: 500, easing: 'linear', fill: 'forwards' });
-await inner.animate([{ transform: 'translateY(0) scale(1)' }, { transform: `translateY(${dy}px) scale(0.15)` }],
-  { duration: 500, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)', fill: 'forwards' }).finished;
-badge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }],
-  { duration: 250, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
-```
+**Key insights**
 
-Full function (clone, measure, clean up, reduced motion, accessible count) in [references/cart-and-submit.md](references/cart-and-submit.md). The flying copy is decoration only: the cart button's accessible name carries the count ("Cart, 3 items") and a polite live region says "Added to cart". Under reduced motion, skip the flight and keep the badge update.
+- On hover or focus the shaft draws in and the head moves **3px**, in about 200 ms.
+- A small forward move says "this goes somewhere" better than an underline that fades in.
+- Keyboard focus gets the same motion as the pointer.
 
-## Morphing submit button: pill, spinner, tick
+**Do**
 
-**Looks like:** after you press Submit, the wide pill shrinks into a circle (260 px wide down to 64 px), the label fades, a spinner turns inside it, and when the request succeeds the spinner becomes a tick. It is one shape changing the whole time, not a button swapped for a separate spinner.
+- Use it for text links that lead to a page.
+- Reserve the space, so the text doesn't shift.
 
-**Rule of thumb:** keep the same element and change its shape, so the eye never loses it. Reserve the button's full width in the layout so nothing around it shifts while it shrinks. On failure, grow back to the pill and show the error by the field.
+**Don't**
 
-```css
-.morph-submit {
-  --h: 64px; width: 260px; height: var(--h); border-radius: calc(var(--h) / 2);
-  overflow: hidden; white-space: nowrap;
-  transition: width 350ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 300ms;
-}
-.morph-submit:not([data-state="idle"]) { width: var(--h); }    /* loading and done */
-.morph-submit[data-state="done"] { background: var(--success, oklch(68% 0.15 150)); }
-```
+- Put it on buttons that act in place.
+- Hide the arrow completely on touch screens.
 
-Full HTML, CSS (label fade, delayed spinner, tick that draws itself), the submit handler with `aria-busy` and a status message, and a SwiftUI version are in [references/cart-and-submit.md](references/cart-and-submit.md).
+**Web:** a transition on the SVG line and head, under `:hover` and `:focus-visible`.
+
+**Phone:** there's no hover, so show the finished arrow, or the usual chevron on a list row.
+
+## Add to cart flies into the cart
+
+> Watch it land, then see the number change.
+
+**Key insights**
+
+- A copy of the photo flies on an **arc** in about **500 ms**: sideways at a steady pace, down with an ease-in.
+- The badge **bumps to 130%** only when the item lands, so cause and effect read in order.
+- The copy is decoration. The cart's accessible name carries the real count.
+
+**Do**
+
+- Shrink the photo as it nears the cart.
+- Say "Added to cart" in a polite live region.
+
+**Don't**
+
+- Bump the badge while the photo is still flying.
+- Make people wait for the flight before they can add another.
+
+**Web:** clone the image, measure both ends, animate two nested elements. Code in [cart-and-submit](references/cart-and-submit.md).
+
+**Phone:** the cart often sits in a bottom bar, so the item drops down. Shorten it to about 400 ms and add a light haptic.
+
+## Submit button: pill, spinner, tick
+
+> One shape the whole way, so your eye never loses it.
+
+**Key insights**
+
+- The pill shrinks into a **64px circle**, a spinner turns inside it, and the spinner becomes a tick.
+- It's the **same element** throughout, not a button swapped for a loader.
+- The slot keeps the button's full width, so **nothing around it moves**.
+
+**Do**
+
+- Grow back into the pill on failure and show the error by the field.
+- Set `aria-busy` and announce the result.
+
+**Don't**
+
+- Show the tick before the server has said yes.
+- Let the button be pressed twice.
+
+**Web:** animate the width of one small element. Code in [cart-and-submit](references/cart-and-submit.md).
+
+**Phone:** let a full-width button shrink to its centre. 64px is still an easy target.
 
 ## Notification bell swing
 
-**Looks like:** when a new notification arrives, the bell swings from its top like a real bell, about 24° each way, each swing smaller than the last, and comes to rest in about 760 ms.
+> A bell swings from its top, not its middle.
 
-**Rule of thumb:** pivot from the top of the bell, not its centre, and let the swings die down. Ring once per new notification, never on a loop.
+**Key insights**
 
-```css
-.bell { transform-origin: 50% 8%; }          /* the hanging point */
-.bell.is-ringing { animation: bell-swing 760ms ease-in-out; }
-@keyframes bell-swing {
-  12% { rotate: 24deg; }  27% { rotate: -24deg; }  42% { rotate: 16deg; }
-  57% { rotate: -10deg; } 72% { rotate: 6deg; }    86% { rotate: -2deg; }
-}
-@media (prefers-reduced-motion: reduce) { .bell.is-ringing { animation: none; } }
-```
+- The pivot sits at the **hanging point**, about 8% from the top.
+- **24°** each way at first, each swing smaller, at rest after about **760 ms**.
+- It rings **once** for each new notification.
 
-```js
-function ring(bell) {
-  bell.classList.remove('is-ringing');
-  void bell.offsetWidth;                 // restart if it is already ringing
-  bell.classList.add('is-ringing');
-}
-```
+**Do**
 
-SwiftUI (iOS 18+): `Image(systemName: "bell").symbolEffect(.wiggle, value: unreadCount)` gives a system bell wiggle. The swing is a cue, not the message: update the unread count and the button's accessible name ("Notifications, 2 unread") at the same time.
+- Update the count and the accessible name at the same time.
+- Restart the swing if another one arrives midway.
 
----
+**Don't**
 
-## Mobile and tablet notes
+- Loop it until someone looks.
+- Ring for something the phone already showed as a banner.
 
-- **Touch targets:** at least 44×44 pt on iOS and 48×48 dp on Android, even when the icon is 20 px. Pad the button, not the icon (hit-area recipe in `visual-polish-details`).
-- **No hover on touch:** the learn-more arrow and any hover-only reveal must show their final state by default on touch screens (`@media (hover: none)`). The press-and-spring recipe is the touch equivalent of a hover cue.
-- **Haptics:** pair success, like and toggle moments with a light haptic: SwiftUI `.sensoryFeedback(.success, trigger:)` (iOS 17+), Android `view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)` (Android 11+), Flutter `HapticFeedback.lightImpact()`. Web: `navigator.vibrate` works on Android Chrome only.
-- **Platform conventions:** a floating action button is an Android (Material) pattern. On iOS, put the main action in the navigation bar or toolbar, or use a menu, instead of the gooey FAB.
-- **Reduced motion:** iOS `@Environment(\.accessibilityReduceMotion)`, Flutter `MediaQuery.disableAnimationsOf(context)`, Android "Remove animations" (animator duration scale 0). Keep the state change, drop the bounce.
-- **Add to cart on phones:** the cart often sits in a bottom tab bar, so the item drops down to it rather than up. Shorten the flight to about 400 ms when the distance is short, and pair the badge bump with a light haptic in native apps.
-- **Morphing submit on phones:** the 64 px circle is still a comfortable target. If the button is full width, make its slot `width: 100%` and let the circle shrink to the centre.
-- **Instant like on a weak signal:** phones drop requests often. Retry once in the background before rolling back, and give the light haptic on the tap only, never on the rollback.
-- **Notification bell:** don't ring for a notification the system already showed as a banner while the app was open, or one event gives two alerts.
+**Web:** keyframes with `transform-origin: 50% 8%`.
+
+**Phone:** `.symbolEffect(.wiggle)` gives a system bell on iOS 18 and later.

@@ -5,234 +5,150 @@ description: Recipes for animating text and numbers on web and in iOS, Android a
 
 # Text and number motion
 
-Text should change without jumping or flashing. The common ingredients: opacity, a 4–6 px blur, a few pixels of vertical travel, and a 30–120 ms stagger. Timing and easing tokens come from the `motion-principles` skill.
+Text should change without jumping or flashing. The ingredients are always the same: opacity, a 4 to 6px blur, a few pixels of travel, and a 30 to 120 ms stagger. Timing and easing tokens come from `motion-principles`.
 
----
+**How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
-## Number pop-in (rolling digits)
+## Rolling digits on a price
 
-When a figure changes (65.08 → 77.05), each changed digit rolls in from below, blurred and transparent, one after another.
+> Only the digits that changed should move.
 
-Rules:
-- One span per character, and `font-variant-numeric: tabular-nums` so widths never jump.
-- Only animate digits that actually changed.
-- About 350 ms per digit, 30–50 ms between digits.
+**Key insights**
 
-```css
-.num { font-variant-numeric: tabular-nums; display: inline-flex; }
-.num .d { display: inline-block; }
-@keyframes digit-in {
-  from { opacity: 0; transform: translateY(60%); filter: blur(4px); }
-  to   { opacity: 1; transform: none; filter: none; }
-}
-.num .d.changed { animation: digit-in 350ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--i) * 40ms); }
-@media (prefers-reduced-motion: reduce) { .num .d.changed { animation: none; } }
-```
+- Each changed digit rolls up through a blur, **30 to 50 ms** after the one before, about 350 ms each.
+- **Tabular numbers** give every digit the same width, so the price never wobbles.
+- Digits that stay the same stay still, which shows people what changed.
 
-```js
-function setNumber(el, next) {
-  const prev = el.dataset.value ?? '';
-  el.dataset.value = next;
-  el.setAttribute('aria-label', next);
-  el.innerHTML = '';
-  let k = 0;
-  [...next].forEach((ch, i) => {
-    const s = document.createElement('span');
-    s.className = 'd';
-    s.setAttribute('aria-hidden', 'true');
-    s.textContent = ch;
-    if (prev[i] !== ch) { s.classList.add('changed'); s.style.setProperty('--i', k++); }
-    el.appendChild(s);
-  });
-}
-```
+**Do**
 
-**Hero figures roll slower.** For the one big number on a screen (an account balance, a cart total going from $486 to $529), stagger the changed digits about 100 ms apart instead of 40 ms, so the eye can follow the roll left to right. Keep 30–50 ms for small counters and table cells, where a slow roll gets in the way.
+- Split the number into one span per character.
+- Keep the whole value in the accessible name.
 
-```css
-.num.is-hero .d.changed { animation-duration: 450ms; animation-delay: calc(var(--i) * 100ms); }
-```
+**Don't**
 
-Native apps:
+- Roll the entire number when one digit changed.
+- Read every digit out to screen readers.
 
-```swift
-// SwiftUI (iOS 17+): the system rolls each changed digit
-Text(balance, format: .currency(code: "USD"))
-  .monospacedDigit()
-  .contentTransition(.numericText(value: balance))
-// change it inside withAnimation(.snappy) { balance = 529 }
-```
+**Web:** `font-variant-numeric: tabular-nums`, or the NumberFlow library.
 
-```kotlin
-// Jetpack Compose: one AnimatedContent per character, staggered by position
-Row {
-  text.forEachIndexed { i, ch ->
-    AnimatedContent(
-      targetState = ch,
-      transitionSpec = {
-        (slideInVertically(tween(350, delayMillis = i * 100)) { it / 2 } + fadeIn(tween(350, delayMillis = i * 100))) togetherWith
-          (slideOutVertically(tween(150)) { -it / 2 } + fadeOut(tween(150)))
-      },
-      label = "digit",
-    ) { Text(it.toString(), style = style.copy(fontFeatureSettings = "tnum")) }
-  }
-}
-```
+**Phone:** `.contentTransition(.numericText())` with `.monospacedDigit()` in SwiftUI, an `AnimatedContent` per character in Compose.
 
-In Flutter, wrap each character in an `AnimatedSwitcher` with a `SlideTransition` plus `FadeTransition`, keyed by the character, and set `fontFeatures: [FontFeature.tabularFigures()]` on the style.
+## A slower roll for hero figures
 
-Library option: **NumberFlow** (`@number-flow/react`, `number-flow` web component) does this out of the box, including formatting and locale.
+> The one big number can take its time.
 
-## Text state swap
+**Key insights**
 
-A label changes state ("Pay now" → "Processing" → "Transaction completed") with a soft blur between old and new text, and the button resizes smoothly instead of snapping.
+- About **450 ms per digit, 100 ms apart**, so the eye can follow it from left to right.
+- That pace suits **one number per screen**: a balance or a cart total.
+- The same roll in a table cell gets in the way.
 
-- Old text: to opacity 0, `blur(4px)`, up 4 px, about 150 ms, ease-out like the entry.
-- New text: from `blur(4px)` and 4 px down to sharp, about 250 ms.
-- Animate the container's width so the button grows or shrinks with the text.
-- Old and new overlap rather than taking turns, so there's never an empty button (why: `motion-principles`, "Overlap the old and new states").
+**Do**
 
-Vanilla (measures the new width and animates it):
+- Roll it when the value changes while people are looking.
+- Show the final value right away under reduced motion.
 
-```js
-function swapLabel(button, nextText) {
-  // The button needs position: relative, so the outgoing copy can sit on top of the label.
-  const label = button.querySelector('.label');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const from = button.getBoundingClientRect().width;
+**Don't**
 
-  // Old text leaves from a copy laid over the label, while the new text arrives: no blank beat.
-  const ghost = label.cloneNode(true);
-  ghost.setAttribute('aria-hidden', 'true');
-  Object.assign(ghost.style, { position: 'absolute', left: label.offsetLeft + 'px', top: label.offsetTop + 'px' });
-  button.appendChild(ghost);
-  ghost.animate(
-    [{ opacity: 1, filter: 'blur(0)', transform: 'none' },
-     { opacity: 0, filter: reduce ? 'none' : 'blur(4px)', transform: reduce ? 'none' : 'translateY(-4px)' }],
-    { duration: 150, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
-  ).finished.then(() => ghost.remove());
+- Count up from zero every time the page opens.
+- Slow down small counters to match.
 
-  label.textContent = nextText;
-  const to = button.getBoundingClientRect().width;
-  button.animate([{ width: from + 'px' }, { width: to + 'px' }],
-    { duration: 250, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
-  label.animate(
-    [{ opacity: 0, filter: reduce ? 'none' : 'blur(4px)', transform: reduce ? 'none' : 'translateY(4px)' },
-     { opacity: 1, filter: 'blur(0)', transform: 'none' }],
-    { duration: 250, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
-  );
-}
-```
+**Web:** the rolling digits code with a longer stagger.
 
-React + Motion:
+**Phone:** the same numeric transition with a slower animation. Announce only the final value.
 
-```jsx
-<motion.button layout transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
-  <AnimatePresence mode="popLayout" initial={false}>
-    <motion.span
-      key={label}
-      initial={{ opacity: 0, filter: 'blur(4px)', y: 4 }}
-      animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-      exit={{ opacity: 0, filter: 'blur(4px)', y: -4, transition: { duration: 0.15 } }}
-    >
-      {label}
-    </motion.span>
-  </AnimatePresence>
-</motion.button>
-```
+## Label state swap
 
-Put `aria-live="polite"` on a wrapper if the state change is important for screen reader users.
+> From "Pay" to "Done" with no empty button in between.
+
+**Key insights**
+
+- The old label blurs out in about **150 ms** while the new one arrives over **250 ms**. They overlap.
+- The button **eases to its new width** instead of snapping.
+- A blank beat, even a short one, looks like a glitch.
+
+**Do**
+
+- Measure the new width first, then animate to it.
+- Announce the change with `aria-live="polite"` when it matters.
+
+**Don't**
+
+- Fix the button's width around one label. Large text settings will break it.
+- Swap several times a second.
+
+**Web:** a copy of the old label lies on top while the new one comes in. In React, `mode="popLayout"`.
+
+**Phone:** `.contentTransition` and `AnimatedContent` do the overlap. Let the button size itself to its text.
 
 ## Staggered text reveal
 
-A greeting or headline ("Morning, Sam") fades up, and the second line trails just behind the first.
+> Motion order should match reading order.
 
-```css
-.reveal > * { opacity: 0; animation: line-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-.reveal > :nth-child(2) { animation-delay: 100ms; }   /* 80–120 ms behind */
-.reveal > :nth-child(3) { animation-delay: 200ms; }
-@keyframes line-in {
-  from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
-  to   { opacity: 1; transform: none; filter: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .reveal > * { animation: none; opacity: 1; }
-}
-```
+**Key insights**
 
-For word-by-word reveals, split into spans and use a 30–50 ms stagger instead; keep the original string in `aria-label` on the parent.
+- Headline, then body, then button, each **100 ms** behind the last.
+- Every line rises **8px** out of a small blur.
+- Word by word, use **30 to 50 ms**. Any slower and people wait for the sentence.
 
-## Shimmer text (loading label)
+**Do**
 
-A soft light sweep moves across "Searching the web…" or "Thinking…".
+- Use it once, when the screen first appears.
+- Keep the full sentence in `aria-label` when you split words.
 
-```css
-.shimmer {
-  background: linear-gradient(90deg,
-    var(--shimmer-base, #8a8a8a) 40%,
-    var(--shimmer-hi, #ffffff) 50%,
-    var(--shimmer-base, #8a8a8a) 60%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent;
-  animation: shimmer 1.5s linear infinite;
-}
-@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .shimmer { animation: none; color: var(--shimmer-base, #8a8a8a); background: none; }
-}
-```
+**Don't**
 
-Wider gradient stops (e.g. 30% / 50% / 70%) give softer edges. On dark themes swap the base and highlight values. Pair it with `role="status"` so the label is announced.
+- Reveal long paragraphs word by word.
+- Hold back the main button until everything has arrived.
 
-## Input clear with dissolve
+**Web:** one keyframe with a delay per line.
 
-Clearing a text field makes the words dissolve away one by one, each with a soft shadow, instead of vanishing.
+**Phone:** a per-line delay on the same transition. Keep it short, since a phone shows it all at once.
 
-Approach: copy the text into an overlay positioned over the input (same font, padding and alignment), one span per word, clear the real input immediately, then animate the overlay words out.
+## Shimmer text for loading
 
-```css
-.input-wrap { position: relative; }
-.dissolve { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center;
-  padding: inherit; font: inherit; white-space: pre; overflow: hidden; }
-.dissolve span { display: inline-block; text-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
-```
+> Light passing over the words says "still working".
 
-```js
-function clearWithDissolve(input) {
-  const wrap = input.parentElement;
-  const overlay = document.createElement('div');
-  overlay.className = 'dissolve';
-  const cs = getComputedStyle(input);
-  overlay.style.padding = cs.padding;
-  overlay.style.font = cs.font;
-  input.value.split(/(\s+)/).forEach((part, i) => {
-    const s = document.createElement('span');
-    s.textContent = part;
-    overlay.appendChild(s);
-  });
-  wrap.appendChild(overlay);
-  input.value = '';
-  input.focus();
+**Key insights**
 
-  const words = [...overlay.children];
-  const anims = words.map((w, i) => w.animate(
-    [{ opacity: 1, filter: 'blur(0)', transform: 'none', textShadow: '0 2px 8px rgb(0 0 0 / 0.25)' },
-     { opacity: 0, filter: 'blur(4px)', transform: 'translateY(-6px)', textShadow: '0 2px 8px rgb(0 0 0 / 0)' }],
-    { duration: 300, delay: i * 30, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
-  ));
-  Promise.all(anims.map(a => a.finished)).then(() => overlay.remove());
-}
-```
+- One bright band crosses the letters every **1.5 s**.
+- It names what's happening ("Searching the web"), which a **spinner can't**.
+- Wider gradient stops give the band softer edges.
 
-Skip the overlay when `prefers-reduced-motion: reduce` is set and just clear the input.
+**Do**
 
----
+- Use `role="status"` so the label is announced.
+- Swap the two greys on dark themes.
 
-## Mobile and tablet notes
+**Don't**
 
-- **Text size settings:** labels that swap or roll must survive larger text (Dynamic Type on iOS, font scale on Android, `textScaler` in Flutter). Never hard-code a button's width around one label; let it size to its content and animate that size.
-- **Tabular digits everywhere:** SwiftUI `.monospacedDigit()`, Compose `fontFeatureSettings = "tnum"`, Flutter `FontFeature.tabularFigures()`, so a rolling number never shifts sideways.
-- **Announce the final value, once:** iOS `UIAccessibility.post(notification: .announcement, argument:)` or an `.accessibilityValue`, Android `liveRegion` semantics in Compose, Flutter `SemanticsService.announce`. Don't announce every digit.
-- **Loading text on phones:** prefer a shimmer label or skeleton (see `overlay-and-loading-transitions`) to a bare spinner for waits over about a second; keep it within the safe area so it isn't hidden behind the notch or home indicator.
+- Shimmer more than one line at a time.
+- Keep it running after the work is done.
+
+**Web:** a gradient clipped to the text with `background-clip: text`. It stays plain grey under reduced motion.
+
+**Phone:** a moving gradient as a mask over the text, inside the safe area.
+
+## Input clear with a dissolve
+
+> The words lift off, and the field is already free.
+
+**Key insights**
+
+- Each word blurs away **30 ms** after the one before.
+- The real input is **empty and focused at once**. The dissolving words are only a copy on top.
+- So people can type straight away and never wait for the effect.
+
+**Do**
+
+- Match the copy's font, padding and alignment exactly.
+- Skip the copy under reduced motion.
+
+**Don't**
+
+- Delay the clear until the animation ends.
+- Use it on long text. It suits a search box.
+
+**Web:** an overlay with one span per word, marked `aria-hidden`.
+
+**Phone:** use the system clear button. The dissolve is a web touch.

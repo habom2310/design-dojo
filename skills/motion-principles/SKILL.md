@@ -5,7 +5,9 @@ description: Shared timing, easing, spring and reduced-motion tokens for any ani
 
 # Motion principles for crafted UI
 
-These are the defaults that make small transitions feel designed instead of generic. Apply them before reaching for any specific recipe in the other motion skills (`icon-and-button-feedback`, `text-and-number-motion`, `hover-depth-effects`, `overlay-and-loading-transitions`).
+These defaults make small transitions feel designed instead of generic. Apply them before you reach for a recipe in the other motion skills (`icon-and-button-feedback`, `text-and-number-motion`, `hover-depth-effects`, `overlay-and-loading-transitions`).
+
+**How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
 ## Core rules
 
@@ -44,325 +46,275 @@ These are the defaults that make small transitions feel designed instead of gene
 
 Spring equivalent in Motion (Framer Motion): `{ type: "spring", stiffness: 300, damping: 20 }`.
 
-### Custom curves, not the CSS keywords
+## Custom curves, not the CSS keywords
 
-The built-in keywords (`ease`, `ease-in`, `ease-out`, `ease-in-out`) are gentle compromises and make motion look default. Use the tokens above, or try a named curve and judge it by eye. For moves, the classic "ease in out cubic" `cubic-bezier(0.645, 0.045, 0.355, 1)` is a good first try (it is almost the same as `--ease-in-out` here); compare it with `cubic-bezier(0.77, 0, 0.175, 1)` (quart, more dramatic) before settling. Keep one curve per job across the product, so it feels consistent.
+> The curve decides whether the same 250 ms feels quick or slow.
 
-```js
-// Motion: the same curve as an array
-animate(el, { x: 240 }, { duration: 0.3, ease: [0.645, 0.045, 0.355, 1] });
-```
+**Key insights**
 
-Groups in Motion: `animate(".action", { opacity: [0, 1], scale: [0.95, 1] }, { delay: stagger(0.07) })`, or `staggerChildren: 0.07` on a parent variant in React.
+- **Ease-out** starts fast, so the interface answers the moment someone acts. Ease-in starts slow, and the same duration reads as lag.
+- The keywords (`ease`, `ease-in-out`) are mild compromises, which is why default motion looks default.
+- Things that **enter or leave** use ease-out. Things that move from A to B on screen use **ease-in-out**, because they start and stop at rest.
+- One curve per job across the product is what makes it feel consistent.
 
-## The reusable "soft enter / soft exit" pair
+**Do**
 
-```css
-@keyframes soft-in {
-  from { opacity: 0; filter: blur(var(--blur-soft)); transform: translateY(var(--lift)); }
-  to   { opacity: 1; filter: blur(0);                 transform: none; }
-}
-@keyframes soft-out {
-  from { opacity: 1; filter: blur(0);                 transform: none; }
-  to   { opacity: 0; filter: blur(var(--blur-soft)); transform: translateY(calc(var(--lift) * -1)); }
-}
+- Use `--ease-out` for menus, toasts and sheets, and `--ease-in-out` for moves.
+- For a more dramatic move, compare the default with `cubic-bezier(0.77, 0, 0.175, 1)` and judge by eye.
 
-.soft-enter { animation: soft-in var(--dur-m) var(--ease-out) both; }
-.soft-exit  { animation: soft-out calc(var(--dur-m) * 0.8) var(--ease-out) both; }  /* 20% shorter, still ease-out */
+**Don't**
 
-@media (prefers-reduced-motion: reduce) {
-  .soft-enter { animation-name: fade-only-in; }
-  .soft-exit  { animation-name: fade-only-out; }
-  @keyframes fade-only-in  { from { opacity: 0; } }
-  @keyframes fade-only-out { to   { opacity: 0; } }
-}
-```
+- Use ease-in for anything a person just triggered. Keep it for falling things.
+- Use `linear` outside progress bars and loops.
 
-For staggering, set an index on each child and delay by it:
+**Web:** keep the curves as CSS variables and use them by name, never as bare keywords.
 
-```css
-.stagger > * { animation-delay: calc(var(--i, 0) * var(--stagger)); }
-```
+**Phone:** `.easeOut` in SwiftUI, `LinearOutSlowInEasing` in Compose and `Curves.easeOutCubic` in Flutter are the same idea.
 
-```js
-document.querySelectorAll('.stagger > *').forEach((el, i) => el.style.setProperty('--i', i));
-```
+## Soft enter, soft exit
 
-## Know when not to animate
+> A fade alone looks cheap. Add a little blur and a few pixels.
 
-Some motion is a cost, not a delight. Skip it in three places.
+**Key insights**
 
-**Things the keyboard moves.** In a command palette, list or grid where arrow keys move the highlight, the highlight jumps straight to the new row. Someone pressing the down arrow five times a second should never wait for a slide to catch up. Keep the animation for the mouse if you like:
+- Three small things together: opacity, a **4px blur** and **4 to 8px** of travel.
+- Exits run about **20% shorter** than entries (250 ms in, 200 ms out), because the person already knows what is leaving.
+- Even 2px of blur fixes a cross-fade where you briefly see both icons.
+- Small items stagger **30 to 50 ms** apart, big blocks 80 to 120 ms.
 
-```js
-// Mark how the list is being driven; the CSS turns transitions off for keys.
-list.addEventListener('keydown', () => list.dataset.input = 'keyboard');
-list.addEventListener('pointermove', () => list.dataset.input = 'pointer');
-```
+**Do**
 
-```css
-.list .highlight { transition: translate 150ms var(--ease-out); }
-.list[data-input="keyboard"] .highlight { transition: none; }
-```
+- Ease out in both directions.
+- Stagger only the first 6 to 8 items and let the rest arrive with the last one.
 
-**UI people use all day.** An inbox row, a table row or a sidebar item that's hovered hundreds of times a day gets an instant colour change, not a 200 ms fade or a lift: the animation is charming once and annoying by the tenth email. Save hover motion for things people meet now and then (a pricing card, a marketing tile).
+**Don't**
 
-```css
-.inbox-row:hover { background: var(--row-hover); }   /* no transition: changes on the frame */
-```
+- Slide things in from far away. Big travel feels cheap.
+- Make the exit longer than the entry.
 
-**The second tooltip.** Once one tooltip is open, the next one shows at once with no delay and no animation: the user already waited once. The recipe is in `overlay-and-loading-transitions`.
+**Web:** two keyframes, one class each, with the delay set from an index on each child.
 
-## Keep motion smooth: 24 fps is the floor, 60 is the goal
+**Phone:** combine `.opacity` with a small `.offset` in a SwiftUI transition; in Compose, `fadeIn() + slideInVertically { it / 20 }`.
 
-**Looks like:** a hero animation or background loop that glides instead of stepping. Anything below about 24 frames per second reads as choppy, and choppy motion makes a whole page feel unfinished.
+## Springs that turn around mid-move
 
-**Rule of thumb:** CSS and JS animations should run at the display rate (60 fps or more). Video and GIF-like loops should be exported at 24 fps or higher, ideally 30 or 60.
+> People change their mind halfway. The drawer should too.
 
-- Animate only `transform`, `opacity` and `filter`, so the browser can skip layout and paint.
-- Drive JS animation with `requestAnimationFrame` or the Web Animations API, never `setInterval` with a fixed step.
-- Replace animated GIFs with a muted, looping `<video>` (smaller and smoother) and check its frame rate before shipping.
-- Don't use `steps()` timing unless the stepped look is intended (sprites, typewriter).
+**Key insights**
 
-```html
-<video class="hero-loop" autoplay muted loop playsinline poster="hero.jpg">
-  <source src="hero-60fps.webm" type="video/webm">
-  <source src="hero-60fps.mp4" type="video/mp4">
-</video>
-```
+- A damping ratio of **0.8** goes about **1.5%** past its mark and settles: 4.5px on a 300px slide. Damping 1 stops dead, and 0.5 starts to bounce.
+- An interrupted move starts from where the thing is **now**, and a spring also keeps its speed.
+- CSS transitions turn around for free. `@keyframes` animations don't: they restart from the first frame.
+- An `isAnimating` flag that swallows taps is what makes a drawer feel stuck.
 
-```js
-// Smooth: time-based, synced to the display
-function tick(now) {
-  const t = (now % 4000) / 4000;               // 4s loop
-  el.style.transform = `translateY(${Math.sin(t * 2 * Math.PI) * 6}px)`;
-  requestAnimationFrame(tick);
-}
-requestAnimationFrame(tick);
-```
+**Do**
 
-Check it in DevTools (Performance panel, or Rendering > Frame Rendering Stats). Under `prefers-reduced-motion: reduce`, pause loops and show the poster frame.
+- Use the 0.8 spring for things that travel: sheets, cards, drawers.
+- Keep position and speed in one place, and change only the target.
 
-## Fade overlapping things as one group
+**Don't**
 
-**Looks like:** a row of overlapping avatars (or stacked cards, or a logo built from shapes) fading in or out as one clean picture. When each item fades on its own, the half-transparent items show through each other and the overlaps appear as darker patches.
+- Block input while something moves.
+- Give everyday menus and buttons a visible bounce.
 
-**Rule of thumb:** put the opacity on the parent, not the children. Opacity on a parent flattens the group first, then fades the result.
+**Web:** transitions for anything that toggles, or a small spring loop when speed has to carry over.
 
-```css
-/* Before: every avatar is see-through, overlaps show */
-.avatars.is-dimmed img { opacity: 0.5; }
-
-/* After: the group fades as one image */
-.avatars.is-dimmed { opacity: 0.5; }
-```
-
-For an enter animation, animate the wrapper (`.avatars { animation: soft-in var(--dur-m) var(--ease-out) both; }`). If items must still stagger in, stagger their `transform` only and keep the opacity change on the wrapper. The same applies to disabled states: dim the whole control, not each piece inside it.
-
-## One motion per event: don't animate inside a moving container
-
-**Looks like:** a dashboard's sidebar slides open. In the slow version the panel slides in and then its links (Home, Projects, Team, Settings) fade in one by one, so the menu is usable only after both. In the better version the links ride in with the panel and are ready the moment it lands.
-
-**Rule of thumb:** one event, one motion. If the parent already moves, its children don't get their own entrance. The extra animation adds wait, not polish, and on something opened many times a day it just feels annoying.
-
-```css
-/* Before: panel slides, then the links cascade on top of it */
-.sidebar.is-open { animation: slide-in 300ms var(--ease-out) both; }
-.sidebar.is-open .nav-link { animation: soft-in 200ms var(--ease-out) both;
-                             animation-delay: calc(var(--i) * 60ms); }
-
-/* After: the links are part of the panel */
-.sidebar.is-open { animation: slide-in 300ms var(--ease-out) both; }
-.sidebar .nav-link { animation: none; }
-@keyframes slide-in { from { transform: translateX(-100%); } }
-```
-
-The same goes for a sheet's buttons and a dialog's fields: animate the surface once. Stagger is still right for a list that appears on its own in a space that was empty (search results, a feed after loading), where nothing else is moving.
-
-In SwiftUI, apply the `.transition(.move(edge: .leading))` to the sidebar container only, not `.transition` on each row; in Compose, wrap the whole drawer content in one `AnimatedVisibility`; in Flutter, slide the `Drawer` and leave its `ListTile`s static.
-
-## Springs: damping 0.8, about 1.5% overshoot
-
-**Looks like:** a panel or card slides into place, goes a hair past its mark and settles. Not bouncy, just alive. An ease-out curve stops dead; a loose spring wobbles like jelly.
-
-**Rule of thumb:** use a spring with a damping ratio of 0.8 for things that move into place. The maths works out to an overshoot of about 1.5% of the distance (e^(−0.8π/0.6) ≈ 0.015): on a 300 px slide that's about 4.5 px past the mark, then back. Damping 1 has no overshoot at all; 0.5 and below starts to bounce.
-
-```css
-/* A damping 0.8 spring (stiffness 300, mass 1), drawn as a CSS curve. Settles in 500 ms. */
-:root {
-  --spring-08: linear(0, 0.0743, 0.2347, 0.4169, 0.5857, 0.7253, 0.8317, 0.9073, 0.9575,
-    0.9883, 1.0052, 1.013, 1.0152, 1.0142, 1.0119, 1.0091, 1.0065, 1.0043, 1.0027, 1.0015, 1);
-  --dur-spring: 500ms;
-}
-.sheet { transition: translate var(--dur-spring) var(--spring-08); }
-@supports not (transition-timing-function: linear(0, 1)) {
-  .sheet { transition-timing-function: var(--ease-out); }   /* older browsers: no overshoot */
-}
-```
-
-In a JS library, set the damping from the ratio: damping = ratio × 2 × √(stiffness × mass). Motion (Framer Motion): `{ type: "spring", stiffness: 300, damping: 28, mass: 1 }`.
-
-| SwiftUI | Jetpack Compose | Flutter |
-| --- | --- | --- |
-| `.spring(response: 0.4, dampingFraction: 0.8)` | `spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)` | `SpringDescription.withDampingRatio(mass: 1, stiffness: 300, ratio: 0.8)` with a `SpringSimulation` |
-
-Keep the gentler `--ease-spring` cubic-bezier for small pops (likes, badges). Use the 0.8 spring for anything that travels: sheets, cards, drawers, things a finger throws.
-
-## Interruptible: turn around mid-move, never wait
-
-**Looks like:** you open a drawer, change your mind half-way and close it, and it turns around right where it is. In a cheap UI the drawer finishes opening, or the tap is ignored, and you wait (180 ms, say) before it obeys.
-
-**Rule of thumb:** every animation can be stopped or reversed at any moment, starting from where the thing is *now* and, for springs, keeping its current speed. Never block input while something animates.
-
-- **CSS transitions** retarget for free: flip the class mid-move and the transition heads back from the current position. Browsers also shorten a reversed transition so it doesn't take the full time.
-- **CSS `@keyframes` animations don't.** They restart from their first frame. Use transitions (or the Web Animations API) for anything a user can toggle.
-- No `isAnimating` flags that swallow taps, no `pointer-events: none` during the move, no `await` on the animation before handling the next input.
-- For physics, keep position and velocity in one place and only change the target:
-
-```js
-// A tiny spring you can retarget at any time. It keeps its speed when the target changes.
-function createSpring(apply, { stiffness = 300, ratio = 0.8, mass = 1 } = {}) {
-  const damping = ratio * 2 * Math.sqrt(stiffness * mass);
-  let x = 0, v = 0, target = 0, raf = 0, last = 0;
-  const step = now => {
-    const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
-    v += ((-stiffness * (x - target) - damping * v) / mass) * dt;
-    x += v * dt;
-    if (Math.abs(v) < 1 && Math.abs(x - target) < 0.1) { x = target; v = 0; apply(x); raf = 0; return; }
-    apply(x);
-    raf = requestAnimationFrame(step);
-  };
-  return {
-    to(next, velocity) {            // retarget; optionally hand over a flick speed (px/s)
-      target = next;
-      if (velocity !== undefined) v = velocity;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { x = target; v = 0; apply(x); return; }
-      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
-    },
-    set(value) { x = target = value; v = 0; apply(x); },
-    get value() { return x; },
-  };
-}
-
-// Drawer that can be turned around mid-slide
-const drawer = document.querySelector('.drawer');
-const spring = createSpring(px => drawer.style.translate = `${px}px 0`);
-spring.set(-320);
-let open = false;
-document.querySelector('.menu-button').addEventListener('click', () => {
-  open = !open;
-  spring.to(open ? 0 : -320);       // no waiting: reverses from wherever it is
-});
-```
-
-Native frameworks do this for you if you let them: SwiftUI animations retarget and keep velocity when state changes mid-animation; Compose `animate*AsState` and `Animatable.animateTo` do the same; in Flutter, call `controller.animateWith(SpringSimulation(spring, controller.value, target, controller.velocity))` from the current value instead of resetting the controller to 0.
+**Phone:** SwiftUI and Compose springs already retarget and keep their speed. In Flutter, start the simulation from the current value and velocity.
 
 ## Move along an arc, not a straight line
 
-**Looks like:** a file icon dropped into a folder travels on a gentle curve, the way a thrown thing falls, instead of sliding along a ruler-straight line. Straight diagonal moves look mechanical.
+> Thrown things curve. Straight diagonals look mechanical.
 
-**Rule of thumb:** when something travels diagonally between two places, bend its path by about 32 px at the middle (more for long trips, never so much it loops). Animate x and y with different curves, or use a CSS motion path.
+**Key insights**
 
-```css
-/* Two curves: x eases evenly, y leads, so the path bows. Wrap the item in a .fly-x around .fly-y. */
-.fly-x { transition: translate 450ms var(--ease-in-out); }
-.fly-y { transition: translate 450ms cubic-bezier(0.3, 0, 0.2, 1); }
-.flying .fly-x { translate: var(--dx) 0; }
-.flying .fly-y { translate: 0 var(--dy); }
-```
+- Bend the path by about **32px** at its middle, more for long trips.
+- Two nested elements with **two different curves** make the arc: one moves sideways, the other up or down.
+- At the peak the item grows to about **1.3x** with a bigger, softer shadow, so it reads as picked up and set down.
 
-```css
-/* Or an explicit path: start at 0,0, end at the target, control point 32 px off the middle */
-.fly { offset-path: path("M 0 0 Q 120 -32 240 60"); offset-rotate: 0deg;
-       animation: along 450ms var(--ease-in-out) both; }
-@keyframes along { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-```
+**Do**
 
-**At the peak, lift it.** A thing that flies (a photo dropped into an album, an item into a cart) also grows to about 1.3× its size and casts a bigger, softer shadow at the middle of the trip, then shrinks back as it lands. It reads as being picked up and set down, instead of sliding flat across the page. Put the lift on the innermost element so it runs alongside the two travel curves:
+- Bend only diagonal trips, like a photo into an album or an item into a cart.
+- Cross-fade at the destination when someone has asked for less motion.
 
-```css
-.flying .fly-y > .thumb { animation: lift-mid 450ms var(--ease-in-out) both; }
-@keyframes lift-mid {
-  0%, 100% { scale: 1;   box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
-  50%      { scale: 1.3; box-shadow: 0 16px 28px rgb(0 0 0 / 0.22); }
-}
-```
+**Don't**
 
-In Motion: `animate={{ scale: [1, 1.3, 1] }}` with the same duration as the move. Under reduced motion, drop the lift with the flight.
+- Bend the path so much that it loops.
+- Put the lift on the element that travels. Nest it, so the curves don't fight.
 
-Native: SwiftUI and Compose can drive x and y with two separate animations (two `withAnimation` blocks with different curves, or two `Animatable`s); in Flutter, move along a quadratic Bézier with `Path` + `PathMetric.getTangentForOffset`. Under reduced motion, cross-fade at the destination instead of flying. The add-to-cart flight in `icon-and-button-feedback` is one use of this.
+**Web:** nested elements, or `offset-path` where you need an exact route.
 
-## Details settle a beat after the main object
-
-**Looks like:** a notification card slides in and its unread badge arrives about 50 ms later, so the small part follows the big one like it's attached by a short string. When both stop on the same frame, the whole thing looks stamped out of one piece.
-
-**Rule of thumb:** delay small attached details (badges, icons, labels, shadows) by about 50 ms behind the thing they belong to, with the same curve. Keep it subtle; at 100 ms or more it looks broken.
-
-```css
-.card  { animation: soft-in var(--dur-m) var(--ease-out) both; }
-.card .badge { animation: soft-in var(--dur-m) var(--ease-out) 50ms both; }
-```
-
-SwiftUI: `.animation(.snappy.delay(0.05), value: shown)` on the badge; Compose: `tween(300, delayMillis = 50)`; Flutter: an `Interval(0.15, 1)` on the badge's curve.
+**Phone:** drive x and y with two animations in SwiftUI or Compose. In Flutter, follow a quadratic Bézier.
 
 ## Overlap the old and new states
 
-**Looks like:** a Save button changes to "Saved" with the old label leaving while the new one arrives. In the cheap version the old state fades out, nothing shows for a beat, then the new one fades in, which reads as a flicker.
+> There should never be a moment with nothing there.
 
-**Rule of thumb:** start the entering state before the leaving one has finished, so they overlap for most of the time. There should never be a frame with neither.
+**Key insights**
 
-```css
-/* Both states stacked in one grid cell; move data-active from one to the other and they cross over together */
-.swap { display: grid; }
-.swap > * { grid-area: 1 / 1; transition: opacity 200ms var(--ease-out), filter 200ms, translate 200ms var(--ease-out); }
-.swap > :not([data-active]) { opacity: 0; filter: blur(var(--blur-soft)); translate: 0 4px; }
-```
+- Fading out and then fading in leaves a **blank beat**, and people read it as a flicker.
+- Both states share one spot and cross over for most of the time.
+- In React, `mode="wait"` causes that gap. **`popLayout`** lets the new element take its place right away.
 
-In React with Motion, use `<AnimatePresence mode="popLayout">` when one element replaces another in the same spot (a bookmark icon turning into a filled one): the leaving element is popped out of the layout, so the new one takes its place right away. With the default `sync`, both sit in the layout during the swap and the new one jumps into position when the old one is removed. Avoid `mode="wait"`, which plays the exit, then the gap, then the entry. SwiftUI's `.contentTransition(.opacity)` and Compose's `Crossfade` / `AnimatedContent` already overlap; in Flutter, `AnimatedSwitcher` overlaps by default.
+**Do**
 
-## Reveal with a clip or a mask, not a fade
+- Stack both states in one grid cell so nothing shifts.
+- Start the new state before the old one has gone.
 
-**Looks like:** in a Notes / Files segmented control, the dark pill slides across and the label under it turns white exactly where the pill covers it, letter by letter. New content below is uncovered by a growing clip rather than fading through a half-see-through state. Fading text colours and cross-fading content both pass through muddy in-between frames.
+**Don't**
 
-**Rule of thumb:** for a colour change that follows a moving shape, draw the label twice (dark and light) and clip the light copy to the shape. For revealing content, animate `clip-path` (or a mask) from nothing to full, not opacity.
+- Wait for the exit to finish before you start the entry.
+- Let the two states push each other around while they swap.
 
-```html
-<div class="seg" style="--x: 0%">
-  <div class="seg-labels"><span>Notes</span><span>Files</span></div>
-  <div class="seg-labels seg-labels--on" aria-hidden="true"><span>Notes</span><span>Files</span></div>
-</div>
-```
+**Web:** `grid-area: 1 / 1` on both states, one transition each.
 
-```css
-.seg { position: relative; display: grid; }
-.seg-labels { grid-area: 1 / 1; display: grid; grid-template-columns: 1fr 1fr; }
-.seg-labels--on { background: var(--pill, #1f2328); color: white;
-  /* only show the light copy inside the pill: one half of the control, moved by --x */
-  clip-path: inset(0 calc(50% - var(--x)) 0 var(--x) round 10px);
-  transition: clip-path 250ms var(--ease-in-out); }
-.seg[data-value="files"] { --x: 50%; }
+**Phone:** `.contentTransition`, `AnimatedContent` and `AnimatedSwitcher` overlap by default, so use them as they are.
 
-/* content reveal: uncover top to bottom instead of fading */
-.panel { clip-path: inset(0 0 100% 0); transition: clip-path 300ms var(--ease-out); }
-.panel[data-shown] { clip-path: inset(0 0 0 0); }
-```
+## Reveal with a clip, not a fade
 
-The real buttons sit in the first label layer for clicks and screen readers; the clipped copy is `aria-hidden`. In SwiftUI, put the light labels in an overlay with `.mask { Capsule().matchedGeometryEffect(...) }`; in Compose, draw the light layer with `Modifier.drawWithContent { clipRect(...) { this@drawWithContent.drawContent() } }`; in Flutter, a `ClipRect` with a custom clipper. Native segmented controls (`Picker(.segmented)`, Material `SegmentedButton`, `CupertinoSlidingSegmentedControl`) are fine as they are.
+> Uncover it. Don't pass through a half-visible mess.
+
+**Key insights**
+
+- Fading a label's colour goes through **muddy in-between frames**. A clip has none.
+- Draw the labels **twice**, dark and light, and clip the light copy to the moving pill. Each letter turns white exactly where the pill covers it.
+- New content can appear from behind a growing `clip-path` in the same way.
+
+**Do**
+
+- Hide the clipped copy from screen readers and keep the real buttons in the first layer.
+- Move the pill and the clip with the same duration and curve.
+
+**Don't**
+
+- Cross-fade two blocks of text on top of each other.
+- Rebuild a native segmented control just for this.
+
+**Web:** animate `clip-path: inset()` on the light copy.
+
+**Phone:** a `.mask` with the moving capsule in SwiftUI, `clipRect` in Compose, a custom clipper in Flutter.
+
+## Details settle a beat after the main object
+
+> The badge follows the card, as if on a short string.
+
+**Key insights**
+
+- Delay small attached parts by about **50 ms**. At 100 ms or more it looks broken.
+- When everything stops on the same frame, the card looks stamped out of one piece.
+- Use the same curve for both, only later.
+
+**Do**
+
+- Let badges, icons and shadows arrive just behind the thing they belong to.
+- Keep it to one follower.
+
+**Don't**
+
+- Delay anything people need to press.
+- Chain several details one after another.
+
+**Web:** `transition-delay: 50ms` on the detail.
+
+**Phone:** `.delay(0.05)` on the badge in SwiftUI, `delayMillis = 50` in Compose.
+
+## Fade overlapping things as one group
+
+> Fade the picture, not the pieces.
+
+**Key insights**
+
+- Half-transparent items **show through each other**, and the overlaps turn into darker patches.
+- Opacity on the **parent** flattens the group first, then fades the result.
+- The same goes for disabled states: dim the whole control.
+
+**Do**
+
+- Put opacity on the wrapper.
+- If items must stagger, stagger only their movement.
+
+**Don't**
+
+- Fade each avatar, stacked card or logo shape on its own.
+- Mix parent and child opacity in the same animation.
+
+**Web:** `opacity` on the parent is enough, with no extra markup.
+
+**Phone:** `.compositingGroup()` before `.opacity` in SwiftUI, `graphicsLayer { alpha }` on the row in Compose, one `Opacity` around the row in Flutter.
+
+## One motion per event
+
+> If the panel moves, its links are already moving.
+
+**Key insights**
+
+- A second animation inside a moving panel adds **waiting, not polish**.
+- Links that ride in with the panel are ready the moment it lands.
+- Stagger is for lists that appear on their own in an empty space, such as search results.
+
+**Do**
+
+- Animate the surface once: sidebar, sheet or dialog.
+- Leave what's inside it still.
+
+**Don't**
+
+- Cascade menu items after a drawer opens.
+- Fade in a dialog's fields one by one.
+
+**Web:** put the transition on the container only.
+
+**Phone:** one `.transition(.move(edge: .leading))` on the sidebar in SwiftUI, one `AnimatedVisibility` around the drawer in Compose.
+
+## Know when not to animate
+
+**Key insights**
+
+- A highlight moved by the **arrow keys** jumps straight to the next row. Someone pressing five times a second shouldn't wait for a slide.
+- Rows people touch hundreds of times a day get an **instant** colour change.
+- Once one tooltip is open, the next one shows at once.
+
+**Do**
+
+- Save hover motion for things people meet now and then, like a pricing card.
+
+**Don't**
+
+- Animate anything a keyboard moves.
+
+## Keep motion smooth: 24 fps is the floor, 60 is the goal
+
+**Key insights**
+
+- Under about **24 frames a second** motion reads as choppy, and choppy motion makes the whole page feel unfinished.
+- Interface motion should run at the display's own rate, **60 fps or more**. Video loops need 24 at least, ideally 30 or 60.
+- `transform`, `opacity` and `filter` skip layout and paint, so they stay smooth.
+
+**Do**
+
+- Drive JS motion with `requestAnimationFrame` or the Web Animations API.
+- Replace GIFs with a muted, looping `<video>`.
+
+**Don't**
+
+- Move things with `setInterval` and a fixed step.
+- Animate `width`, `height`, `top` or `left`.
 
 ## Stop the one-pixel shake: `will-change: transform`
 
-**Looks like:** a panel or card slides or scales, and at the start or end it jumps by one pixel, or its edge shivers while it moves. The browser draws the element on the main page at rest and moves it to the graphics card (GPU) only while it animates. The two snap to pixels differently, so you see a jump at the hand-over.
+**Key insights**
 
-**Rule of thumb:** on an element that animates `transform` and shakes, add `will-change: transform` so it stays on its own GPU layer the whole time, before, during and after.
+- A card that jumps by one pixel at the start or end of a move is being handed between the page and the **graphics card**.
+- `will-change: transform` keeps it on its own layer the whole time.
+- Every layer costs memory, so this goes on the few elements that shake.
 
-```css
-.drawer, .sheet, .flying .thumb { will-change: transform; }
-```
+**Do**
 
-- Use it only on the few elements that animate and show the problem. Every layer costs memory; `* { will-change: transform }` makes a page slower.
-- For something that animates rarely, add it just before the animation and remove it after (`el.style.willChange = 'transform'`, then `'auto'` on `transitionend`).
-- Text on its own layer can look slightly softer on some screens. If it does, move the text by whole pixels or round the final position.
-- Native apps don't need this: SwiftUI, Compose and Flutter already draw animations on the GPU. In Flutter, a `RepaintBoundary` around a moving widget stops it repainting its neighbours.
+- For rare animations, add it just before and remove it after.
+
+**Don't**
+
+- Put it on everything.
+- Look for it in native apps. They already draw animations on the graphics card.
 
 ## Review checklist
 
@@ -384,20 +336,3 @@ The real buttons sit in the first label layer for clicks and screen readers; the
 - [ ] Overlapping items fade through a parent's opacity, not each child's.
 - [ ] In apps, the platform's reduce-motion setting is read and respected.
 - [ ] Re-triggering works (remove the class, force reflow with `el.offsetWidth`, re-add) or the Web Animations API is used.
-
-## Mobile and tablet notes
-
-The same tokens, in native terms:
-
-| Token | SwiftUI | Jetpack Compose | Flutter |
-| --- | --- | --- | --- |
-| `--ease-out`, 300 ms | `.easeOut(duration: 0.3)` | `tween(300, easing = LinearOutSlowInEasing)` | `Curves.easeOutCubic`, `Duration(milliseconds: 300)` |
-| Exit: `--ease-out`, 200 ms | `.easeOut(duration: 0.2)` | `tween(200, easing = LinearOutSlowInEasing)` | `Curves.easeOutCubic` |
-| `--ease-spring` | `.spring(response: 0.35, dampingFraction: 0.7)` or `.snappy` | `spring(dampingRatio = Spring.DampingRatioMediumBouncy)` | `Curves.easeOutBack` |
-| Reduced motion | `@Environment(\.accessibilityReduceMotion)` | animator duration scale is 0 when "Remove animations" is on | `MediaQuery.disableAnimationsOf(context)` |
-
-- **Prefer springs for anything a finger moves.** Springs can be interrupted mid-way and keep the finger's speed, which fixed-duration curves can't. Use durations for things the app moves on its own.
-- **120 Hz screens:** recent iPhones, iPads and many Android phones refresh up to 120 times a second. Drive custom animation from the display (`requestAnimationFrame`, `TimelineView`/`CADisplayLink`, `withFrameNanos`, `Ticker`) rather than fixed 16 ms steps, so it stays smooth at any rate.
-- **Phones feel motion more:** on a small screen a 300 ms slide covers a large part of the view. Keep travel short and durations at the low end of each range; tablets can use the same values as desktop.
-- **React Native:** `AccessibilityInfo.isReduceMotionEnabled()`; Reanimated's `withSpring` and `withTiming` take the same numbers.
-- **Hardware keyboards on iPad and Android tablets:** arrow-key and Tab focus moves should jump straight to the next item, as on the web. Keep animated highlights for touch and pointer.

@@ -1,0 +1,322 @@
+# Overlay and loading transitions: web
+
+HTML, CSS and JS for each pattern in [SKILL.md](../SKILL.md), under the same headings.
+
+## Card that expands into its detail view
+
+**Looks like:** you tap a card and it grows into the full detail screen, the same box stretching to fill the page, instead of the page cutting to something new. It moves fast at first, then slows as it settles.
+
+**Rule of thumb:** about 350 ms with an ease-out ("fast first, then slow"). Close a little faster (about 250 ms).
+
+On the web, the View Transitions API morphs one element into another across a DOM change. Give the card and the detail view the same `view-transition-name`, but never both at once:
+
+```css
+::view-transition-group(card-hero) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);   /* fast, then slow */
+}
+```
+
+```js
+function openCard(card, renderDetail) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const update = () => {
+    card.style.viewTransitionName = '';
+    const detail = renderDetail(card);              // show the detail view
+    detail.style.viewTransitionName = 'card-hero';
+  };
+  if (!document.startViewTransition || reduce) return update();
+  card.style.viewTransitionName = 'card-hero';
+  document.startViewTransition(update);
+}
+```
+
+Where the API isn't supported, the detail view simply appears. For React, Motion's `layoutId` on the card and the detail container gives the same morph. Reuse the *same* `layoutId` (or `view-transition-name`) for the card and its detail so people see one object expand; two separately animated elements read as a disconnected replacement.
+
+Keep the card's image and title as the shared parts; fade the rest of the detail content in slightly after the box settles (50–100 ms), so text doesn't stretch.
+
+## Menu that grows from its trigger
+
+The menu morphs out of the button that opened it instead of popping in from nowhere, and goes back into it when it closes.
+
+**Rule of thumb:** 150–250 ms (600 ms feels like waiting), ease-out, starting from `scale(0.95)`. Starting from `scale(0)` makes the menu balloon out of a dot and look cartoonish. Set `transform-origin` to the corner touching the trigger (`top right` for a menu under a right-aligned button), and keep that origin while it closes so it shrinks back toward the trigger instead of fading away from its centre.
+
+Option A: scale from the trigger's corner (simplest).
+
+```css
+.menu {
+  transform-origin: top left;          /* match the corner nearest the trigger */
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.menu:not([data-open]) { opacity: 0; transform: scale(0.95); pointer-events: none;
+  transition-duration: 160ms; }   /* close: 20% shorter, still ease-out, back to the trigger */
+.menu[data-open] { opacity: 1; transform: none; }
+```
+
+If the menu flips above the trigger (collision handling), flip the origin too (`bottom left`). Component libraries work out the origin for you, including after a flip, and hand it over as a CSS variable. Use it instead of a fixed corner:
+
+```css
+/* Radix: one variable per component (popover, dropdown-menu, select, tooltip, hover-card, context-menu) */
+.PopoverContent      { transform-origin: var(--radix-popover-content-transform-origin); }
+.DropdownMenuContent { transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
+/* Base UI: set on the positioner, read on the popup */
+.Popup               { transform-origin: var(--transform-origin); }
+```
+
+With Floating UI on its own, read the final `placement` from `computePosition` and set the origin from it (`bottom-start` becomes `top left`).
+
+Option B: reveal with `clip-path` from the button's size to the menu's size, which reads as the button itself expanding.
+
+```css
+.menu { clip-path: inset(0 calc(100% - var(--trigger-w)) calc(100% - var(--trigger-h)) 0 round 10px);
+  transition: clip-path 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.menu[data-open] { clip-path: inset(0 0 0 0 round 10px); }
+```
+
+```js
+menu.style.setProperty('--trigger-w', trigger.offsetWidth + 'px');
+menu.style.setProperty('--trigger-h', trigger.offsetHeight + 'px');
+```
+
+Option C (React + Motion): give the button and the menu container the same `layoutId` and render one or the other; Motion morphs the box between them.
+
+Using native popovers? `[popover]` with `@starting-style` and `transition-behavior: allow-discrete` animates entry and exit without JS:
+
+```css
+[popover] {
+  transition: opacity 200ms, transform 200ms, overlay 200ms allow-discrete, display 200ms allow-discrete;
+  opacity: 0; transform: scale(0.95);
+}
+[popover]:popover-open { opacity: 1; transform: none; }
+@starting-style { [popover]:popover-open { opacity: 0; transform: scale(0.95); } }
+```
+
+## Toolbar tooltips: only the first waits
+
+**Looks like:** on a toolbar (Bold, Italic, Underline, Link), the first tooltip waits a moment and fades in. Slide the pointer to the next button and its tooltip is there at once, no wait and no fade. In the cheap version every button makes you wait and watch the fade again.
+
+**Rule of thumb:** the first tooltip in a group gets a short delay (about 400–600 ms) and a quick enter (about 150 ms, from `scale(0.97)` and opacity 0). While a tooltip is open, or for about 300 ms after one closes, the next one shows with no delay and no animation. The user already waited once.
+
+```js
+let lastClosed = 0;
+const SKIP_MS = 300;
+
+function showTip(tip) {
+  const instant = document.querySelector('.tip[data-open]') || performance.now() - lastClosed < SKIP_MS;
+  tip.toggleAttribute('data-instant', !!instant);
+  clearTimeout(tip._t);
+  tip._t = setTimeout(() => tip.setAttribute('data-open', ''), instant ? 0 : 500);
+}
+function hideTip(tip) {
+  clearTimeout(tip._t);
+  if (tip.hasAttribute('data-open')) lastClosed = performance.now();
+  tip.removeAttribute('data-open');
+}
+```
+
+```css
+.tip { opacity: 0; transform: scale(0.97); transform-origin: var(--origin, bottom center);
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+.tip[data-open] { opacity: 1; transform: none; }
+.tip[data-instant] { transition: none; }
+```
+
+Radix does the timing for you (`Tooltip.Provider` with `delayDuration` and `skipDelayDuration`) and marks the open state as `data-state="delayed-open"` or `"instant-open"`; style only `delayed-open` with the animation. Show the tooltip on keyboard focus too, without the delay.
+
+## Toast in and out
+
+A "Changes saved" toast slides in from below with ease-out (about 350 ms) and leaves faster, still with ease-out (about 180 ms), so it starts moving the moment it is dismissed. See `motion-principles` rule 1.
+
+```css
+.toast {
+  position: fixed; bottom: 24px; left: 50%; translate: -50% 0;
+  animation: toast-in 350ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.toast.is-leaving { animation: toast-out 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes toast-in  { from { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(4px); } }
+@keyframes toast-out { to   { opacity: 0; transform: translateY(8px) scale(0.98); filter: blur(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast.is-leaving { animation-duration: 120ms; animation-name: fade; }
+  @keyframes fade { from { opacity: 0; } }
+}
+```
+
+```js
+function toast(message, ms = 3000) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.textContent = message;
+  document.body.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('is-leaving');
+    el.addEventListener('animationend', () => el.remove(), { once: true });
+  }, ms);
+}
+```
+
+Library option: **Sonner** (React) has this feel built in, including stacking and swipe to dismiss.
+
+## Alert that grows out of a pill
+
+**Looks like:** a small dark pill sits at the top of the screen. When something happens (a timer ends, a call comes in, a download finishes), the pill itself stretches into a wider, taller card with the message, then shrinks back into the pill. Nothing pops in from nowhere: the alert grows out of a shape that was already there, like the iPhone's Dynamic Island.
+
+**Rule of thumb:** morph, don't pop. Animate the pill's own width, height and corner radius with a spring, and fade the content in only after the shape has mostly grown (and out before it shrinks), so text never squashes.
+
+```html
+<div class="island" data-open="false" role="status" aria-live="polite">
+  <div class="island-content">Timer done · Pasta</div>
+</div>
+```
+
+```css
+.island {
+  position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; translate: -50% 0;
+  width: 120px; height: 36px; border-radius: 18px;
+  background: #000; color: #fff; overflow: hidden;
+  display: grid; place-items: center;
+  transition:
+    width 450ms cubic-bezier(0.34, 1.56, 0.64, 1),          /* springy grow */
+    height 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-radius 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.island[data-open="true"] { width: min(360px, calc(100vw - 24px)); height: 84px; border-radius: 32px; }
+.island-content { opacity: 0; filter: blur(4px); transition: opacity 150ms, filter 150ms; white-space: nowrap; }
+.island[data-open="true"] .island-content { opacity: 1; filter: none; transition-delay: 180ms; }
+@media (prefers-reduced-motion: reduce) {
+  .island { transition-duration: 1ms; }
+  .island-content { filter: none; }
+}
+```
+
+```js
+function islandAlert(el, text, ms = 3000) {
+  el.querySelector('.island-content').textContent = text;
+  el.dataset.open = 'true';
+  setTimeout(() => (el.dataset.open = 'false'), ms);   // content fades first, then the pill shrinks
+}
+```
+
+Animating `width` and `height` is fine for one small element like this. For a pill that holds changing content, React's Motion with `layout` on the pill does the same morph with transforms.
+
+On an iPhone with a real Dynamic Island, live updates from your app (a timer, a delivery) go into the system island through Live Activities rather than a fake pill drawn under it. Use the in-app pill for alerts inside your own screens, and keep it clear of the hardware cut-out.
+
+## Skeleton that matches, so nothing jumps
+
+**Looks like:** instead of a spinner in an empty card, you see the card itself in grey: a circle where the photo goes, a short bar for the name, long bars for the text, a block for the picture. A soft band of light sweeps across it from left to right, then the real content fades in exactly where the grey shapes were.
+
+**Rule of thumb:** same shapes, same places, 0 px of movement when the content arrives. The wait is no shorter than with a spinner, but people can already see what is coming, so it feels shorter.
+
+**Skeleton or spinner?**
+
+| The wait | Show |
+| --- | --- |
+| Under about 300 ms | Nothing. A placeholder that flashes by is worse than a tiny pause |
+| Content with a known layout (feed, card, profile, table) | Skeleton |
+| A small action with no layout to preview (a button sending, pull to refresh) | Spinner, on the thing itself |
+| Long, or with real progress to report (upload, export) | Progress bar, with words saying what is happening |
+| A tap that nearly always works (like, save, follow) | No loader at all: the instant like in `icon-and-button-feedback` |
+
+**1. Match the real content.** Draw one grey shape per element, with that element's size, not a stack of identical bars:
+
+| Real element | Placeholder |
+| --- | --- |
+| Avatar | Circle of the same diameter |
+| Name or title | One short bar, about 40% wide |
+| Body text | As many bars as there will be lines, the last one about 60% wide |
+| Photo or video | Block with the same `aspect-ratio` and corner radius |
+
+Skip the small print (timestamps, badges, menu dots). Three to five shapes per card are enough to recognise it.
+
+**2. One shimmer, in reading direction.** A single band crosses the whole card from left to right, the way people read. Running right to left looks broken, and a separate shimmer on every bar looks busy. In a right-to-left language, flip it.
+
+**3. Same slot, zero jump.** Put the skeleton and the content in the same grid cell so they share one box, and keep the real sizes on both:
+
+```html
+<div class="load-swap" data-loaded="false" aria-busy="true">
+  <div class="skeleton post" aria-hidden="true">
+    <span class="sk avatar"></span>
+    <span class="sk line" style="width:40%"></span>
+    <span class="sk photo"></span>
+  </div>
+  <article class="content post">…same grid, real avatar, name and photo…</article>
+</div>
+```
+
+```css
+.load-swap { display: grid; }
+.load-swap > * { grid-area: 1 / 1; transition: opacity 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+  filter 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.load-swap:not([data-loaded="true"]) .content,
+.load-swap:not([data-loaded="false"]) .skeleton { opacity: 0; filter: blur(6px); visibility: hidden; }
+.load-swap[data-loaded="true"] .skeleton { transition: opacity 300ms, filter 300ms, visibility 0s 300ms; }
+
+/* placeholders take the real element's size (light-dark() needs color-scheme: light dark on :root) */
+.sk { display: block; background: light-dark(rgb(0 0 0 / 0.09), rgb(255 255 255 / 0.1)); }
+.sk.avatar { width: 40px; height: 40px; border-radius: 50%; }
+.sk.line { height: 0.7em; margin-block: 0.4em; border-radius: 99px; }   /* 1.5em in total = one text line */
+.sk.photo { aspect-ratio: 16 / 9; border-radius: 12px; }
+
+/* one band of light over the whole card; only transform moves, so it stays smooth */
+.skeleton { position: relative; overflow: hidden; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 20%, light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)) 50%, transparent 80%);
+  animation: sk-sweep 1.5s ease-in-out infinite; }
+[dir="rtl"] .skeleton::after { animation-direction: reverse; }
+.load-swap[data-loaded="true"] .skeleton::after { animation: none; }
+@keyframes sk-sweep { to { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { display: none; }                 /* still grey shapes, no sweep */
+  .load-swap > * { filter: none !important; }
+}
+```
+
+```js
+// "pending" holds the space but shows nothing for 300 ms, so fast loads never flash a skeleton
+async function loadInto(box, getContent, render) {
+  box.dataset.loaded = 'pending';
+  box.setAttribute('aria-busy', 'true');
+  const show = setTimeout(() => { box.dataset.loaded = 'false'; }, 300);
+  try { render(box.querySelector('.content'), await getContent()); }
+  finally { clearTimeout(show); }
+  box.dataset.loaded = 'true';
+  box.setAttribute('aria-busy', 'false');
+}
+```
+
+If the load fails, replace the skeleton with a short message and a Try again button; never leave it shimmering. To check rule 3, note the height of the box before and after the swap, or watch Layout Shift in the browser's performance panel: it should be 0. Text that can run to any length needs a line clamp, or a skeleton with the most common number of lines.
+
+## List rows that cascade in
+
+**Looks like:** when a list finishes loading, its rows don't all pop in at once. Each row fades and rises a few pixels, starting about 70 ms after the row above it, so the list pours in from top to bottom.
+
+**Rule of thumb:** about 70 ms between tall rows and cards, about 30 ms between one-line rows (menu items, settings), and only the first 6 to 8 rows cascade; the rest arrive with the last one. These follow the stagger scale in `motion-principles` (rule 7). Don't cascade rows inside a sheet or drawer that is itself sliding in (rule 6 there).
+
+```html
+<ul class="cascade">
+  <li style="--i:0">…</li>
+  <li style="--i:1">…</li>
+  <li style="--i:2">…</li>
+</ul>
+```
+
+```css
+.cascade > li {
+  animation: row-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(min(var(--i, 0), 7) * 70ms);
+}
+@keyframes row-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cascade > li { animation: row-fade 150ms linear both; animation-delay: 0ms; }
+  @keyframes row-fade { from { opacity: 0; } }
+}
+```
+
+```js
+// set the index when rows are rendered (or from your framework's map index)
+list.querySelectorAll(':scope > li').forEach((li, i) => li.style.setProperty('--i', i));
+```
+
+Run the cascade on the first load and when a whole new set arrives (a new filter or page), not when a single row is added or the user scrolls back. Combine it with the skeleton reveal above by starting the cascade when `data-loaded` flips to `true`.
