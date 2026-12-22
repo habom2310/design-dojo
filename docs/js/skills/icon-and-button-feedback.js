@@ -274,10 +274,21 @@ DD.skill({
         btn.onclick = () => {
           btn.animate([{ transform: 'scale(0.96)' }, { transform: 'scale(1)' }], { duration: 160 });
           if (reduce()) { toast('Published'); return; }
+          // Fast out, then a fall like something with weight; no library needed
           const r = btn.getBoundingClientRect();
-          if (window.confetti) confetti({ particleCount: 60, spread: 70, startVelocity: 30, ticks: 120, disableForReducedMotion: true,
-            origin: { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight } });
-          else toast('Published');
+          const colours = ['#ff5a36', '#ffc53d', '#2fb573', '#3e8bff', '#a56bff'];
+          for (let i = 0; i < 60; i++) {
+            const bit = document.createElement('i');
+            bit.style.cssText = `position:fixed;z-index:9;left:${r.left + r.width / 2 - 4}px;top:${r.top + r.height / 2 - 3}px;width:8px;height:6px;border-radius:1px;background:${colours[i % 5]};pointer-events:none`;
+            document.body.append(bit);
+            const angle = (-90 + (Math.random() - 0.5) * 80) * Math.PI / 180, far = 80 + Math.random() * 130;
+            const x = Math.cos(angle) * far, y = Math.sin(angle) * far, turn = 360 + Math.random() * 540;
+            bit.animate([
+              { transform: 'none', opacity: 1, easing: 'cubic-bezier(0.1, 0.7, 0.3, 1)' },
+              { transform: `translate(${x}px, ${y}px) rotate(${turn / 2}deg)`, opacity: 1, offset: 0.35, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
+              { transform: `translate(${x * 1.4}px, ${y + 260}px) rotate(${turn}deg)`, opacity: 0 },
+            ], { duration: 1300 + Math.random() * 500 }).onfinish = () => bit.remove();
+          }
         };
       },
     },
