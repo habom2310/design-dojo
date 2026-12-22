@@ -12,7 +12,7 @@ The collection grows as new tips are added. Timings, easing and colour values ar
 
 ## Live demos
 
-Try the recipes before you install: **[habom2310.github.io/design-dojo](https://habom2310.github.io/design-dojo/)** has 110 live demos across all 15 skills, one page per skill, built to be tried on a phone. Each page links back to its `SKILL.md`. The site is plain HTML, CSS and JS in [`docs/`](docs/) with no build step.
+Try the recipes before you install: **[habom2310.github.io/design-dojo](https://habom2310.github.io/design-dojo/)** has 113 live demos across all 15 skills, one page per skill, built to be tried on a phone. Each page links back to its `SKILL.md`. The site is plain HTML, CSS and JS in [`docs/`](docs/) with no build step.
 
 ## Install
 
@@ -83,7 +83,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking |
 | --- | --- | --- |
-| [layout-and-spacing](skills/layout-and-spacing/SKILL.md) | Five white space rules: leave 30 to 50% of a screen empty (with a console check), a spacing scale where two steps up doubles the gap, screen margins by device, the most room (2x any other gap) around the one element each screen is for, text lines of 45 to 75 characters by narrowing the column (readable width in UIKit, SwiftUI, Compose and Flutter), and removing an element before shrinking the gaps when space runs out | "This dashboard feels crowded, fix the spacing", "My article stretches across the whole screen, make it readable", "Set up spacing tokens for this app", "The toolbar doesn't fit on small phones, what should go?" |
+| [layout-and-spacing](skills/layout-and-spacing/SKILL.md) | Eight white space rules: leave 30 to 50% of a screen empty (with a console check), a spacing scale where two steps up doubles the gap, screen margins by device, the most room (2x any other gap) around the one element each screen is for, text lines of 45 to 75 characters by narrowing the column (readable width in UIKit, SwiftUI, Compose and Flutter), removing an element before shrinking the gaps when space runs out, about three gap sizes per screen (tight, item, section), padding that follows the font size (em, ScaledMetric, sp), and an 8px grid check that lists off-grid gaps like 13 or 15px (console audit plus a native grep) | "This dashboard feels crowded, fix the spacing", "My layout looks cheap but I can't say why, audit the spacing", "My article stretches across the whole screen, make it readable", "Set up spacing tokens for this app", "The toolbar doesn't fit on small phones, what should go?" |
 
 ### Visual polish
 

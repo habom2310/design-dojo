@@ -1,4 +1,5 @@
-/* layout-and-spacing: empty space, spacing scale, room for the lead, line length, remove before shrinking */
+/* layout-and-spacing: empty space, spacing scale, room for the lead, line length, remove before shrinking,
+   three values per screen, padding that follows the type, 8px grid check */
 {
 const { $, $$, icon } = DD;
 
@@ -23,7 +24,7 @@ DD.skill({
   name: 'Layout and spacing',
   group: 'Type and layout',
   tagline: 'Room is the cheapest way to say "start here".',
-  blurb: 'Leave a third to a half of the screen empty, take every gap from one scale where two steps doubles it, give the main element the most room, keep lines 45 to 75 characters, and remove something before you shrink the gaps.',
+  blurb: 'Leave a third to a half of the screen empty, take every gap from one scale where two steps doubles it, give the main element the most room, keep lines 45 to 75 characters, remove something before you shrink the gaps, use about three gap sizes per screen, let padding follow the type, and check it all against an 8 px grid.',
   css: `
   .ls-frame { width: 100%; max-width: 300px; aspect-ratio: 3 / 4; background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: grid; align-content: start; transition: padding 300ms var(--ease-out), gap 300ms var(--ease-out); }
   .ls-frame[data-v=crammed] { padding: 4px; gap: 4px; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto auto; grid-auto-rows: 1fr; align-content: stretch; }
@@ -58,6 +59,59 @@ DD.skill({
   @container tb (max-width: 300px) { .ls-tb .secondary { display: none; } .ls-tb button.more { display: grid; } }
   .ls-tb[data-v=shrink] .in { gap: clamp(1px, calc((var(--wn) - 300) * 0.08px), 8px); }
   .ls-tb[data-v=shrink] button { padding: 0 clamp(2px, calc((var(--wn) - 260) * 0.2px), 10px); min-width: 0; }
+  .ls-dash { width: 100%; max-width: 300px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px; }
+  .ls-dash, .ls-dash * { transition: margin 300ms var(--ease-out), padding 300ms var(--ease-out); }
+  .ls-dash h5 { margin: 0; font-size: 16px; line-height: 24px; }
+  .ls-dash .c { background: var(--surface); border-radius: 12px; }
+  .ls-dash small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+  .ls-dash b { display: block; font-size: 24px; line-height: 32px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .ls-dash b em { font-style: normal; font-size: 12px; font-weight: 500; color: var(--success); margin-left: 6px; letter-spacing: 0; }
+  .ls-bars { display: flex; gap: 3px; align-items: end; height: 16px; }
+  .ls-bars i { flex: 1; border-radius: 2px; background: var(--line); }
+  .ls-dash[data-v=random] { padding: 14px; }
+  .ls-dash[data-v=random] h5 { margin-bottom: 19px; }
+  .ls-dash[data-v=random] .c { padding: 16px 14px 19px; }
+  .ls-dash[data-v=random] .c + .c { margin-top: 13px; }
+  .ls-dash[data-v=random] .c:nth-child(3) { margin-top: 15px; }
+  .ls-dash[data-v=random] small { margin-bottom: 5px; }
+  .ls-dash[data-v=random] .ls-bars { margin-top: 11px; }
+  .ls-dash[data-v=three] { padding: 16px; }
+  .ls-dash[data-v=three] h5 { margin-bottom: 32px; }
+  .ls-dash[data-v=three] .c { padding: 16px; }
+  .ls-dash[data-v=three] .c + .c { margin-top: 16px; }
+  .ls-dash[data-v=three] small { margin-bottom: 8px; }
+  .ls-dash[data-v=three] .ls-bars { margin-top: 8px; }
+  .ls-used { margin: 0; font: 500 12px/1.6 var(--mono); color: var(--ink-2); text-align: center; max-width: 300px; }
+  .ls-used span { color: var(--success); } .ls-used span.off { color: var(--danger); font-weight: 700; }
+  .ls-pad { width: 100%; max-width: 340px; display: grid; gap: 16px; --fs: 16px; }
+  .ls-pad .row { display: grid; gap: 8px; justify-items: start; }
+  .ls-pad .cap { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+  .ls-pad .row > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ls-pad .btn { font-family: inherit; font-size: var(--fs); font-weight: 600; line-height: 1.5; border: 0; background: var(--ink); color: var(--surface); white-space: nowrap; }
+  .ls-pad .chip { font-size: calc(var(--fs) * 0.8125); line-height: 1.5; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; }
+  .ls-pad .fixed .btn { padding: 12px 16px; border-radius: 8px; }
+  .ls-pad .fixed .chip { padding: 6px 12px; }
+  .ls-pad .em .btn { padding: 0.5em 1em; border-radius: 0.5em; }
+  .ls-pad .em .chip { padding: 0.375em 0.75em; }
+  .ls-pad .read { font: 500 11px/1.4 var(--mono); color: var(--ink-2); }
+  .ls-gridf { width: 274px; box-sizing: border-box; max-width: 100%; border-radius: 14px; border: 1px solid var(--line); background-color: var(--surface-2); background-size: 8px 8px; background-position: 0 0; }
+  .ls-gridf.on { background-image: linear-gradient(to right, color-mix(in oklch, var(--danger) 22%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklch, var(--danger) 22%, transparent) 1px, transparent 1px); }
+  .ls-gridf .c { background: color-mix(in oklch, var(--surface) 88%, transparent); border-radius: 8px; outline: 1px solid var(--line); }
+  .ls-gridf, .ls-gridf * { transition: padding 400ms var(--ease-out), margin 400ms var(--ease-out); }
+  .ls-gridf small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+  .ls-gridf b { display: block; font-size: 24px; line-height: 32px; letter-spacing: -0.02em; }
+  .ls-gridf[data-v=drawn] { padding: 13px; }
+  .ls-gridf[data-v=drawn] .c { padding: 15px 15px 19px; }
+  .ls-gridf[data-v=drawn] small { margin-bottom: 5px; }
+  .ls-gridf[data-v=drawn] .ls-bars { margin-top: 11px; }
+  .ls-gridf[data-v=snapped] { padding: 16px; }
+  .ls-gridf[data-v=snapped] .c { padding: 16px; }
+  .ls-gridf[data-v=snapped] small { margin-bottom: 8px; }
+  .ls-gridf[data-v=snapped] .ls-bars { margin-top: 8px; }
+  .ls-audit { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; width: 100%; max-width: 274px; font: 500 12px/1.5 var(--mono); }
+  .ls-audit li { display: flex; justify-content: space-between; gap: 8px; color: var(--ink-2); }
+  .ls-audit li b { color: var(--success); } .ls-audit li b.off { color: var(--danger); }
+  .ls-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); min-height: 32px; }
   `,
   demos: [
     {
@@ -103,6 +157,55 @@ DD.skill({
         const tb = $(el, '.ls-tb'), r = $(el, 'input'), v = $(el, '.v');
         r.oninput = () => { v.textContent = r.value; tb.style.setProperty('--w', r.value + 'px'); tb.style.setProperty('--wn', r.value); };
         $(el, '.seg-slot').replaceWith(DD.seg([['remove', 'Move to More'], ['shrink', 'Squeeze']], 'remove', x => tb.dataset.v = x, 'When narrow'));
+      },
+    },
+    {
+      t: 'About three gap sizes per screen',
+      n: '13 px here, 15 px there, 19 px under the cards: nothing is wrong, yet it looks cheap. Map every gap to <b>tight (8), item (16) or section (32)</b> and the same cards look designed. The line below counts the sizes actually in use; red ones are off the grid.',
+      h: `<div class="stack-v"><div class="ls-dash" data-v="random"><h5>This week</h5><div class="cs">${[['Revenue', '$48.2k', '+12%'], ['Active users', '1,284', '+4%'], ['New signups', '312', '+9%']].map(([l, v, d]) => `<div class="c"><small>${l}</small><b>${v}<em>${d}</em></b><span class="ls-bars" data-skip>${[5, 8, 6, 10, 7, 12, 9, 14, 11, 16].map(x => `<i style="height:${x}px"></i>`).join('')}</span></div>`).join('')}</div></div><p class="ls-used" aria-live="polite"></p><span class="seg-slot"></span></div>`,
+      i(el) {
+        const d = $(el, '.ls-dash'), out = $(el, '.ls-used');
+        const props = ['marginTop', 'marginBottom', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'];
+        const measure = () => {
+          const set = new Set();
+          [d, ...$$(d, '*')].filter(n => !n.closest('[data-skip]')).forEach(n => {
+            const s = getComputedStyle(n);
+            props.forEach(p => { const v = Math.round(parseFloat(s[p])); if (v > 0) set.add(v); });
+          });
+          const list = [...set].sort((a, b) => a - b);
+          out.innerHTML = `${list.length} sizes in use: ` + list.map(v => `<span class="${v % 4 ? 'off' : ''}">${v}</span>`).join(', ');
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg([['random', 'Random gaps'], ['three', 'Three values']], 'random', v => { d.dataset.v = v; setTimeout(measure, 340); }, 'Spacing'));
+        measure();
+      },
+    },
+    {
+      t: 'Padding follows the type',
+      n: 'Drag the text size. With a fixed <code>12px 16px</code> the small button looks puffy and the big one squeezed. With <b><code>0.5em 1em</code></b> the padding grows with the text, so every size keeps the same shape.',
+      h: `<div class="ls-pad"><label class="lab">Text size <b class="v">16</b>px<input type="range" min="12" max="24" value="16"></label><div class="row fixed"><span class="cap">Fixed padding: 12px 16px</span><div><button type="button" class="btn">Save changes</button><span class="chip">Design</span></div></div><div class="row em"><span class="cap">Padding in em: 0.5em 1em</span><div><button type="button" class="btn">Save changes</button><span class="chip">Design</span></div><span class="read"></span></div></div>`,
+      i(el) {
+        const w = $(el, '.ls-pad'), r = $(el, 'input'), v = $(el, '.v'), read = $(el, '.read'), b = $(el, '.em .btn');
+        r.oninput = () => {
+          w.style.setProperty('--fs', r.value + 'px'); v.textContent = r.value;
+          const s = getComputedStyle(b), f = x => +parseFloat(x).toFixed(1);
+          read.textContent = `${r.value}px text → ${f(s.paddingTop)} × ${f(s.paddingLeft)} padding`;
+        };
+        r.oninput();
+      },
+    },
+    {
+      t: 'The 8 px grid check',
+      n: 'Turn the grid on. The card as drawn has 13, 15, 19, 5 and 11 px gaps, so its edges and text miss the lines. <b>Snap to the scale</b> (4, 8, 16, 24…) and every edge lands on the grid.',
+      h: `<div class="stack-v"><div class="ls-gridf on" data-v="drawn"><div class="c"><small>Revenue</small><b>$48.2k</b><span class="ls-bars">${[5, 8, 6, 10, 7, 12, 9, 14, 11, 16].map(x => `<i style="height:${x}px"></i>`).join('')}</span></div></div><ul class="ls-audit" aria-live="polite"></ul><label class="ls-check"><input type="checkbox" checked> Show 8 px grid</label><span class="seg-slot"></span></div>`,
+      i(el) {
+        const f = $(el, '.ls-gridf'), list = $(el, '.ls-audit');
+        const rows = [['Outer padding', f, 'paddingTop'], ['Card padding, top', $(el, '.c'), 'paddingTop'], ['Card padding, bottom', $(el, '.c'), 'paddingBottom'], ['Label to figure', $(el, 'small'), 'marginBottom'], ['Figure to chart', $(el, '.ls-bars'), 'marginTop']];
+        const measure = () => {
+          list.innerHTML = rows.map(([l, n, p]) => { const v = Math.round(parseFloat(getComputedStyle(n)[p])); return `<li><span>${l}</span><b class="${v % 4 ? 'off' : ''}">${v} px</b></li>`; }).join('');
+        };
+        $(el, '.ls-check input').onchange = e => f.classList.toggle('on', e.target.checked);
+        $(el, '.seg-slot').replaceWith(DD.seg([['drawn', 'As drawn'], ['snapped', 'Snapped']], 'drawn', v => { f.dataset.v = v; setTimeout(measure, 440); }, 'Card'));
+        measure();
       },
     },
   ],
