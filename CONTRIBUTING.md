@@ -62,7 +62,7 @@ How this shows up in a skill:
 Users never pick a skill by hand: Claude reads every skill's `description` and loads the ones that match the request. So the collection stays useful only if skills are few, clearly separated, and well described.
 
 - **Grow by topic, not by link.** A new link almost always extends an existing skill. It becomes a new skill only when it brings a topic none of the current skills cover (for example the first link about page transitions).
-- **Aim for about 10 to 20 skills.** Past that, Claude has more look-alike descriptions to choose between and picks less reliably. There are 18 now; before adding another, look for two skills that could merge.
+- **Aim for about 10 to 20 skills.** Past that, Claude has more look-alike descriptions to choose between and picks less reliably. There are 19 now; before adding another, look for two skills that could merge.
 - **No overlap.** Each technique lives in exactly one skill; other skills point to it instead of repeating it. When two skills sit close together (shimmer text and shimmer border, skeleton loaders and loading text), each description ends with a "Not for … (see …)" pointer to the other.
 - **Split into plugins when it gets big.** If the collection outgrows one plugin, this repo's `marketplace.json` can list several plugins from the same repo (for example `design-dojo-motion`, `design-dojo-color`, `design-dojo-layout`), each with its own `skills/` folder, so people install only what they want.
 - **The README catalog is the map for people.** Every skill appears there under its topic with what it's for and an example request.
@@ -99,6 +99,7 @@ Group by what a developer would be doing when they need it, not by where it came
 | White space, spacing scale, screen margins, line length, page and screen layouts, two-pane tablet layouts | `layout-and-spacing` |
 | Tables and data grids: alignment, row lines and heights, pinned headers and columns, missing values, cut-off text, status and priority in rows | `data-tables` |
 | Dashboards, admin home and report screens as a whole: which figure leads, KPI cards, plain charts, flat cards | `dashboard-screens` |
+| Billing, subscription and plan pages: next charge, expiring cards, invoice lists, the cost of a plan change, cancelling | `billing-screens` |
 | Making a laptop screen work at phone width: tables that become cards, KPI numbers, density by pointer type, bottom bars, picking several rows | `small-screen-layouts` |
 | Something new (page transitions, scroll effects, a full component…) | a **new skill** |
 

@@ -1,6 +1,6 @@
 # Design Dojo
 
-Design Dojo is a Claude Code plugin of UI design skills for **websites and for phone and tablet apps**. It covers motion, buttons, gestures, colour, type, layout, tables, dashboards, polish, UX laws, forms and landing pages, so Claude can use them when you build or review a screen.
+Design Dojo is a Claude Code plugin of UI design skills for **websites and for phone and tablet apps**. It covers motion, buttons, gestures, colour, type, layout, tables, dashboards, billing pages, polish, UX laws, forms and landing pages, so Claude can use them when you build or review a screen.
 
 ### What a pattern looks like
 
@@ -73,6 +73,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 | [ux-laws](skills/ux-laws/SKILL.md) | Eight named laws as screen rules, from choice overload to Hick's law | "My editor toolbar has too many icons, clean it up" | [Demos](https://habom2310.github.io/design-dojo/#ux-laws) |
 | [form-input-fields](skills/form-input-fields/SKILL.md) | Labels, size, focus, borders, error timing and the right keyboard for a text field | "Why does my page zoom when I tap the email field on iPhone?" | [Demos](https://habom2310.github.io/design-dojo/#form-input-fields) |
 | [dashboard-screens](skills/dashboard-screens/SKILL.md) | One leading figure, plain charts, flat cards and no icon tiles, for a dashboard that looks generated | "This dashboard looks AI-made, unslop it" | [Demos](https://habom2310.github.io/design-dojo/#dashboard-screens) |
+| [billing-screens](skills/billing-screens/SKILL.md) | The next charge first, card warnings, invoice rows, plan changes without surprises, plain cancelling | "Clean up our billing page, people can't find what they'll pay" | [Demos](https://habom2310.github.io/design-dojo/#billing-screens) |
 | [landing-page-sections](skills/landing-page-sections/SKILL.md) | Headlines, proof, feature cards and heroes that don't look generated | "Unslop this hero section" | [Demos](https://habom2310.github.io/design-dojo/#landing-page-sections) |
 | [launch-checklist](skills/launch-checklist/SKILL.md) | Five token sets, share previews, focus rings and a 17-point check before you publish | "Polish this site before I publish it" | [Demos](https://habom2310.github.io/design-dojo/#launch-checklist) |
 

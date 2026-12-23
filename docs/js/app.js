@@ -8,7 +8,7 @@
   const ORDER = [
     'motion-principles', 'icon-and-button-feedback', 'hover-depth-effects', 'gesture-and-drag-motion',
     'text-and-number-motion', 'overlay-and-loading-transitions', 'color-and-palettes', 'dark-mode-and-theming',
-    'typography', 'layout-and-spacing', 'data-tables', 'dashboard-screens', 'small-screen-layouts', 'visual-polish-details', 'form-input-fields', 'ux-laws',
+    'typography', 'layout-and-spacing', 'data-tables', 'dashboard-screens', 'billing-screens', 'small-screen-layouts', 'visual-polish-details', 'form-input-fields', 'ux-laws',
     'landing-page-sections', 'launch-checklist',
   ];
   const at = s => { const i = ORDER.indexOf(s.slug); return i < 0 ? 99 : i; };
@@ -52,6 +52,7 @@
     numbers: pic('<rect x="20" y="16" width="24" height="40" rx="6"/><rect x="48" y="16" width="24" height="40" rx="6"/><rect class="hot" x="76" y="16" width="24" height="40" rx="6"/><path d="M29 30l4-3v18M55 45h10l-9-10a5 5 0 1 1 9-4"/><path class="hot" d="M88 45V27M82 33l6-6 6 6"/>'),
     loading: pic('<circle cx="28" cy="24" r="9"/><path d="M46 20h40M46 29h24"/><rect x="18" y="42" width="84" height="18" rx="6"/><path class="hot" d="M58 64L74 38"/>'),
     dashboards: pic('<rect class="hot" x="16" y="12" width="52" height="48" rx="7"/><path class="hot" d="M26 46l9-9 7 5 14-15"/><rect x="76" y="12" width="28" height="12" rx="4"/><rect x="76" y="30" width="28" height="12" rx="4"/><rect x="76" y="48" width="28" height="12" rx="4"/>'),
+    billing: pic('<rect x="26" y="8" width="68" height="56" rx="7"/><path class="hot" d="M36 22h34"/><path d="M36 36h20M74 36h10M36 45h20M74 45h10M36 54h14"/>'),
     pages: pic('<rect x="16" y="10" width="88" height="52" rx="8"/><path d="M16 22h88M34 34h52M42 42h36"/><rect class="hotfill" x="50" y="49" width="20" height="7" rx="3.500"/>'),
   };
 
