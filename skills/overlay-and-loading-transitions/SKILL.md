@@ -1,6 +1,6 @@
 ---
 name: overlay-and-loading-transitions
-description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view, menus and popovers that grow from their trigger and shrink back, alerts that grow out of a pill, tooltips where only the first waits, bottom sheets, toasts/snackbars, skeleton screens instead of spinners (left-to-right shimmer, no layout shift, cross-fade into content), list rows that cascade in. Use when building card-to-detail transitions, menus, sheets, tooltips, toasts, status pills, loading states, loading spinners, placeholders or staggered lists. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view, menus and popovers that grow from their trigger, a command palette (Cmd+K) with keyboard shortcut hints, alerts that grow out of a pill, tooltips where only the first waits, bottom sheets, toasts/snackbars, skeleton screens instead of spinners (left-to-right shimmer, no layout shift, cross-fade into content), list rows that cascade in. Use when building card-to-detail transitions, menus, sheets, tooltips, toasts, status pills, loading states, spinners, placeholders or staggered lists. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Overlay and loading transitions
@@ -66,6 +66,31 @@ Which loader for which wait:
 **Web:** `transform-origin` plus a scale, or a `popover` with `@starting-style`.
 
 **Phone:** more than a few actions, or any form, opens as a bottom sheet. Tablets keep the popover.
+
+## Command palette that teaches the shortcuts
+
+> Show the key beside the command, and people soon stop needing the menu.
+
+**Key insights**
+
+- One key press opens a search box over **every command**, so nobody has to remember which menu it's in.
+- Each row shows its **own key** on the right. After reading it a few times, people press the key and skip the palette.
+- The buttons people use most carry the same small key hint.
+- It opens dozens of times a day, so **150 ms is the limit**, with no overshoot. The cursor is in the box from the start.
+
+**Do**
+
+- Highlight the best match, so Enter runs it without an arrow key.
+- Put keyboard focus back where it was when the palette closes.
+
+**Don't**
+
+- Make the palette the only way to reach a command.
+- Let a single-letter shortcut fire while someone is typing in a field.
+
+**Web:** a `<dialog>` with a search field and a list, opened with ⌘K on a Mac and Ctrl K elsewhere.
+
+**Phone:** there are no keys to teach, so it becomes an Actions sheet with a search field. The hints come back on a tablet with a keyboard.
 
 ## Toolbar tooltips: only the first waits
 

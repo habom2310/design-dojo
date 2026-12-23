@@ -257,6 +257,19 @@ list.addEventListener('pointermove', () => list.dataset.input = 'pointer');
 .inbox-row:hover { background: var(--row-hover); }   /* no transition: changes on the frame */
 ```
 
+The motion that stays in a tool like that gets a shorter set of times. Point the shared tokens at them once, on the app shell, and leave the marketing pages alone:
+
+```css
+.app-shell {
+  --dur-xs: 80ms;                  /* button hover and press */
+  --dur-s: 120ms;                  /* tooltips, things closing */
+  --dur-m: 150ms;                  /* menus, popovers, the command palette */
+  --ease-spring: var(--ease-out);  /* nothing overshoots */
+}
+```
+
+The same menu at 300 ms with a bounce looks fine once. The twentieth time that hour, people are waiting for it. Sheets and panels that cross the screen keep their own times.
+
 **The second tooltip.** Once one tooltip is open, the next one shows at once with no delay and no animation: the user already waited once. The recipe is in `overlay-and-loading-transitions`.
 
 ## Keep motion smooth: 24 fps is the floor, 60 is the goal

@@ -1,6 +1,6 @@
 ---
 name: data-tables
-description: Data tables that are easy to scan, on web and in iOS, Android and Flutter apps - numbers right and text left with matching headers, one hairline between rows instead of zebra stripes, row heights of 40, 48 or 56px (compact, default, comfortable), a sticky header and pinned first columns when the table scrolls sideways, a dash for missing values, and long names cut to one line with the full text a tap or hover away. Use when building or reviewing a table, data grid, admin list, invoice or orders screen. Not for turning a table into cards on a phone (see small-screen-layouts), equal-width digits (see typography) or tooltip timing (see overlay-and-loading-transitions).
+description: Data tables that are easy to scan, on web and in iOS, Android and Flutter apps - numbers right and text left, one hairline between rows instead of zebra stripes, row heights of 40, 48 or 56px (compact, default, comfortable), a sticky header and pinned first columns on wide tables, a dash for missing values, long names cut to one line, and status and priority as small grey shapes instead of coloured pills. Use when building or reviewing a table, data grid, issue or task list, admin list, invoice or orders screen. Not for turning a table into cards on a phone (see small-screen-layouts), equal-width digits (see typography) or tooltip timing (see overlay-and-loading-transitions).
 ---
 
 # Data tables
@@ -67,6 +67,7 @@ People don't read a table, they scan it: down a column to compare, then across a
 
 - **40px** compact is for people who work in the table all day. **48px** is the everyday default. **56px** comfortable suits reading and reviewing.
 - Only the height changes. Text size, columns and order **stay the same**, so nothing has to be found again.
+- **32px** rows with 13px text suit a one-line list worked with a mouse and keys, like an issue tracker. That's a choice for the whole screen, not a fourth step.
 - One height value drives every row, which makes a density switch a single change.
 
 **Do**
@@ -76,7 +77,7 @@ People don't read a table, they scan it: down a column to compare, then across a
 
 **Don't**
 
-- Shrink the text to fit more rows.
+- Shrink the text when someone picks a tighter row.
 - Offer compact rows to a thumb. If the row opens something, 44px is the floor on touch.
 
 **Web:** one custom property on the table, changed by a `data-density` attribute.
@@ -156,3 +157,28 @@ People don't read a table, they scan it: down a column to compare, then across a
 **Web:** `text-overflow: ellipsis` on an element inside the cell, with a width limit.
 
 **Phone:** a tap opens the row with the full name. At large text sizes, allow two lines rather than cutting harder.
+
+## Status as a shape, not a coloured pill
+
+> Give every status a colour and the one button that matters gets lost.
+
+**Key insights**
+
+- Pills repeat the same few words down the page. In a long list they become **most of the colour on the screen**.
+- A **16px shape** says the same: an empty circle for to do, a half-filled one for in progress, a ticked one for done. Priority is one, two or three bars.
+- Shapes work in **plain grey**, so nobody has to tell red from green.
+- The title gets the width back, and the accent is free for the **main action and the selected row**.
+
+**Do**
+
+- Keep the word one step away: in a tooltip, in the filter and on the detail screen.
+- Save one colour for the state that needs someone to act, like overdue.
+
+**Don't**
+
+- Invent a shape for every status. Past about five, words are quicker.
+- Colour IDs and titles like links when the whole row opens.
+
+**Web:** an inline icon in the secondary text colour, with the word hidden beside it for screen readers.
+
+**Phone:** the shapes lead the row, and the screen it opens spells them out. Nobody can hover there.

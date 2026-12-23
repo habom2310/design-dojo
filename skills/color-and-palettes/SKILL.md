@@ -320,6 +320,7 @@ Four roles cover almost any screen:
 
 - Use a soft tint, a border and an icon together.
 - Take these colours from the design system if there is one.
+- In a long list, drop the tint and keep the shape. How is in `data-tables`.
 
 **Don't**
 

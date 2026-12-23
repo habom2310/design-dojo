@@ -87,7 +87,7 @@ Group by what a developer would be doing when they need it, not by where it came
 | Animating text or numbers | `text-and-number-motion` |
 | Hover, pointer, depth, glow (and their touch replacements) | `hover-depth-effects` |
 | Touch gestures: pull to refresh, drag to reorder, swipe, long-press | `gesture-and-drag-motion` |
-| Card-to-detail expands, menus, popovers, sheets, toasts, dialogs, loading states | `overlay-and-loading-transitions` |
+| Card-to-detail expands, menus, command palettes, popovers, sheets, toasts, dialogs, loading states | `overlay-and-loading-transitions` |
 | Colour, palettes, accents, 60-30-10, shade ramps, greys, gradients, scrims, shadows | `color-and-palettes` |
 | Dark mode surfaces and elevation, light and dark tokens, theme switching, system bars | `dark-mode-and-theming` |
 | Small layout, alignment and type details: tracking, line breaks, weights, icons | `visual-polish-details` |
@@ -97,7 +97,7 @@ Group by what a developer would be doing when they need it, not by where it came
 | One text field: labels, size, focus ring, border contrast, validation timing, keyboard type | `form-input-fields` |
 | Hero sections, landing page and marketing page sections, app welcome, onboarding and paywall screens | `landing-page-sections` |
 | White space, spacing scale, screen margins, line length, page and screen layouts, two-pane tablet layouts | `layout-and-spacing` |
-| Tables and data grids: alignment, row lines and heights, pinned headers and columns, missing values, cut-off text | `data-tables` |
+| Tables and data grids: alignment, row lines and heights, pinned headers and columns, missing values, cut-off text, status and priority in rows | `data-tables` |
 | Dashboards, admin home and report screens as a whole: which figure leads, KPI cards, plain charts, flat cards | `dashboard-screens` |
 | Making a laptop screen work at phone width: tables that become cards, KPI numbers, density by pointer type, bottom bars | `small-screen-layouts` |
 | Something new (page transitions, scroll effects, a full component…) | a **new skill** |

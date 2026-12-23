@@ -33,6 +33,75 @@ OpenContainer(
 );
 ```
 
+## Command palette that teaches the shortcuts
+
+A sheet with every action and a search field at the top. Open it with the list in view and let people tap the field when they want it, so the keyboard doesn't cover the actions. The shortcuts below only matter when a keyboard is attached.
+
+```swift
+struct ActionsSheet: View {
+  @Environment(\.dismiss) private var dismiss
+  @State private var query = ""
+  let actions: [AppAction]                       // id, title, symbol, run
+
+  private var shown: [AppAction] {
+    query.isEmpty ? actions : actions.filter { $0.title.localizedCaseInsensitiveContains(query) }
+  }
+
+  var body: some View {
+    NavigationStack {
+      List(shown) { action in
+        Button { dismiss(); action.run() } label: { Label(action.title, systemImage: action.symbol) }
+      }
+      .searchable(text: $query, prompt: "Search actions")
+    }
+    .presentationDetents([.medium, .large])
+  }
+}
+
+Button("Actions", systemImage: "magnifyingglass") { showActions = true }
+  .keyboardShortcut("k", modifiers: .command)    // iPad: holding ⌘ lists the shortcuts
+  .sheet(isPresented: $showActions) { ActionsSheet(actions: actions) }
+```
+
+```kotlin
+if (showActions) {
+  ModalBottomSheet(onDismissRequest = { showActions = false }) {
+    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(16.dp),
+      placeholder = { Text("Search actions") }, singleLine = true)
+    LazyColumn {
+      items(actions.filter { it.title.contains(query, ignoreCase = true) }, key = { it.id }) { action ->
+        ListItem(
+          headlineContent = { Text(action.title) },
+          modifier = Modifier.clickable { showActions = false; action.run() },
+        )
+      }
+    }
+  }
+}
+
+// On the screen's root, for a tablet with a keyboard
+Modifier.onPreviewKeyEvent { e ->
+  if (e.type == KeyEventType.KeyDown && e.isCtrlPressed && e.key == Key.K) { showActions = true; true } else false
+}
+```
+
+```dart
+CallbackShortcuts(
+  bindings: {
+    const SingleActivator(LogicalKeyboardKey.keyK, meta: true): openActions,      // iPad
+    const SingleActivator(LogicalKeyboardKey.keyK, control: true): openActions,   // Android
+  },
+  child: Focus(autofocus: true, child: screen),
+)
+
+void openActions() => showModalBottomSheet(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (_) => ActionsList(actions: actions),   // a search field over a ListView
+);
+```
+
 ## Alert that grows out of a pill
 
 Native apps:

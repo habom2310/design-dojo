@@ -246,7 +246,7 @@ For a spacing scale that makes the 2x rule easy, how much of a screen to leave e
 3. **Put a word under every icon.** An icon alone has to be decoded; a label is read. Labels also fix the "which one is crop?" hunt.
 4. **Move rare tools behind More.** They stay one tap away, but they stop competing with the daily ones.
 5. **Group what is left by job,** with a gap or a thin divider between groups (Edit tools / Insert tools), so people pick a group first and then a tool, two small choices instead of one big one. Space the groups apart as in Proximity above.
-6. **Give experts shortcuts.** Keyboard shortcuts, a command palette (⌘K) or long-press menus let frequent users skip the choice entirely; show the shortcut in the tooltip or menu so people learn it.
+6. **Give experts shortcuts.** Keyboard shortcuts, a command palette (⌘K) or long-press menus let frequent users skip the choice entirely; show the shortcut in the tooltip or menu so people learn it. The palette itself is in `overlay-and-loading-transitions`.
 
 ```html
 <div class="toolbar" role="toolbar" aria-label="Edit photo">

@@ -47,7 +47,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 | [hover-depth-effects](skills/hover-depth-effects/SKILL.md) | Card hover, 3D tilt, fanned stacks, flip cards, glowing borders, and what replaces hover on touch | "Give these product cards a 3D tilt on hover" | [Demos](https://habom2310.github.io/design-dojo/#hover-depth-effects) |
 | [gesture-and-drag-motion](skills/gesture-and-drag-motion/SKILL.md) | Sliders, flicks, pull to refresh, drag to reorder, swipe-away cards | "Let people reorder this playlist by dragging" | [Demos](https://habom2310.github.io/design-dojo/#gesture-and-drag-motion) |
 | [text-and-number-motion](skills/text-and-number-motion/SKILL.md) | Rolling digits, label swaps, text reveals, shimmer text, clearing a field | "Animate the price when the plan toggle changes" | [Demos](https://habom2310.github.io/design-dojo/#text-and-number-motion) |
-| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Menus, tooltips, toasts, expanding cards, skeletons and spinners | "Replace this spinner with a skeleton that matches the real cards" | [Demos](https://habom2310.github.io/design-dojo/#overlay-and-loading-transitions) |
+| [overlay-and-loading-transitions](skills/overlay-and-loading-transitions/SKILL.md) | Menus, command palettes, tooltips, toasts, expanding cards, skeletons and spinners | "Replace this spinner with a skeleton that matches the real cards" | [Demos](https://habom2310.github.io/design-dojo/#overlay-and-loading-transitions) |
 
 ### Colour and type
 
@@ -62,7 +62,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 | Skill | What it's for | Try asking | |
 | --- | --- | --- | --- |
 | [layout-and-spacing](skills/layout-and-spacing/SKILL.md) | White space, a spacing scale, line length, three gap sizes, an 8px grid check | "My layout looks cheap but I can't say why, audit the spacing" | [Demos](https://habom2310.github.io/design-dojo/#layout-and-spacing) |
-| [data-tables](skills/data-tables/SKILL.md) | Alignment, row lines and heights, pinned headers and columns, missing values, long names | "This invoices table is hard to scan, clean it up" | [Demos](https://habom2310.github.io/design-dojo/#data-tables) |
+| [data-tables](skills/data-tables/SKILL.md) | Alignment, row lines and heights, pinned headers and columns, missing values, long names, status shapes | "This invoices table is hard to scan, clean it up" | [Demos](https://habom2310.github.io/design-dojo/#data-tables) |
 | [small-screen-layouts](skills/small-screen-layouts/SKILL.md) | Tables, big numbers, tap targets and bottom bars at phone width | "Make this admin table usable on a phone" | [Demos](https://habom2310.github.io/design-dojo/#small-screen-layouts) |
 | [visual-polish-details](skills/visual-polish-details/SKILL.md) | Nested corners, optical centring, frosted bars, hit areas, last words, font weights | "Make my tab bar and clock look as polished as iOS" | [Demos](https://habom2310.github.io/design-dojo/#visual-polish-details) |
 

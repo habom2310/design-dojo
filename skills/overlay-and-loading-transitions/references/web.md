@@ -92,6 +92,116 @@ Using native popovers? `[popover]` with `@starting-style` and `transition-behavi
 @starting-style { [popover]:popover-open { opacity: 0; transform: scale(0.95); } }
 ```
 
+## Command palette that teaches the shortcuts
+
+**Looks like:** you press ⌘K and a search box is there, already taking your typing, with commands listed under it and a small key cap at the end of each row. Type "pri" and only Set priority is left, highlighted. Enter runs it. Next time you remember the P.
+
+**Rule of thumb:** 150 ms in, about 100 ms out, ease-out, no overshoot. The row highlight moves instantly.
+
+```html
+<button type="button" class="btn" aria-keyshortcuts="N">New task <kbd aria-hidden="true">N</kbd></button>
+
+<dialog class="palette" aria-label="Commands">
+  <input type="text" role="combobox" aria-expanded="true" aria-controls="commands" aria-autocomplete="list"
+         aria-label="Search commands" placeholder="Type a command" autocomplete="off" spellcheck="false">
+  <ul id="commands" role="listbox" aria-label="Commands"></ul>
+  <p class="none" role="status"></p>
+</dialog>
+```
+
+```css
+.palette {
+  width: min(560px, calc(100vw - 32px)); margin: 12vh auto auto; padding: 0; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface-3); box-shadow: var(--shadow-3);
+  opacity: 0; transform: translateY(-4px) scale(0.98);
+  transition: opacity 100ms var(--ease-out), transform 100ms var(--ease-out),
+              overlay 100ms allow-discrete, display 100ms allow-discrete;
+}
+.palette[open] { opacity: 1; transform: none; transition-duration: 150ms; }
+@starting-style { .palette[open] { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.palette::backdrop { background: rgb(0 0 0 / 0.2); }
+
+.palette input { width: 100%; height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--border);
+                 background: none; color: inherit; font: inherit; font-size: 1rem; outline: none; }
+.palette ul { margin: 0; padding: 6px; list-style: none; max-height: 320px; overflow: auto; }
+.palette li { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 10px; border-radius: 8px; cursor: pointer; }
+.palette li[aria-selected="true"] { background: var(--row-hover); }        /* no transition */
+.palette .none { margin: 0 16px 12px; color: var(--ink-2); }
+
+kbd { min-width: 20px; padding: 0 5px; border: 1px solid var(--border); border-radius: 5px;
+      font: 500 0.6875rem/18px ui-monospace, monospace; text-align: center; color: var(--ink-2); }
+
+@media (hover: none) and (pointer: coarse) { kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) { .palette { transform: none !important; } }
+```
+
+```js
+const commands = [
+  { name: 'New task', key: 'n', run: newTask },
+  { name: 'Set priority', key: 'p', run: setPriority },
+  { name: 'Assign to me', key: 'i', run: assignToMe },
+];
+const palette = document.querySelector('.palette');
+const input = palette.querySelector('input'), list = palette.querySelector('ul'), none = palette.querySelector('.none');
+let shown = [], at = 0;
+
+function mark() {
+  [...list.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === at)));
+  const li = list.children[at];
+  if (li) { input.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); }
+  else input.removeAttribute('aria-activedescendant');
+}
+function draw() {
+  const q = input.value.trim().toLowerCase();
+  shown = commands.filter(c => c.name.toLowerCase().includes(q))
+    .sort((a, b) => b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q));
+  at = 0;
+  list.replaceChildren(...shown.map((c, k) => {
+    const li = document.createElement('li'), hint = document.createElement('kbd');
+    li.id = `command-${k}`; li.setAttribute('role', 'option');
+    hint.textContent = c.key.toUpperCase();
+    li.append(c.name, hint);
+    return li;
+  }));
+  none.textContent = shown.length ? '' : 'No command with that name';
+  mark();
+}
+function openPalette() { input.value = ''; draw(); palette.showModal(); input.focus(); }
+function run(c) { palette.close(); c?.run(); }                 // close() gives focus back to where it was
+
+input.addEventListener('input', draw);
+input.addEventListener('keydown', e => {
+  if (e.isComposing) return;                                   // someone is still choosing a character
+  if (e.key === 'Enter') { e.preventDefault(); if (shown[at]) run(shown[at]); }
+  if (shown.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    e.preventDefault();
+    at = (at + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length;
+    mark();
+  }
+});
+list.addEventListener('click', e => { const li = e.target.closest('li'); if (li) run(shown[[...list.children].indexOf(li)]); });
+palette.addEventListener('click', e => { if (e.target === palette) palette.close(); });   // a click outside
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    palette.open ? palette.close() : openPalette();
+    return;
+  }
+  if (palette.open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  const c = commands.find(c => c.key === e.key.toLowerCase());
+  if (c) { e.preventDefault(); c.run(); }
+});
+```
+
+- One list of commands feeds the palette, the shortcuts and the hints, so a hint can't be wrong.
+- Show ⌘ on a Mac and Ctrl elsewhere.
+- Single-letter shortcuts get in the way of people who speak to their computer, so give them a switch to turn the letters off.
+- Leave the browser's own shortcuts alone (⌘T, ⌘W, ⌘L), and keep a visible button that opens the palette.
+- With an empty search box, put recent commands first.
+- In React, `cmdk` handles the search, the arrow keys and the roles. The timing and the hints are still yours.
+
 ## Toolbar tooltips: only the first waits
 
 **Looks like:** on a toolbar (Bold, Italic, Underline, Link), the first tooltip waits a moment and fades in. Slide the pointer to the next button and its tooltip is there at once, no wait and no fade. In the cheap version every button makes you wait and watch the fade again.

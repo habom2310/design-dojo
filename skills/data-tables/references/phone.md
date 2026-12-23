@@ -218,6 +218,72 @@ Row(children: [
 ])
 ```
 
+## Status as a shape, not a coloured pill
+
+```swift
+enum Status: String {
+  case todo = "To do", doing = "In progress", done = "Done"
+  var symbol: String {
+    switch self {
+    case .todo: "circle"
+    case .doing: "circle.lefthalf.filled"
+    case .done: "checkmark.circle"
+    }
+  }
+}
+
+HStack(spacing: 12) {
+  Image(systemName: task.status.symbol)
+    .foregroundStyle(.secondary)
+    .accessibilityLabel(task.status.rawValue)
+  HStack(alignment: .bottom, spacing: 2) {
+    ForEach(1...3, id: \.self) { bar in
+      RoundedRectangle(cornerRadius: 1)
+        .frame(width: 3, height: CGFloat(2 + bar * 3))
+        .opacity(bar <= task.priority ? 1 : 0.25)
+    }
+  }
+  .foregroundStyle(.secondary)
+  .accessibilityElement()
+  .accessibilityLabel("Priority \(task.priority) of 3")
+  Text(task.title).lineLimit(1)
+}
+```
+
+```kotlin
+Row(
+  Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onOpen(task) }.padding(horizontal = 16.dp),
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = Arrangement.spacedBy(12.dp),
+) {
+  Icon(
+    painterResource(task.status.icon),           // your own three vectors, one per status
+    contentDescription = task.status.label,
+    Modifier.size(20.dp),
+    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+  Text(task.title, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+```
+
+```dart
+ListTile(
+  leading: Icon(
+    switch (task.status) {
+      Status.todo => Icons.circle_outlined,
+      Status.doing => Icons.contrast,
+      Status.done => Icons.check_circle_outline,
+    },
+    semanticLabel: task.status.label,
+    color: Theme.of(context).colorScheme.onSurfaceVariant,
+  ),
+  title: Text(task.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+  onTap: () => open(task),
+)
+```
+
+Write the word next to the shape on the detail screen and in the filter. That's where people learn what the shapes mean.
+
 ## Touch and tablet notes
 
 - **Phones held upright:** three columns is about the limit at 375 pt: a name, an amount and a status. More than that is a job for cards or a pinned name column.

@@ -1,9 +1,15 @@
-/* overlay-and-loading-transitions: expand, grow from trigger, tooltips, toasts, island, skeleton, cascade */
+/* overlay-and-loading-transitions: expand, grow from trigger, command palette, tooltips, toasts, island, skeleton, cascade */
 {
 const { $, $$, restart, reduce, icon, toast, wait } = DD;
 // One post card and its matching skeleton, shared by the three skeleton demos
 const realPost = `<div class="sk-post sk-real"><span class="av"></span><b>Rosa Delgado</b><div class="txt"><span>First swim of the year.</span><span>Colder than it looks!</span></div><span class="pic"></span></div>`;
 const ghostPost = `<div class="sk-post sk-ghost" aria-hidden="true"><span class="av"></span><i style="width:55%"></i><div class="txt"><i></i><i style="width:60%"></i></div><span class="pic"></span></div>`;
+
+// Command palette: one list feeds the rows, the shortcuts and the hints
+const mac = /mac|iphone|ipad/i.test(globalThis.navigator?.platform || '');
+const openKey = mac ? '⌘K' : 'Ctrl K';
+const commands = [['New task', 'N'], ['Set priority', 'P'], ['Assign to me', 'I'], ['Filter the list', 'F'], ['Mark as done', 'D']];
+const cpRows = ['Fix the focus ring', 'Move billing emails', 'Empty state for archives', 'Export the member list', 'Quieter calendar colours', 'Search forgets the filter'];
 
 DD.skill({
   slug: 'overlay-and-loading-transitions',
@@ -26,6 +32,39 @@ DD.skill({
   .ov-menu.center { transform-origin: center; }
   .ov-menu li button { width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 9px; cursor: pointer; font-size: 15px; min-height: 40px; }
   .ov-menu li button:hover { background: var(--surface); }
+  .ovp { position: relative; width: 100%; max-width: 520px; height: 330px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); text-align: left; font-size: 14px; }
+  .ovp button { font: inherit; font-weight: 500; }
+  .ovp kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px; font: 500 11px/18px "Geist Mono", ui-monospace, monospace; text-align: center; color: var(--ink-2); }
+  .ovp-head { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); }
+  .ovp-head button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); cursor: pointer; white-space: nowrap; transition: background-color 80ms; }
+  .ovp-head button:hover { background: var(--surface); }
+  .ovp-head .ovp-open { margin-left: auto; background: var(--surface); }
+  .ovp-head .ovp-open:hover { background: color-mix(in oklab, var(--surface), var(--ink) 6%); }
+  .ovp-list { list-style: none; margin: 0; padding: 4px 16px; color: var(--ink-2); }
+  .ovp-list li { height: 40px; line-height: 40px; border-bottom: 1px solid var(--line); }
+  .ovp-dim { position: absolute; inset: 0; background: light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4)); opacity: 0; pointer-events: none; transition: opacity 100ms; }
+  .ovp[data-open] .ovp-dim { opacity: 1; pointer-events: auto; }
+  .ovp-box { --ovp-in: 150ms; --ovp-ease: var(--ease-out); position: absolute; top: 24px; left: 50%; translate: -50% 0; width: min(380px, calc(100% - 24px)); background: var(--surface-3); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-3); outline: none;
+    opacity: 0; visibility: hidden; transform: translateY(-4px) scale(0.98); transition: opacity 100ms var(--ease-out), transform 100ms var(--ease-out), visibility 0s 100ms; }
+  .ovp[data-open] .ovp-box { opacity: 1; visibility: visible; transform: none; transition: opacity var(--ovp-in) var(--ease-out), transform var(--ovp-in) var(--ovp-ease), visibility 0s; }
+  .ovp[data-pace=slow] .ovp-box { --ovp-in: 300ms; --ovp-ease: cubic-bezier(0.34, 2.2, 0.64, 1); }
+  :root[data-view=web] .ovp[data-pace=slow]:not([data-open]) .ovp-box { transform: scale(0.8); }
+  .ovp-box input { box-sizing: border-box; width: 100%; height: 44px; padding: 0 14px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+  .ovp-box ul { list-style: none; margin: 0; padding: 6px; min-height: 192px; }
+  .ovp-box li { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 10px; border-radius: 8px; cursor: pointer; }
+  .ovp-box li[aria-selected=true] { background: color-mix(in oklab, var(--surface-3), var(--ink) 8%); }
+  .ovp-none { position: absolute; top: 58px; left: 16px; margin: 0; color: var(--ink-2); }
+  .ovp-say { font-size: 13px; color: var(--ink-2); margin: 0; min-height: 1.6em; text-align: center; }
+  :root[data-view=phone] .ovp { height: 400px; }
+  :root[data-view=phone] .ovp kbd { display: none; }
+  :root[data-view=phone] .ovp-head button { min-height: 44px; }
+  :root[data-view=phone] .ovp-box { --ovp-in: 300ms; top: auto; bottom: 0; left: 0; translate: none; width: 100%; border-width: 1px 0 0; border-radius: 16px 16px 0 0; box-shadow: 0 60px 0 var(--surface-3), var(--shadow-3); transform: translateY(100%); transition-duration: 240ms, 240ms, 0s; transition-delay: 0s, 0s, 240ms; }
+  :root[data-view=phone] .ovp[data-open] .ovp-box { transform: none; transition-duration: var(--ovp-in), var(--ovp-in), 0s; transition-delay: 0s; }
+  :root[data-view=phone] .ovp[data-pace=slow] .ovp-box { --ovp-in: 600ms; --ovp-ease: cubic-bezier(0.34, 1.4, 0.64, 1); }
+  :root[data-view=phone] .ovp-box input { height: 52px; }
+  :root[data-view=phone] .ovp-box ul { min-height: 252px; }
+  :root[data-view=phone] .ovp-box li { height: 48px; }
+  :root[data-view=phone] .ovp-none { top: 68px; }
   .ov-tools { display: flex; gap: 4px; background: var(--surface); padding: 6px; border-radius: 14px; position: relative; margin-top: 40px; }
   .ov-tools button { position: relative; width: 44px; height: 44px; border: 0; background: none; border-radius: 10px; cursor: pointer; display: grid; place-items: center; color: var(--ink); }
   :root[data-view=phone] .ov-tools { margin-top: 0; }
@@ -77,6 +116,7 @@ DD.skill({
   .cascade > li span:last-child { color: var(--ink-2); font-variant-numeric: tabular-nums; }
   @keyframes row-in { from { opacity: 0; transform: translateY(8px); } }
   @media (prefers-reduced-motion: reduce) {
+    .ovp .ovp-box, :root[data-view=phone] .ovp .ovp-box { transform: none !important; }
     .island { transition-duration: 1ms; } .island-content { filter: none; } .sk-ghost::after { display: none; } .sk-spin::before { animation-duration: 2.4s; } .load-swap > * { filter: none !important; }
     .cascade > li { animation: row-fade 150ms linear both; animation-delay: 0ms; } @keyframes row-fade { from { opacity: 0; } }
   }`,
@@ -122,6 +162,63 @@ DD.skill({
         trig.onclick = () => set(!menu.hasAttribute('data-open'));
         menu.onclick = e => { const b = e.target.closest('button'); if (b) { trig.firstChild.textContent = b.textContent + ' ▾'; set(false); } };
         $(el, '.seg-slot').replaceWith(DD.seg([['corner', 'From the trigger'], ['center', 'From the centre']], 'corner', v => menu.classList.toggle('center', v === 'center'), 'Origin'));
+      },
+    },
+    {
+      key: 'command-palette', f: 'overlays',
+      t: 'Command palette that teaches the shortcuts',
+      n: `On the web, click the demo once, press <b>${openKey}</b>, type "pri" and press Enter. Then close it and just press <b>P</b>. Switch to <b>slow and bouncy</b> and open it a few times in a row. On a phone there are no keys to learn, so the same list is an Actions sheet.`,
+      h: `<div class="stack-v"><div class="ovp" data-pace="quick"><div class="ovp-head"><button type="button" data-run="0" aria-keyshortcuts="N">New task <kbd aria-hidden="true">N</kbd></button><button type="button" data-run="3" aria-keyshortcuts="F">Filter <kbd aria-hidden="true">F</kbd></button><button type="button" class="ovp-open" aria-haspopup="dialog">Actions <kbd aria-hidden="true">${openKey}</kbd></button></div><ul class="ovp-list">${cpRows.map(t => `<li>${t}</li>`).join('')}</ul><div class="ovp-dim"></div><div class="ovp-box" role="dialog" aria-label="Commands" tabindex="-1"><input type="text" role="combobox" aria-expanded="true" aria-controls="ovp-options" aria-autocomplete="list" aria-label="Search commands" placeholder="Type a command" autocomplete="off" spellcheck="false"><ul id="ovp-options" role="listbox" aria-label="Commands"></ul><p class="ovp-none" role="status"></p></div></div><span class="seg-slot"></span><p class="ovp-say" role="status"></p></div>`,
+      i(el) {
+        const app = $(el, '.ovp'), box = $(app, '.ovp-box'), input = $(app, 'input'), list = $(box, 'ul'), none = $(app, '.ovp-none'), say = $(el, '.ovp-say');
+        const phone = DD.view === 'phone';
+        let shown = [], at = 0, back = null;
+        const isOpen = () => app.hasAttribute('data-open');
+        const mark = () => {
+          [...list.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === at)));
+          if (list.children[at]) input.setAttribute('aria-activedescendant', list.children[at].id); else input.removeAttribute('aria-activedescendant');
+        };
+        const draw = () => {
+          const q = input.value.trim().toLowerCase(), first = c => c[0].toLowerCase().startsWith(q);
+          shown = commands.filter(c => c[0].toLowerCase().includes(q)).sort((a, b) => first(b) - first(a));
+          at = 0;
+          list.innerHTML = shown.map(([t, k], i) => `<li id="ovp-${i}" role="option">${t}<kbd>${k}</kbd></li>`).join('');
+          none.textContent = shown.length ? '' : 'No command with that name';
+          mark();
+        };
+        const close = () => { if (!isOpen()) return; app.removeAttribute('data-open'); (back || $(app, '.ovp-open')).focus({ preventScroll: true }); };
+        const open = () => {
+          if (isOpen()) return;
+          back = app.contains(document.activeElement) ? document.activeElement : null;
+          input.value = ''; draw(); app.setAttribute('data-open', '');
+          (phone ? box : input).focus({ preventScroll: true });      // on a phone the keyboard waits until the field is tapped
+        };
+        const run = (c, how) => {
+          close();
+          say.textContent = `${c[0]}: done${how === 'list' && !phone ? `. Next time, just press ${c[1]}` : how === 'key' ? ', with one key' : ''}`;
+        };
+        $(app, '.ovp-open').onclick = open;
+        $(app, '.ovp-dim').onclick = close;
+        $$(app, '[data-run]').forEach(b => { b.onclick = () => run(commands[b.dataset.run], 'button'); });
+        input.addEventListener('input', draw);
+        list.addEventListener('click', e => { const li = e.target.closest('li'); if (li) run(shown[[...list.children].indexOf(li)], 'list'); });
+        list.addEventListener('pointermove', e => { const li = e.target.closest('li'); if (li && e.pointerType === 'mouse') { at = [...list.children].indexOf(li); mark(); } });
+        box.addEventListener('keydown', e => {
+          if (e.isComposing) return;
+          if (e.key === 'Escape') { e.preventDefault(); close(); }
+          else if (e.key === 'Tab') { e.preventDefault(); input.focus(); }      // nothing else to tab to in here
+          else if (e.key === 'Enter' && shown[at]) { e.preventDefault(); run(shown[at], 'list'); }
+          else if (shown.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length; mark(); }
+        });
+        if (DD.view === 'web') document.addEventListener('keydown', e => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); return isOpen() ? close() : open(); }
+          if (isOpen() || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea')) return;
+          const c = commands.find(x => x[1].toLowerCase() === e.key.toLowerCase());
+          if (c) { e.preventDefault(); run(c, 'key'); }
+        });
+        $(el, '.seg-slot').replaceWith(DD.seg([['quick', 'Quick'], ['slow', 'Slow and bouncy']], 'quick', v => { app.dataset.pace = v; }, 'Opening'));
+        draw();
+        if (!DD.view) app.setAttribute('data-open', '');      // the small preview shows it open
       },
     },
     {

@@ -1,4 +1,4 @@
-/* data-tables: alignment, hairline rows, row heights, pinned header and columns, missing values, one line per row */
+/* data-tables: alignment, hairline rows, row heights, pinned header and columns, missing values, one line per row, status shapes */
 {
 const { $, $$ } = DD;
 
@@ -32,12 +32,30 @@ const longNames = [
   ['Mei Tanaka', 412, 'Jun 18'],
 ];
 
+// Status and priority, each drawn twice: as a grey shape and as a coloured pill. The words stay for screen readers either way.
+const mark = d => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/>${d}</svg>`;
+const marks = { 'To do': mark(''), 'In progress': mark('<path d="M8 4.5a3.5 3.5 0 0 1 0 7z" fill="currentColor" stroke="none"/>'), Done: mark('<path d="M5.5 8.2l1.8 1.8 3.4-3.8"/>') };
+const hues = { 'To do': 'blue', 'In progress': 'amber', Done: 'green', High: 'red', Medium: 'orange', Bug: 'violet', Design: 'pink', Infra: 'teal' };
+const levels = ['', 'Low', 'Medium', 'High'];
+const bars = n => `<span class="dt-lv" data-n="${n}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+const pill = w => `<span class="dt-pill" data-c="${hues[w] || ''}">${w}</span>`;
+const tasks = [
+  ['Fix the focus ring in the date picker', 'In progress', 3, 'Bug', 'Sep 1'],
+  ['Move billing emails to the new sender', 'To do', 3, 'Infra', 'Sep 1'],
+  ['Empty state for archived projects', 'To do', 2, 'Design', 'Sep 2'],
+  ['Export the member list as a file', 'Done', 1, 'Infra', 'Sep 3'],
+  ['Avatars flicker while the page loads', 'In progress', 2, 'Bug', 'Sep 4'],
+  ['Quieter colours for the calendar', 'To do', 1, 'Design', 'Sep 5'],
+  ['Search forgets the last filter', 'Done', 2, 'Bug', 'Sep 5'],
+];
+const task = ([name, s, n, tag, due]) => `<tr><td title="${s}"><span class="dt-shape">${marks[s]}</span>${pill(s)}</td><td title="${levels[n]} priority"><span class="dt-shape">${bars(n)}</span>${pill(levels[n])}</td><th scope="row"><button type="button">${name}</button></th><td class="dt-web">${pill(tag)}</td><td class="dt-web">${due}</td></tr>`;
+
 DD.skill({
   slug: 'data-tables',
   name: 'Data tables',
   group: 'Type and layout',
   tagline: 'Scan down, compare, then act.',
-  blurb: 'What makes a table easy to scan: numbers on the right, one hairline between rows, a row height that suits the job, headers and names that stay put while you scroll, a dash where a value is missing, and one line per row.',
+  blurb: 'What makes a table easy to scan: numbers on the right, one hairline between rows, a row height that suits the job, headers and names that stay put while you scroll, a dash where a value is missing, one line per row, and small shapes instead of coloured pills.',
   css: `
   .dt-card { position: relative; width: 100%; max-width: 343px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; text-align: left; font-size: 14px; line-height: 1.35; }
   :root[data-view=web] .dt-card { max-width: 520px; }
@@ -97,6 +115,30 @@ DD.skill({
   .dt-long button:focus-visible { outline: 2px solid var(--focus); border-radius: 4px; }
   .dt-long[data-v=cut] button { overflow: hidden; text-overflow: ellipsis; }
   .dt-long[data-v=wrap] button { white-space: normal; }
+  .dt-tasks { --row-h: 48px; --bar: transparent; }
+  :root[data-view=web] .dt-tasks { --row-h: 32px; font-size: 13px; }
+  .dt-tasks tbody :is(th, td) { padding-inline: 0 10px; }
+  .dt-tasks tbody th { width: 100%; max-width: 0; }
+  .dt-tasks button { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 28px; }
+  .dt-tasks button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }
+  .dt-tasks tbody tr.is-open { --row: color-mix(in oklab, var(--surface-2), var(--accent) 12%); --bar: transparent; }
+  .dt-tasks td { color: var(--ink-2); }
+  .dt-bar-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .dt-bar-top button { font: inherit; font-size: 13px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: oklch(52% 0.18 32); color: white; cursor: pointer; }
+  :root[data-view=phone] .dt-bar-top button { min-height: 44px; }
+  .dt-shape { display: grid; place-items: center; width: 18px; }
+  .dt-lv { display: inline-flex; align-items: end; gap: 2px; height: 12px; }
+  .dt-lv i { width: 3px; border-radius: 1px; background: currentColor; opacity: 0.25; }
+  .dt-lv i:nth-child(1) { height: 5px; } .dt-lv i:nth-child(2) { height: 8px; } .dt-lv i:nth-child(3) { height: 11px; }
+  .dt-lv[data-n="1"] i:nth-child(1), .dt-lv[data-n="2"] i:nth-child(-n+2), .dt-lv[data-n="3"] i { opacity: 1; }
+  .dt-pill { display: inline-block; font-size: 12px; font-weight: 600; line-height: 20px; padding: 0 8px; border-radius: 999px; background: color-mix(in oklab, var(--surface-2), var(--ink) 7%); color: var(--ink-2); }
+  .dt-tasks[data-v=pill] .dt-shape { display: none; }
+  .dt-tasks[data-v=shape] td:nth-child(-n+2) .dt-pill { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .dt-tasks[data-v=shape] .dt-pill { border-radius: 6px; font-weight: 500; }
+  .dt-tasks[data-v=pill] .dt-pill[data-c=blue] { --h: 255; } .dt-tasks[data-v=pill] .dt-pill[data-c=amber] { --h: 85; } .dt-tasks[data-v=pill] .dt-pill[data-c=green] { --h: 150; }
+  .dt-tasks[data-v=pill] .dt-pill[data-c=red] { --h: 20; } .dt-tasks[data-v=pill] .dt-pill[data-c=orange] { --h: 55; } .dt-tasks[data-v=pill] .dt-pill[data-c=violet] { --h: 300; }
+  .dt-tasks[data-v=pill] .dt-pill[data-c=pink] { --h: 350; } .dt-tasks[data-v=pill] .dt-pill[data-c=teal] { --h: 195; }
+  .dt-tasks[data-v=pill] .dt-pill:not([data-c=""]) { background: light-dark(oklch(91% 0.075 var(--h)), oklch(37% 0.09 var(--h))); color: light-dark(oklch(38% 0.12 var(--h)), oklch(90% 0.08 var(--h))); }
   .dt-tip { position: absolute; z-index: 5; left: 16px; max-width: calc(100% - 32px); padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500; pointer-events: none; opacity: 0; transition: opacity 150ms var(--ease-out); }
   .dt-tip.is-on { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .dt-tip, .dt-pin tr > *::after { transition: none !important; } }
@@ -197,6 +239,30 @@ DD.skill({
           b.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
           b.addEventListener('click', () => { p.textContent = b.textContent; });
         }
+      },
+    },
+    {
+      key: 'table-status-shape', f: 'tables',
+      t: 'Status as a shape, not a coloured pill',
+      n: 'Switch to <b>coloured pills</b> and look for the main button. With <b>shapes</b> it\'s the only strong colour left, and the titles get their width back. Rest the pointer on a shape for its name, or pick a row to read it.',
+      h: `<div class="stack-v">${slot}<div class="dt-card"><div class="dt-bar-top"><span>Open tasks</span><button type="button">New task</button></div><table class="dt dt-rows dt-tasks" data-v="shape"><thead class="vh"><tr><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Task</th><th scope="col" class="dt-web">Type</th><th scope="col" class="dt-web">Due date</th></tr></thead><tbody>${tasks.map(task).join('')}</tbody></table></div>${say}</div>`,
+      i(el) {
+        const t = $(el, '.dt'), p = $(el, '.dt-say');
+        const count = () => new Set($$(t, '.dt-pill').filter(x => DD.view === 'web' || !x.closest('.dt-web')).map(x => x.dataset.c).filter(Boolean)).size;
+        const set = v => {
+          t.dataset.v = v;
+          p.textContent = v === 'pill' ? `${count() + 1} colours, all asking for attention` : '1 colour, on the button and the row you\'re on';
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg([['shape', 'Shapes'], ['pill', 'Coloured pills']], 'shape', set, 'Status'));
+        const pick = r => $$(t, 'tbody tr').forEach(x => x.classList.toggle('is-open', x === r));
+        $(t, 'tbody').addEventListener('click', e => {
+          const r = e.target.closest('tr'), [s, n] = $$(r, 'td .dt-pill');
+          pick(r);
+          p.textContent = `${s.textContent}, ${n.textContent.toLowerCase()} priority`;
+        });
+        $(el, '.dt-bar-top button').onclick = () => { p.textContent = 'That\'s the button people came for'; };
+        pick($$(t, 'tbody tr')[2]);
+        set('shape');
       },
     },
   ],

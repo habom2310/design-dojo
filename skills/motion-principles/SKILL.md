@@ -12,7 +12,7 @@ These defaults make small transitions feel designed instead of generic. Apply th
 ## Core rules
 
 1. **Ease out for anything entering or leaving the screen, ease-in-out for moves.** Ease-out starts fast, so the UI reacts the instant the user acts: a toast after "Add to cart", a menu closing, a sheet dismissed. Ease-in starts slowly, so the same 250 ms reads as lag before anything happens; keep it for physics (a falling confetti piece, the drop of an item flying into a cart), never for UI the user just triggered. Something already on screen that moves from A to B speeds up and slows down (`ease-in-out`), because it starts from rest and stops at rest. `linear` is for progress bars and loops only.
-2. **Small things move fast, and most UI stays under 300 ms.** 150–250 ms for icons, hovers, toggles, menus and selects: a select that opens in 180 ms feels faster than the same select at 400 ms. Only things that travel far (panels, sheets, cards opening into a page, text blocks) get 300–450 ms.
+2. **Small things move fast, and most UI stays under 300 ms.** 150–250 ms for icons, hovers, toggles, menus and selects: a select that opens in 180 ms feels faster than the same select at 400 ms. Only things that travel far (panels, sheets, cards opening into a page, text blocks) get 300–450 ms. A tool people work in all day goes faster still: see "Know when not to animate".
 3. **Exits are about 20% shorter than entries** (a 250 ms entry leaves in 200 ms). The user already knows what is leaving. Go as low as half for tiny things like tooltips, never longer than the entry.
 4. **Soft = opacity + small blur + a few pixels of movement.** A `blur(4px)` plus 4–8 px of travel is what separates a "crafted" transition from a plain opacity fade. Keep travel small; big slides feel cheap. Even 2 px of blur fixes a cross-fade that still feels off, such as two icons swapping where you briefly see both.
 5. **No bounce on everyday UI.** Menus, buttons, rows, settings and dialogs settle without overshoot. Keep a visible bounce for moments that mean something (a card fanning out, a success state, a like), and use the springy curve or a real spring only there.
@@ -272,6 +272,7 @@ Spring equivalent in Motion (Framer Motion): `{ type: "spring", stiffness: 300, 
 - A highlight moved by the **arrow keys** jumps straight to the next row. Someone pressing five times a second shouldn't wait for a slide.
 - Rows people touch hundreds of times a day get an **instant** colour change.
 - Once one tooltip is open, the next one shows at once.
+- In a tool people work in all day, what's left gets shorter: about **80 ms** for a button's hover, **150 ms** at most for anything that opens, and no overshoot.
 
 **Do**
 

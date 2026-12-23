@@ -118,6 +118,14 @@ picker.addEventListener('change', e => {
 });
 ```
 
+**A denser screen.** An issue tracker or a log that people work through with a mouse and the keyboard can go down to 32px rows with 13px text. Set both on the screen, so every list in it matches, and keep it away from touch:
+
+```css
+@media (pointer: fine) { .tracker .data { --row-h: 32px; font-size: 0.8125rem; } }
+```
+
+It only holds up with one line per row and no buttons inside the rows.
+
 Set the height, not top and bottom padding: the row then stays 48px whether a cell holds plain text, a badge or an avatar. Buttons inside a compact row still need their own target size; see `small-screen-layouts`, "44px for thumbs, dense for a mouse".
 
 ## Pinned header and first column
@@ -223,3 +231,46 @@ for (const type of ['pointerover', 'focusin']) {
 - The full text is still in the HTML, so screen readers read all of it. Don't cut the string itself in JS.
 - Cutting the middle (`report-final…v12.pdf`) takes two elements side by side: a first part that shrinks with an ellipsis and a last part with `flex: none`.
 - A number that doesn't fit gets a wider column or a shorter format (`small-screen-layouts`, "Big numbers stay on one line").
+
+## Status as a shape, not a coloured pill
+
+**Looks like:** a task list where each row starts with a small grey circle, empty, half full or ticked, then a tiny bar chart for priority, then the title in full. The only colour on the screen is the New task button and a light tint on the selected row.
+
+**Rule of thumb:** count the colours in the list. If it's more than the accent and one warning, turn the pills into shapes.
+
+```html
+<!-- once per page -->
+<svg hidden>
+  <symbol id="s-todo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="s-doing" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5a3.5 3.5 0 0 1 0 7z" fill="currentColor"/></symbol>
+  <symbol id="s-done" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8.2l1.8 1.8 3.4-3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<tr>
+  <td title="In progress"><svg class="shape" aria-hidden="true"><use href="#s-doing"/></svg><span class="visually-hidden">In progress</span></td>
+  <td title="High priority"><span class="bars" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span><span class="visually-hidden">High priority</span></td>
+  <th scope="row"><a class="cut" href="/tasks/52">Fix the focus ring in the date picker</a></th>
+  <td><span class="tag">Bug</span></td>
+</tr>
+```
+
+```css
+.shape { display: block; width: 16px; height: 16px; color: var(--ink-2); }
+
+.bars { display: inline-flex; align-items: end; gap: 2px; height: 12px; color: var(--ink-2); }
+.bars i { width: 3px; border-radius: 1px; background: currentColor; opacity: 0.25; }
+.bars i:nth-child(1) { height: 5px; } .bars i:nth-child(2) { height: 8px; } .bars i:nth-child(3) { height: 11px; }
+.bars[data-level="1"] i:nth-child(-n+1),
+.bars[data-level="2"] i:nth-child(-n+2),
+.bars[data-level="3"] i { opacity: 1; }
+
+.tag { padding: 1px 6px; border-radius: 6px; font-size: 0.75rem; color: var(--ink-2); background: color-mix(in oklab, var(--surface), var(--ink) 6%); }
+.data tr[aria-selected="true"] { --row: color-mix(in oklab, var(--surface), var(--accent) 10%); }
+```
+
+- `aria-selected` needs a table with `role="grid"`. In a plain table, use a ticked checkbox and a class.
+- `title` is a start. A real tooltip also opens on keyboard focus (`overlay-and-loading-transitions`).
+- Give the hidden columns real headers ("Status", "Priority"), so a screen reader names them.
+- The grey still needs 3:1 contrast against the row, hovered and selected too.
+- One exception earns colour: put the danger colour on the late date itself, not on the whole row.
+- A banner or a form message isn't a list. There the state keeps its tint, icon and word (`color-and-palettes`, "Semantic colours with a shape too").

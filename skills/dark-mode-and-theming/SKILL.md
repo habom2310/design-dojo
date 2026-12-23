@@ -23,6 +23,7 @@ Palettes, greys and accents come from `color-and-palettes`. This skill is about 
 
 - Set up three surfaces: page, card, pop-up.
 - Use thin light borders at 8 to 12% white.
+- Show hover by moving a row one step lighter. It needs no shadow.
 
 **Don't**
 
