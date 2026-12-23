@@ -242,7 +242,7 @@ Four roles cover almost any screen:
 
 - On a coloured background, a black shadow looks like **dirt**.
 - Use the background's hue, darker and a little stronger, at low opacity.
-- **Two shadow sizes** are enough: resting on the page, and floating above it.
+- **Two shadow sizes** are enough: resting on the page, and floating above it. On a screen full of cards, drop the resting one (see `dashboard-screens`).
 
 **Do**
 

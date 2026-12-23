@@ -272,7 +272,7 @@ Keep the scrim colour as a darker version of the image's own tone (not pure blac
 
 With relative colour syntax you can derive it from any background token: `oklch(from var(--section-bg) calc(l - 0.25) calc(c + 0.02) h / 0.3)`. On white or very light grey, a neutral shadow is fine.
 
-**Two shadow tokens are enough.** A small one for anything resting on the page (cards, list groups, inputs) and a large one for anything floating over it (menus, popovers, toasts, a dragged row). A third, in-between shadow is usually a guess, and a page with five different shadows reads as noisy rather than deep.
+**Two shadow tokens are enough.** A small one for anything resting on the page (cards, list groups, inputs) and a large one for anything floating over it (menus, popovers, toasts, a dragged row). A third, in-between shadow is usually a guess, and a page with five different shadows reads as noisy rather than deep. On a dense screen like a dashboard, even the resting one adds up: use a hairline border there and keep the large shadow for what floats (`dashboard-screens`, under "Shadow only on what floats").
 
 ```css
 :root {

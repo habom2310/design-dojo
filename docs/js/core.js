@@ -28,6 +28,7 @@ window.DD = (() => {
     { id: 'gestures', layer: 'Components', name: 'Gestures', line: 'Swipe, pull, reorder and throw.' },
     { id: 'numbers', layer: 'Components', name: 'Moving text', line: 'Rolling prices and words that change.' },
     { id: 'loading', layer: 'Components', name: 'Loading', line: 'Skeletons, shimmer and lists arriving.' },
+    { id: 'dashboards', layer: 'Components', name: 'Dashboards', line: 'Key figures, charts and which one leads.' },
     { id: 'pages', layer: 'Components', name: 'Pages', line: 'Heroes, share previews and final checks.' },
   ];
 

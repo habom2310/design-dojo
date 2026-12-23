@@ -1,11 +1,11 @@
 {
   "name": "design-dojo",
-  "version": "0.12.0",
-  "description": "UI design skills for Claude across web, mobile and tablet apps: crafted transitions, micro-interactions, touch gestures, colour, dark mode, typography, layout and white space, data tables, visual polish, UX laws, form fields, landing page heroes and pre-launch rules, as copy-paste recipes for CSS/JS, SwiftUI, Jetpack Compose and Flutter.",
+  "version": "0.13.0",
+  "description": "UI design skills for Claude across web, mobile and tablet apps: crafted transitions, micro-interactions, touch gestures, colour, dark mode, typography, layout and white space, data tables, dashboards, visual polish, UX laws, form fields, landing page heroes and pre-launch rules, as copy-paste recipes for CSS/JS, SwiftUI, Jetpack Compose and Flutter.",
   "author": {
     "name": "habom2310"
   },
   "repository": "https://github.com/habom2310/design-dojo",
   "license": "MIT",
-  "keywords": ["web-design", "mobile-design", "app-design", "tablet", "ui", "ux", "css", "animation", "motion", "micro-interactions", "gestures", "ios", "android", "swiftui", "jetpack-compose", "flutter", "oklch", "dark-mode", "typography", "type-scale", "layout", "spacing", "white-space", "data-table", "fonts", "design-system", "forms", "landing-page", "hero-section", "accessibility"]
+  "keywords": ["web-design", "mobile-design", "app-design", "tablet", "ui", "ux", "css", "animation", "motion", "micro-interactions", "gestures", "ios", "android", "swiftui", "jetpack-compose", "flutter", "oklch", "dark-mode", "typography", "type-scale", "layout", "spacing", "white-space", "data-table", "dashboard", "fonts", "design-system", "forms", "landing-page", "hero-section", "accessibility"]
 }

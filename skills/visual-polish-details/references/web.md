@@ -11,7 +11,7 @@ When a rounded box sits inside another, the inner radius should be the outer rad
 .outer > .inner { border-radius: max(0px, calc(var(--r-outer) - var(--pad))); } /* 16px */
 ```
 
-Worked example: a 36px card with 12px of padding holds an inner panel with a 24px radius (36 − 12 = 24). Keep going for each level of nesting, and stop at 0 when the padding is bigger than the radius. Working from the inside out gives the same rule the other way round: outer = inner + padding, so an 8px button with 16px of padding around it sits in a 24px card.
+Worked example: a 36px card with 12px of padding holds an inner panel with a 24px radius (36 − 12 = 24). Keep going for each level of nesting, and stop at 0 when the padding is bigger than the radius. Working from the inside out gives the same rule the other way round: outer = inner + padding, so an 8px button with 16px of padding around it sits in a 24px card. For boxes side by side rather than nested, pick the radius by size (`dashboard-screens`, under "Shadow only on what floats").
 
 Applies to: buttons inside pill inputs, images inside cards, segmented controls, nested panels, app icons inside tiles.
 
