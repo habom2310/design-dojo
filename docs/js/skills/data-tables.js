@@ -119,7 +119,7 @@ DD.skill({
   :root[data-view=web] .dt-tasks { --row-h: 32px; font-size: 13px; }
   .dt-tasks tbody :is(th, td) { padding-inline: 0 10px; }
   .dt-tasks tbody th { width: 100%; max-width: 0; }
-  .dt-tasks button { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 28px; }
+  .dt-tasks button { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 28px; }
   .dt-tasks button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }
   .dt-tasks tbody tr.is-open { --row: color-mix(in oklab, var(--surface-2), var(--accent) 12%); --bar: transparent; }
   .dt-tasks td { color: var(--ink-2); }
