@@ -14,7 +14,7 @@ Check at 375px wide in the browser's device mode with touch on (that also switch
 
 ## Table to cards on a phone
 
-**Looks like:** an orders table with six columns. On a laptop it's a normal table. On a phone every order is a card: the order name and a status badge on the first line, then "Customer", "Due" and "Total" each on a line of their own with the value on the right.
+**Looks like:** an orders table with six columns. On a laptop it's a normal table. On a phone every order is a card: the order name and a status badge on the first line, then "Customer", "Due" and "Total" each on a line of their own with the value on the right, and two buttons of the same width at the foot.
 
 **Rule of thumb:** switch at about 640px. Keep one table in the HTML and restyle it, so there's no second copy to keep in sync. `data-label` carries the column name onto the card.
 
@@ -25,7 +25,7 @@ Check at 375px wide in the browser's device mode with touch on (that also switch
       <tr role="row">
         <th role="columnheader">Order</th><th role="columnheader">Status</th>
         <th role="columnheader">Customer</th><th role="columnheader">Due</th>
-        <th role="columnheader">Total</th>
+        <th role="columnheader">Total</th><th role="columnheader">Actions</th>
       </tr>
     </thead>
     <tbody role="rowgroup">
@@ -35,6 +35,10 @@ Check at 375px wide in the browser's device mode with touch on (that also switch
         <td role="cell" data-label="Customer">Mina Park</td>
         <td role="cell" data-label="Due">12 May</td>
         <td role="cell" data-label="Total" class="num">$1,280</td>
+        <td role="cell" class="actions">
+          <button class="row-action">Invoice</button>
+          <button class="row-action main">Ship</button>
+        </td>
       </tr>
     </tbody>
   </table>
@@ -63,14 +67,30 @@ Check at 375px wide in the browser's device mode with touch on (that also switch
   }
   .to-cards td[data-label]::before { content: attr(data-label); color: var(--ink-2); }
   .to-cards .lead a::after { content: ""; position: absolute; inset: 0; }  /* whole card taps */
+  .to-cards .actions {                              /* two equal halves, above that link */
+    grid-column: 1 / -1; position: relative; z-index: 1;
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 8px;
+  }
 }
 ```
 
 - The `role` attributes look redundant, but some browsers stop treating a table as a table once its `display` changes, and screen readers then lose the headers. The roles keep them.
-- If a row has its own buttons, give them `position: relative; z-index: 1` so they sit above the link that covers the card.
+- `z-index: 1` keeps the buttons above the link that covers the card. Their height comes from "44px for thumbs, dense for a mouse" below. With more than two actions, keep the two people use daily and put the rest on the detail page.
 - Say a late date in words ("Late", "Due yesterday") as well as red.
 
-When comparing is the point (prices per plan, monthly figures), keep the table, pin the first column and let the rest scroll. The code is in `data-tables`, under "Pinned header and first column".
+When comparing is the point (prices per plan, monthly figures), keep the table and choose one of two ways to make it fit:
+
+- **Key columns only.** Mark the two or three columns that answer the question, and hide the others below 640px. Best when people look something up and open the row for the rest.
+- **Pin and scroll.** Every column stays and the first one is pinned. Best when all the columns matter. The code is in `data-tables`, under "Pinned header and first column".
+
+```css
+/* <table class="key-only">, with data-key on the th and td cells that stay */
+@container (max-width: 640px) {
+  .key-only :is(th, td):not([data-key]) { display: none; }
+}
+```
+
+`display: none` also hides those cells from screen readers, so everything hidden has to be on the detail page, one tap away.
 
 ## Big numbers stay on one line
 
@@ -160,3 +180,103 @@ new ResizeObserver(() => {
 ```
 
 Then use `--bar-total` plus 16px for both paddings; it already includes the safe area.
+
+## Select a few, act once
+
+**Looks like:** a list of expense claims with a checkbox on each card. Tick one and a bar slides up from the bottom: an x, "1 selected" and a button that says Approve 1. Tick another and both numbers change. After the press the same bar says "2 approved" with Undo. On a wide screen the bar covers the list's header instead, so the rows don't move.
+
+**Rule of thumb:** one bar, one main action, and the number on the button.
+
+```html
+<section class="picker">
+  <header class="picker-head"><h2>Expense claims</h2></header>
+  <ul class="picker-list">
+    <li>
+      <label class="pick">
+        <input type="checkbox" value="118">
+        <span class="pick-name">Train to Leeds</span>
+        <span class="pick-amount">$86</span>
+      </label>
+    </li>
+  </ul>
+  <div class="pick-bar" role="group" aria-label="Selected claims">
+    <button type="button" class="clear" aria-label="Clear selection">&times;</button>
+    <span class="count"></span>
+    <button type="button" class="act"></button>
+  </div>
+  <p class="visually-hidden" role="status"></p>
+</section>
+```
+
+```css
+.picker { position: relative; }
+.picker-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pick {                                             /* the label makes the whole card the target */
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+}
+.pick:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pick input { width: 20px; height: 20px; accent-color: var(--accent); }
+.pick-name { flex: 1; }
+.pick-amount, .pick-bar { font-variant-numeric: tabular-nums; }
+
+.pick-bar {
+  position: fixed; inset: auto 0 0 0; z-index: 2;
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--line);
+  translate: 0 100%; visibility: hidden;            /* off screen and out of the Tab order */
+  transition: translate 300ms var(--ease-out), visibility 0s 300ms;
+}
+.pick-bar.is-on { translate: 0 0; visibility: visible; transition-delay: 0s; }
+.pick-bar .count { flex: 1; }
+.pick-bar button { min-width: 44px; min-height: 44px; }
+
+@media (max-width: 639.98px) {
+  html:has(.pick-bar.is-on) .tab-bar { visibility: hidden; }    /* replace the tab bar, don't stack */
+  html:has(.pick-bar.is-on) { scroll-padding-bottom: calc(60px + env(safe-area-inset-bottom) + 16px); }
+  .picker:has(.pick-bar.is-on) .picker-list { padding-bottom: calc(60px + env(safe-area-inset-bottom) + 16px); }
+}
+@media (min-width: 640px) {                         /* wide: cover the header above the rows */
+  .picker { overflow: clip; }
+  .picker-head { min-height: 60px; }
+  .pick-bar {
+    position: absolute; inset: 0 0 auto 0; padding: 8px 16px;
+    border-top: 0; border-bottom: 1px solid var(--line); translate: 0 -100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .pick-bar { transition: none; } }
+```
+
+```js
+const picker = document.querySelector('.picker');
+const bar = picker.querySelector('.pick-bar');
+const say = picker.querySelector('[role=status]');
+const picked = () => [...picker.querySelectorAll('.pick input:checked')];
+
+function update() {
+  const n = picked().length;
+  bar.classList.toggle('is-on', n > 0);
+  if (!n) return;                                   // keep the old text while the bar slides away
+  bar.querySelector('.count').textContent = `${n} selected`;
+  bar.querySelector('.act').textContent = `Approve ${n}`;
+}
+
+picker.addEventListener('change', e => {
+  update();
+  say.textContent = `${picked().length} selected`;
+  if (e.target.checked) e.target.closest('.pick').scrollIntoView({ block: 'nearest' });  // clear of the bar
+});
+
+bar.querySelector('.clear').addEventListener('click', () => {
+  picked().forEach(box => { box.checked = false; });
+  update();
+  say.textContent = 'Selection cleared';
+  picker.querySelector('.pick input')?.focus();     // the x is gone, so focus needs a new home
+});
+```
+
+- After the action, keep the bar up with the result and Undo ("2 approved"), and clear the ticks underneath. Let it go when the next card is ticked or the x is pressed.
+- `scrollIntoView` stops above the bar because of `scroll-padding-bottom`. That only works in the box that scrolls: if the list scrolls by itself, put the padding there and not on `html`.
+- When some of the picked rows can't take the action, say so in the bar ("2 of 3 can be approved") instead of failing afterwards.
+- With a pointer, let Shift-click pick the rows in between, and give long lists a "Select all" checkbox in the header.

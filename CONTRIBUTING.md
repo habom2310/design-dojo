@@ -99,7 +99,7 @@ Group by what a developer would be doing when they need it, not by where it came
 | White space, spacing scale, screen margins, line length, page and screen layouts, two-pane tablet layouts | `layout-and-spacing` |
 | Tables and data grids: alignment, row lines and heights, pinned headers and columns, missing values, cut-off text, status and priority in rows | `data-tables` |
 | Dashboards, admin home and report screens as a whole: which figure leads, KPI cards, plain charts, flat cards | `dashboard-screens` |
-| Making a laptop screen work at phone width: tables that become cards, KPI numbers, density by pointer type, bottom bars | `small-screen-layouts` |
+| Making a laptop screen work at phone width: tables that become cards, KPI numbers, density by pointer type, bottom bars, picking several rows | `small-screen-layouts` |
 | Something new (page transitions, scroll effects, a full component…) | a **new skill** |
 
 Create a new skill when the topic would add more than ~3 techniques to an existing skill that don't share its trigger, or when an existing `SKILL.md` would pass ~500 lines.

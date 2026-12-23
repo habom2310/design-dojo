@@ -1,6 +1,6 @@
 ---
 name: small-screen-layouts
-description: Responsive fixes for app and dashboard screens that look right on a laptop and break on a 375px phone, on web and in iOS, Android and Flutter apps - wide data tables that become cards under 640px, big KPI numbers that stay on one line (about 30px, tabular digits), 44px touch targets for fingers only (pointer coarse) while the mouse layout stays dense, and a fixed bottom bar, tab bar or sticky action bar with safe area padding that never covers the last row. Use when making a desktop layout, admin panel, table, dashboard or checkout work on mobile, or reviewing one at phone width. Not for white space and gap sizes (see layout-and-spacing), text field size and keyboards (see form-input-fields), hit areas around small icons (see visual-polish-details), finding sideways scroll (see launch-checklist) or how a full-size table looks (see data-tables).
+description: Responsive fixes for app and dashboard screens that look right on a laptop and break on a 375px phone, on web and in iOS, Android and Flutter apps - wide tables that become cards under 640px or keep only the key columns, multi-select with a selection bar ("2 selected", bulk actions), big KPI numbers that stay on one line (about 30px, tabular digits), 44px touch targets for fingers only (pointer coarse), and a fixed bottom bar or tab bar with safe area padding that never covers the last row. Use when making a desktop layout, admin panel, table, dashboard or checkout work on mobile, or reviewing one at phone width. Not for white space and gap sizes (see layout-and-spacing), text field size and keyboards (see form-input-fields), hit areas around small icons (see visual-polish-details), finding sideways scroll (see launch-checklist) or how a full-size table looks (see data-tables).
 ---
 
 # Small-screen layouts
@@ -18,18 +18,19 @@ A screen built on a laptop rarely fails on a phone all at once. It fails in the 
 - Below about **640px**, each row works better as a card: name and status on top, then one label and value per line.
 - What gets cut off is whatever sits on the right, and that's often the **status or the amount**.
 - Each value loses its column header, so it needs its **own label** on the card.
-- If people compare numbers down a column, keep the table: pin the first column and let the rest scroll (see `data-tables`).
+- Row buttons move to the **foot of the card**: side by side, the same width, with words on them.
+- If people compare numbers down a column, keep the table. Show only the **two or three key columns** and put the rest in the detail, or pin the first column and scroll (see `data-tables`).
 
 **Do**
 
 - Lead the card with what identifies the row and what state it's in.
 - Drop or tuck away the columns nobody needs on the move.
-- Make the whole card open the detail.
+- Make the rest of the card open the detail.
 
 **Don't**
 
 - Shrink the text until six columns fit.
-- Leave a sideways swipe as the only way to reach the status.
+- Leave a sideways swipe as the only way to reach the status or the buttons.
 
 **Web:** one table in the HTML, restyled with a media or container query, so nothing is written twice.
 
@@ -107,3 +108,29 @@ A screen built on a laptop rarely fails on a phone all at once. It fails in the 
 **Web:** `position: sticky; bottom: 0` at the end of the page keeps its own space. With `fixed`, add the padding yourself.
 
 **Phone:** hand the bar to the system (`safeAreaInset`, `Scaffold`) and the list gets its room for free.
+
+## Select a few, act once
+
+> Approving twelve requests one by one is twelve rounds of the same tap.
+
+**Key insights**
+
+- Tick one row and a bar comes up from the bottom, near the thumb, with the **count** and one main action.
+- The button repeats the number: **Approve 2**. It's the last check before several things change at once.
+- A picked card shows it **twice**, with an outline and a tick. Colour alone is easy to miss in sunlight.
+- The bar takes the tab bar's place instead of stacking on top of it, and follows the same rules as any bottom bar: clear of the home indicator, with room below the list.
+
+**Do**
+
+- Make the whole card the target while people are picking.
+- Give a way out next to the count: an x that clears everything.
+- Offer Undo in the same bar afterwards. Ask first only when it can't be undone.
+
+**Don't**
+
+- Keep an empty bar or a greyed-out button on screen when nothing is picked.
+- Let the bar slide over the card that was just tapped. Scroll that card clear of it.
+
+**Web:** on a wide screen the count and the action take over the header above the rows, close to the checkboxes. Below 640px they move to the bottom.
+
+**Phone:** use the system's select mode where there is one (`List(selection:)` with an Edit button) and let the bar replace the tab bar until it ends.
