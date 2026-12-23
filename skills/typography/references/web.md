@@ -212,4 +212,4 @@ Accessibility: whatever the mood, check that small sizes (13 and 11px) stay read
 td.amount { text-align: right; }
 ```
 
-Numbers that roll or count up use the same setting; the animation itself is in `text-and-number-motion`.
+Numbers that roll or count up use the same setting; the animation itself is in `text-and-number-motion`. Headers, rows and the rest of the table are in `data-tables`.

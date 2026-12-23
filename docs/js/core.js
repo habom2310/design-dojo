@@ -24,6 +24,7 @@ window.DD = (() => {
     { id: 'inputs', layer: 'Components', name: 'Inputs', line: 'Fields, labels, errors and keyboards.' },
     { id: 'overlays', layer: 'Components', name: 'Overlays', line: 'Menus, sheets, tooltips and toasts.' },
     { id: 'cards', layer: 'Components', name: 'Cards', line: 'Lift, tilt, flip and fan out.' },
+    { id: 'tables', layer: 'Components', name: 'Tables', line: 'Columns, rows, headers and empty cells.' },
     { id: 'gestures', layer: 'Components', name: 'Gestures', line: 'Swipe, pull, reorder and throw.' },
     { id: 'numbers', layer: 'Components', name: 'Moving text', line: 'Rolling prices and words that change.' },
     { id: 'loading', layer: 'Components', name: 'Loading', line: 'Skeletons, shimmer and lists arriving.' },

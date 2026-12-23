@@ -70,16 +70,7 @@ Check at 375px wide in the browser's device mode with touch on (that also switch
 - If a row has its own buttons, give them `position: relative; z-index: 1` so they sit above the link that covers the card.
 - Say a late date in words ("Late", "Due yesterday") as well as red.
 
-When comparing is the point (prices per plan, monthly figures), keep the table and pin the first column:
-
-```css
-.table-scroll { overflow-x: auto; }
-.table-scroll :is(th, td):first-child {
-  position: sticky; inset-inline-start: 0; background: var(--surface);
-}
-```
-
-Make that box reachable by keyboard: `<div class="table-scroll" tabindex="0" role="region" aria-label="Monthly figures">`.
+When comparing is the point (prices per plan, monthly figures), keep the table, pin the first column and let the rest scroll. The code is in `data-tables`, under "Pinned header and first column".
 
 ## Big numbers stay on one line
 

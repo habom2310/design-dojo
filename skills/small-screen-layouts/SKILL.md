@@ -1,6 +1,6 @@
 ---
 name: small-screen-layouts
-description: Responsive fixes for app and dashboard screens that look right on a laptop and break on a 375px phone, on web and in iOS, Android and Flutter apps - wide data tables that become cards under 640px, big KPI numbers that stay on one line (about 30px, tabular digits), 44px touch targets for fingers only (pointer coarse) while the mouse layout stays dense, and a fixed bottom bar, tab bar or sticky action bar with safe area padding that never covers the last row. Use when making a desktop layout, admin panel, table, dashboard or checkout work on mobile, or reviewing one at phone width. Not for white space and gap sizes (see layout-and-spacing), text field size and keyboards (see form-input-fields), hit areas around small icons (see visual-polish-details) or finding sideways scroll (see launch-checklist).
+description: Responsive fixes for app and dashboard screens that look right on a laptop and break on a 375px phone, on web and in iOS, Android and Flutter apps - wide data tables that become cards under 640px, big KPI numbers that stay on one line (about 30px, tabular digits), 44px touch targets for fingers only (pointer coarse) while the mouse layout stays dense, and a fixed bottom bar, tab bar or sticky action bar with safe area padding that never covers the last row. Use when making a desktop layout, admin panel, table, dashboard or checkout work on mobile, or reviewing one at phone width. Not for white space and gap sizes (see layout-and-spacing), text field size and keyboards (see form-input-fields), hit areas around small icons (see visual-polish-details), finding sideways scroll (see launch-checklist) or how a full-size table looks (see data-tables).
 ---
 
 # Small-screen layouts
@@ -18,7 +18,7 @@ A screen built on a laptop rarely fails on a phone all at once. It fails in the 
 - Below about **640px**, each row works better as a card: name and status on top, then one label and value per line.
 - What gets cut off is whatever sits on the right, and that's often the **status or the amount**.
 - Each value loses its column header, so it needs its **own label** on the card.
-- If people compare numbers down a column, keep the table: pin the first column and let the rest scroll.
+- If people compare numbers down a column, keep the table: pin the first column and let the rest scroll (see `data-tables`).
 
 **Do**
 

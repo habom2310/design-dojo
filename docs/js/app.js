@@ -8,7 +8,7 @@
   const ORDER = [
     'motion-principles', 'icon-and-button-feedback', 'hover-depth-effects', 'gesture-and-drag-motion',
     'text-and-number-motion', 'overlay-and-loading-transitions', 'color-and-palettes', 'dark-mode-and-theming',
-    'typography', 'layout-and-spacing', 'small-screen-layouts', 'visual-polish-details', 'form-input-fields', 'ux-laws',
+    'typography', 'layout-and-spacing', 'data-tables', 'small-screen-layouts', 'visual-polish-details', 'form-input-fields', 'ux-laws',
     'landing-page-sections', 'launch-checklist',
   ];
   const at = s => { const i = ORDER.indexOf(s.slug); return i < 0 ? 99 : i; };
@@ -47,6 +47,7 @@
     inputs: pic('<path d="M20 18h26"/><rect class="hot" x="16" y="26" width="88" height="28" rx="8"/><path d="M28 34v12M36 40h30"/>'),
     overlays: pic('<rect x="16" y="12" width="40" height="16" rx="8"/><rect class="hot" x="16" y="34" width="62" height="30" rx="8"/><path d="M26 44h34M26 54h24"/>'),
     cards: pic('<rect x="28" y="20" width="40" height="42" rx="8" transform="rotate(-10 48 41)"/><rect class="hot" x="48" y="14" width="40" height="42" rx="8" transform="rotate(8 68 35)"/>'),
+    tables: pic('<path d="M16 14h88M16 28h88M16 58h88"/><path d="M20 21h22M20 36h34M20 50h26M90 21h10M84 36h16"/><rect class="hotfill" x="76" y="47" width="24" height="6" rx="3"/>'),
     gestures: pic('<rect x="22" y="14" width="44" height="44" rx="10"/><path class="hot" d="M76 36h28M94 26l10 10-10 10"/>'),
     numbers: pic('<rect x="20" y="16" width="24" height="40" rx="6"/><rect x="48" y="16" width="24" height="40" rx="6"/><rect class="hot" x="76" y="16" width="24" height="40" rx="6"/><path d="M29 30l4-3v18M55 45h10l-9-10a5 5 0 1 1 9-4"/><path class="hot" d="M88 45V27M82 33l6-6 6 6"/>'),
     loading: pic('<circle cx="28" cy="24" r="9"/><path d="M46 20h40M46 29h24"/><rect x="18" y="42" width="84" height="18" rx="6"/><path class="hot" d="M58 64L74 38"/>'),
