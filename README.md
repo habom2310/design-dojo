@@ -71,7 +71,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 | Skill | What it's for | Try asking | |
 | --- | --- | --- | --- |
 | [ux-laws](skills/ux-laws/SKILL.md) | Eight named laws as screen rules, from choice overload to Hick's law | "My editor toolbar has too many icons, clean it up" | [Demos](https://habom2310.github.io/design-dojo/#ux-laws) |
-| [form-input-fields](skills/form-input-fields/SKILL.md) | Labels, size, focus, borders, error timing and the right keyboard for a text field | "Why does my page zoom when I tap the email field on iPhone?" | [Demos](https://habom2310.github.io/design-dojo/#form-input-fields) |
+| [form-input-fields](skills/form-input-fields/SKILL.md) | Labels, size, focus, borders, error timing and the right keyboard for a text field, and a search box people can find | "Why does my page zoom when I tap the email field on iPhone?" | [Demos](https://habom2310.github.io/design-dojo/#form-input-fields) |
 | [dashboard-screens](skills/dashboard-screens/SKILL.md) | One leading figure, plain charts, flat cards and no icon tiles, for a dashboard that looks generated | "This dashboard looks AI-made, unslop it" | [Demos](https://habom2310.github.io/design-dojo/#dashboard-screens) |
 | [billing-screens](skills/billing-screens/SKILL.md) | The next charge first, card warnings, invoice rows, plan changes without surprises, plain cancelling | "Clean up our billing page, people can't find what they'll pay" | [Demos](https://habom2310.github.io/design-dojo/#billing-screens) |
 | [landing-page-sections](skills/landing-page-sections/SKILL.md) | Headlines, proof, feature cards and heroes that don't look generated | "Unslop this hero section" | [Demos](https://habom2310.github.io/design-dojo/#landing-page-sections) |

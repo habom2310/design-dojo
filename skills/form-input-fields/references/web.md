@@ -4,7 +4,7 @@ HTML, CSS and JS for each pattern in [SKILL.md](../SKILL.md), under the same hea
 
 ## Shared setup
 
-The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it: a label that stays, a size that fits fingers and stops zoom, a focus ring you can't miss, a border you can see, errors at the right moment, and the right keyboard. Colours use the tokens from `color-and-palettes`; there's no motion here beyond the ring appearing.
+The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it: a label that stays, a size that fits fingers and stops zoom, a focus ring you can't miss, a border you can see, errors at the right moment, and the right keyboard. The search box has four patterns of its own at the end. Colours use the tokens from `color-and-palettes`; there's no motion here beyond the ring appearing.
 
 One field with all six rules:
 
@@ -158,3 +158,201 @@ In React this is `onBlur={validate}` plus `aria-describedby="email-error"`. On s
 | Password | `type="password" autocomplete="current-password"` (sign-in) or `new-password` (sign-up) | password manager fills or suggests a strong one |
 
 Also turn off what gets in the way: `autocapitalize="none"` and `spellcheck="false"` on emails, usernames and codes. Prefilling from what you already know is the next step; see `ux-laws` (Parkinson's law).
+
+## Make search look like search
+
+**Looks like:** a page with "Search" and "Email" in two identical boxes, and you have to read both. Then the search box turns into a pill with a magnifier at its left end and the hint "Search invoices, people, files", and there's nothing left to read.
+
+**Rule of thumb:** pill for search, 8px corners for everything else. Same height and border as the other fields, so it still belongs to the set.
+
+```html
+<div class="search" role="search">
+  <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>
+  </svg>
+  <input type="search" aria-label="Search invoices, people and files" aria-keyshortcuts="Meta+K Control+K /"
+         placeholder="Invoices, people, files" enterkeyhint="search"
+         autocomplete="off" autocapitalize="none" spellcheck="false">
+  <kbd aria-hidden="true">⌘K</kbd>
+  <button type="button" class="search-clear" aria-label="Clear search">×</button>
+</div>
+```
+
+```css
+.search { position: relative; }
+.search input {
+  width: 100%; height: 44px; padding: 0 72px 0 44px;        /* room for the icon, and for the hint or × */
+  border: 1px solid var(--field-border); border-radius: 999px;
+  font-size: max(16px, 1rem); text-overflow: ellipsis;
+  appearance: none;
+}
+.search input::placeholder { color: var(--ink-2); opacity: 1; }    /* it carries meaning here: 4.5:1 */
+.search input::-webkit-search-cancel-button { display: none; }     /* we bring our own × */
+.search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.search-icon { position: absolute; left: 14px; top: 12px; pointer-events: none; }
+.search kbd  { position: absolute; right: 12px; top: 11px; pointer-events: none; }
+.search-clear { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0; background: none; }
+
+/* the key hint while it's empty, the × once there's text */
+.search input:not(:placeholder-shown) ~ kbd,
+.search input:placeholder-shown ~ .search-clear { display: none; }
+@media (hover: none) and (pointer: coarse) { .search kbd { display: none; } }
+```
+
+In a right-to-left language the magnifier moves to the right end: use `inset-inline-start` and `padding-inline` if you support one.
+
+## Search from any page with one key
+
+**Looks like:** you're reading a client's page, press ⌘K, and the cursor is in the search box at the top. The same key does the same thing on every page, and the hint in the box is how you found out.
+
+**Rule of thumb:** the listener and the box live in the app's frame, not in a page. ⌘K works anywhere; / only when nobody is typing.
+
+```js
+const search = document.querySelector('.search input');
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+document.querySelector('.search kbd').textContent = isMac ? '⌘K' : 'Ctrl K';
+let cameFrom = null;
+
+function openSearch() {
+  if (document.activeElement !== search) cameFrom = document.activeElement;
+  search.focus();
+  search.select();                                   // typing replaces the last search
+}
+function leaveSearch() {
+  if (cameFrom?.isConnected && cameFrom !== document.body) cameFrom.focus(); else search.blur();
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();                                // or the / ends up in the box
+  openSearch();
+});
+```
+
+- Compare `e.key`, not the key's position: / needs Shift on many keyboards.
+- A one-character shortcut can fire by accident for people who speak to their computer. Offer a switch that turns / off and leaves ⌘K.
+- If ⌘K opens a command palette (`overlay-and-loading-transitions`), add records to the palette's results and let / go to the box.
+
+## Results while you type
+
+**Looks like:** you type "inv" and, a blink after the v, a list hangs under the box: Invoice 2071 with its client and amount, Invoice 2064, a file called Inventory. "Inv" is marked in each. The first row is highlighted, so Enter opens it.
+
+**Rule of thumb:** 180 ms after the last key. With data already in the page, skip the wait and draw at once.
+
+```html
+<!-- on the input: -->
+<input type="search" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" …>
+<!-- under the box: -->
+<ul id="results" role="listbox" aria-label="Results" hidden></ul>
+<p class="search-status" role="status"></p>
+```
+
+```js
+const list = document.querySelector('#results'), status = document.querySelector('.search-status');
+let rows = [], at = 0, timer, request;
+
+search.addEventListener('input', () => {
+  clearTimeout(timer);
+  request?.abort();                                          // a late answer can't replace a newer one
+  const q = search.value.trim();
+  if (!q) return closeResults();
+  timer = setTimeout(() => run(q), 180);
+});
+
+async function run(q) {
+  request = new AbortController();
+  try {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: request.signal });
+    if (!res.ok) throw new Error(res.status);
+    show(await res.json(), q);                               // [{ title, detail, url }], best match first
+  } catch (e) {
+    if (e.name !== 'AbortError') { closeResults(); status.textContent = "Search isn't answering. Try again."; }
+  }
+}
+
+function show(found, q) {
+  rows = found; at = 0;
+  list.replaceChildren(...found.map((r, i) => {
+    const li = document.createElement('li'), title = document.createElement('b'), detail = document.createElement('small');
+    li.id = `result-${i}`; li.setAttribute('role', 'option');
+    title.append(...marked(r.title, q)); detail.append(...marked(r.detail, q));
+    li.append(title, detail);
+    return li;
+  }));
+  list.hidden = !found.length;
+  search.setAttribute('aria-expanded', String(!!found.length));
+  status.textContent = found.length ? `${found.length} results` : `Nothing for "${q}". Try a name or an invoice number.`;
+  mark();
+}
+
+// Text nodes, never innerHTML: both the title and the search come from people
+function marked(text, q) {
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return [text];
+  const m = document.createElement('mark');
+  m.textContent = text.slice(i, i + q.length);
+  return [text.slice(0, i), m, text.slice(i + q.length)];
+}
+
+function mark() {
+  [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === at)));
+  const li = list.children[at];
+  if (li) { search.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); }
+  else search.removeAttribute('aria-activedescendant');
+}
+function closeResults() {
+  clearTimeout(timer); request?.abort();
+  rows = []; list.hidden = true; status.textContent = '';
+  search.setAttribute('aria-expanded', 'false'); search.removeAttribute('aria-activedescendant');
+}
+
+search.addEventListener('keydown', e => {
+  if (e.isComposing) return;                                 // still choosing a character
+  if (e.key === 'Enter' && rows[at]) { e.preventDefault(); location.href = rows[at].url; }
+  if (rows.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    e.preventDefault();
+    at = (at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+    mark();
+  }
+});
+list.addEventListener('pointerdown', e => e.preventDefault());   // the cursor stays in the box
+list.addEventListener('click', e => { const li = e.target.closest('li'); if (li) location.href = rows[[...list.children].indexOf(li)].url; });
+```
+
+```css
+#results li { display: grid; min-height: 48px; padding: 6px 12px; border-radius: 10px; cursor: pointer; }
+#results li[aria-selected="true"] { background: var(--row-hover); }          /* no transition */
+#results mark { background: light-dark(oklch(92% 0.06 250), oklch(40% 0.09 250)); color: inherit; border-radius: 3px; }
+```
+
+- Show five to eight rows, then a last one that opens the full results page.
+- If an answer takes longer than about half a second, put a small spinner where the magnifier is and leave the old rows alone.
+- In React, wrap the query in a debounced value and pass the abort signal to `fetch` from the effect's cleanup.
+
+## Escape clears, then closes
+
+**Looks like:** "inv" is in the box with results under it. Press Escape: the text goes, the cursor stays, and you type the right thing. Press Escape again and the search closes, with the page as you left it.
+
+**Rule of thumb:** text in the box: clear. Empty box: close. The × is the first press for people using a mouse.
+
+```js
+function clearSearch() { search.value = ''; closeResults(); search.focus(); }
+
+search.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.isComposing) return;
+  if (search.value) {
+    e.preventDefault();            // the browser's own clearing, and a <dialog> around the box closing
+    e.stopPropagation();           // your own Escape handlers further up
+    clearSearch();
+  } else {
+    closeResults();
+    leaveSearch();
+  }
+});
+document.querySelector('.search-clear').addEventListener('click', clearSearch);
+```
+
+If the box shows recent searches when it's empty, they appear after the first press, and the search someone just cleared can be the top one, so nothing is lost.

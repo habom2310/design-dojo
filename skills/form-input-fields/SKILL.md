@@ -1,11 +1,11 @@
 ---
 name: form-input-fields
-description: Text input field rules for web and iOS, Android and Flutter apps - visible label above the field (not placeholder-only), 44px tall with 16px text (stops iOS Safari zooming on focus), a real 2px focus ring with 2px offset, a resting border with 3:1 contrast, errors shown after blur (not while typing) under the field with aria-describedby, and the right type, inputmode and autocomplete for the right keyboard and autofill. Use when building or reviewing text fields, email and password inputs, sign-in, sign-up, search boxes or form validation. Not for prefilling whole flows (see ux-laws), the error shake (see icon-and-button-feedback) or a site-wide focus audit (see launch-checklist).
+description: Text field and search box rules for web and iOS, Android and Flutter apps - visible label above the field (not placeholder-only), 44px tall with 16px text (stops iOS zoom), a real focus ring, a 3:1 border, errors after blur (not while typing), the right type, inputmode and autocomplete, and a search bar that looks like search, opens with ⌘K or /, shows results as you type (debounce, highlighted matches) and clears on the first Escape. Use when building or reviewing text fields, sign-in, sign-up, search bars, autocomplete or form validation. Not for prefilling whole flows (see ux-laws), command palettes (see overlay-and-loading-transitions) or the error shake (see icon-and-button-feedback).
 ---
 
 # Form input fields
 
-The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it. Colours use the tokens from `color-and-palettes`; there's no motion here beyond the ring appearing.
+The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it, and four more make a search box easy to find and quick to use. Colours use the tokens from `color-and-palettes`; there's no motion here beyond the ring appearing.
 
 **How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
@@ -29,6 +29,7 @@ The text field is the control people touch most and the one that most often look
 
 - Use the placeholder as the only label.
 - Hide the label once the field has a value.
+- Copy the search box here. It's the one field whose magnifier can stand in for a visible label.
 
 **Web:** `<label for>` with a matching `id`, 14px medium, 6px above the field.
 
@@ -153,3 +154,102 @@ The text field is the control people touch most and the one that most often look
 **Web:** the same attributes also let password managers fill the form on a computer.
 
 **Phone:** this is where it pays off most. Set the return key too: Next between fields, Search or Go at the end.
+
+## Make search look like search
+
+> If search has the same shape as the email field, people have to read to find it.
+
+**Key insights**
+
+- Every other field is a box. A **fully rounded pill with a magnifier on the left** can only be search, so the eye finds it without reading.
+- The icon goes **inside, on the left**, where reading starts. On the right it looks like a button.
+- "Search" in the hint repeats what the icon says. **"Invoices, people, files"** tells people what's in there, and what isn't.
+
+**Do**
+
+- Keep the pill for search alone, and give every other field the same square-ish corners.
+- Name the two or three things people look for most, in their words.
+- Give it a spoken name with `aria-label`, since the magnifier replaces the visible label.
+
+**Don't**
+
+- Hide search behind a lone icon on a wide screen that has room for the box.
+- Promise something in the hint that search can't find.
+
+**Web:** `type="search"` with 44px of left padding for the icon, inside an element with `role="search"`.
+
+**Phone:** the system search bar already has the shape and the icon. You only write the hint, and keep it to about 25 characters.
+
+## Search from any page with one key
+
+> Search is only quick if it's in the same place, with the same key, everywhere.
+
+**Key insights**
+
+- **⌘K** (Ctrl K on Windows) works even while someone is typing. **/** is one finger, and works when they aren't.
+- A small **key hint inside the box**, on the right, is how people learn the shortcut exists.
+- The box sits in the top bar of **every page**. A shortcut that works on some pages gets forgotten.
+
+**Do**
+
+- Put the cursor in the box and select the old text, so typing replaces it.
+- Send focus back where it was when search closes.
+
+**Don't**
+
+- Let / jump to search while someone is typing in another field.
+- Give ⌘K two jobs. If it already opens a command palette, put search in the palette and keep / for the box.
+
+**Web:** one `keydown` listener on the document, and `aria-keyshortcuts` on the field.
+
+**Phone:** no keys and no hint, so the fixed place does the work: a search tab, or the top of the list. On a tablet with a keyboard, ⌘K still works.
+
+## Results while you type
+
+> Three letters should be enough to see it and open it.
+
+**Key insights**
+
+- People often don't know the exact name. Results under the box show them **after a few letters** whether they're on the right track.
+- Wait about **180 ms after the last key** before searching. It feels instant and skips a request for every letter.
+- **Mark the letters that matched**, so it's clear why each row is there.
+- The first row is already picked, so **Enter opens it** without an arrow key.
+
+**Do**
+
+- Give each row a second line (client, amount, date), so two invoices can be told apart.
+- Throw away an answer that arrives after a newer search has started.
+- When nothing matches, say so and suggest what to try.
+
+**Don't**
+
+- Empty the list between letters. Keep the old rows until the new ones are ready.
+- Animate rows on every key.
+
+**Web:** a combobox: focus stays in the field while the arrow keys move `aria-activedescendant` through the list.
+
+**Phone:** rows 48px tall, and the list ends above the keyboard. Scrolling the results puts the keyboard away.
+
+## Escape clears, then closes
+
+> One press fixes a typo. Two presses leave.
+
+**Key insights**
+
+- With text in the box, Escape usually means **"let me start again"**, not "take me away".
+- So the first press **empties the box and keeps the cursor there**. The second press, on an empty box, closes search.
+- Once there's text, a **round ×** takes the place of the key hint. It does the same as the first press.
+
+**Do**
+
+- Put the cursor back in the box after ×.
+- When search closes, return people to the page as they left it.
+
+**Don't**
+
+- Close search and lose what was typed on a single press.
+- Let the same press also close a dialog around the search box.
+
+**Web:** handle Escape yourself, because browsers disagree: some clear a search field, others do nothing.
+
+**Phone:** two controls instead of two presses: × inside the box clears, Cancel beside it closes. On Android, Back closes the keyboard first and then the search.
