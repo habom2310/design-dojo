@@ -206,33 +206,154 @@ document.addEventListener('keydown', e => {
 
 **Looks like:** on a toolbar (Bold, Italic, Underline, Link), the first tooltip waits a moment and fades in. Slide the pointer to the next button and its tooltip is there at once, no wait and no fade. In the cheap version every button makes you wait and watch the fade again.
 
-**Rule of thumb:** the first tooltip in a group gets a short delay (about 400–600 ms) and a quick enter (about 150 ms, from `scale(0.97)` and opacity 0). While a tooltip is open, or for about 300 ms after one closes, the next one shows with no delay and no animation. The user already waited once.
+**Rule of thumb:** the first tooltip in a group gets a short delay (about 400–600 ms) and a quick enter (about 150 ms, from `scale(0.97)` and opacity 0). It closes about 100 ms after the pointer leaves. While a tooltip is open, or for about 300 ms after one closes, the next one shows with no delay and no animation. The user already waited once.
 
 ```js
-let lastClosed = 0;
-const SKIP_MS = 300;
+// One set of timers for the whole group. show(button, instant) and hide(button) are yours.
+function tooltipGroup(buttons, show, hide, { open = 500, close = 100, skip = 300 } = {}) {
+  let on = null, opening, closing, closedAt = -Infinity;
 
-function showTip(tip) {
-  const instant = document.querySelector('.tip[data-open]') || performance.now() - lastClosed < SKIP_MS;
-  tip.toggleAttribute('data-instant', !!instant);
-  clearTimeout(tip._t);
-  tip._t = setTimeout(() => tip.setAttribute('data-open', ''), instant ? 0 : 500);
-}
-function hideTip(tip) {
-  clearTimeout(tip._t);
-  if (tip.hasAttribute('data-open')) lastClosed = performance.now();
-  tip.removeAttribute('data-open');
+  const shut = () => {
+    clearTimeout(opening); clearTimeout(closing);
+    if (on) { hide(on); on = null; closedAt = performance.now(); }
+  };
+  const enter = (button, now) => {
+    clearTimeout(opening); clearTimeout(closing);
+    if (on === button) return;
+    const instant = !!on || performance.now() - closedAt < skip;
+    const go = () => { if (on) hide(on); on = button; show(button, instant); };
+    if (instant || now) go(); else opening = setTimeout(go, open);
+  };
+  const leave = () => { clearTimeout(opening); clearTimeout(closing); closing = setTimeout(shut, close); };
+
+  for (const button of buttons) {
+    button.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') enter(button); });
+    button.addEventListener('pointerleave', leave);
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) enter(button, true); });
+    button.addEventListener('blur', () => { if (on === button) shut(); });
+  }
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+  return { stay: () => clearTimeout(closing), leave };   // for a pointer resting on the tooltip itself
 }
 ```
 
 ```css
 .tip { opacity: 0; transform: scale(0.97); transform-origin: var(--origin, bottom center);
   transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+.tip:not([data-open]) { pointer-events: none; }      /* a hidden tooltip must not block what's under it */
 .tip[data-open] { opacity: 1; transform: none; }
 .tip[data-instant] { transition: none; }
 ```
 
-Radix does the timing for you (`Tooltip.Provider` with `delayDuration` and `skipDelayDuration`) and marks the open state as `data-state="delayed-open"` or `"instant-open"`; style only `delayed-open` with the animation. Show the tooltip on keyboard focus too, without the delay.
+- Radix does the timing for you (`Tooltip.Provider` with `delayDuration` and `skipDelayDuration`) and marks the open state as `data-state="delayed-open"` or `"instant-open"`; style only `delayed-open` with the animation. Its default wait is 700 ms, so set 500.
+- Floating UI takes both numbers in one place: `<FloatingDelayGroup delay={{ open: 500, close: 100 }} timeoutMs={300}>`.
+- A plain `title` attribute has none of this: you can't set its delay, and it never shows for a keyboard.
+
+## Tooltip: a name and a key, nothing more
+
+**Looks like:** you rest on the two overlapping squares and read "Duplicate ⌘D". Nothing else. A small "?" at the end of the bar opens a card that explains what a duplicate keeps, and the card waits until you close it. On a phone the same bar is a short list with an icon and a name in every row.
+
+**Rule of thumb:** one or two words and a key. As soon as you type a full stop, it's a popover.
+
+```html
+<button type="button" aria-label="Duplicate" aria-keyshortcuts="Meta+D Control+D" data-tip="Duplicate" data-key="D">
+  <svg aria-hidden="true">…</svg>
+</button>
+
+<!-- One tooltip for the whole bar. It repeats the button's name, so screen readers skip it. -->
+<div class="tip" aria-hidden="true"><span></span> <kbd></kbd></div>
+
+<!-- The sentence lives in a popover, opened by a click or a tap -->
+<button type="button" popovertarget="about-duplicate" aria-label="About duplicating">?</button>
+<div id="about-duplicate" popover>
+  <b>Duplicate</b>
+  <p>Makes a copy of the selected layer and puts it right on top of the first one.</p>
+</div>
+```
+
+```js
+const mac = /mac|iphone|ipad/i.test(navigator.platform);
+const [name, key] = tip.children;
+
+tooltipGroup(buttons, button => {
+  name.textContent = button.dataset.tip;
+  key.textContent = button.dataset.key ? (mac ? '⌘' : 'Ctrl ') + button.dataset.key : '';
+  key.hidden = !button.dataset.key;
+  tip.setAttribute('data-open', '');
+}, () => tip.removeAttribute('data-open'));
+```
+
+```css
+.bar button .name { display: none; }                /* a mouse has the tooltip */
+@media (hover: none) {                              /* a finger has nothing, so show the name */
+  .bar { flex-direction: column; }
+  .bar button { display: flex; gap: 12px; min-height: 48px; }
+  .bar button .name { display: inline; }
+}
+```
+
+- If the tooltip says more than the button's name, don't hide it from screen readers. Give it an `id` and point to it with `aria-describedby`.
+- A disabled button gets no pointer or focus events, so its tooltip never opens. Say why it's off in the page, next to it.
+- The one text that may run longer is the rest of something cut short, like a customer name in a table (`data-tables`).
+
+## Tooltip that keeps clear of its button
+
+**Looks like:** the tooltip floats just above the button with a small arrow pointing down at it. On a button at the top of the window it opens below instead. In a corner it slides sideways to stay on the screen, and the arrow stays over the button.
+
+**Rule of thumb:** 8px from the button, 8px from the window edge, 240px wide at most, 13px text.
+
+```css
+.tip {
+  position: fixed; z-index: 1000; width: max-content; max-width: 240px;
+  padding: 6px 10px; border-radius: 8px;
+  background: var(--ink); color: var(--bg);          /* the page's own colours, swapped */
+  font-size: 13px; line-height: 18px; font-weight: 500;
+  transform-origin: var(--x) 100%;                   /* grows out of its arrow */
+}
+.tip[data-side="below"] { transform-origin: var(--x) 0; }
+.tip::after {                                        /* the arrow */
+  content: ""; position: absolute; left: var(--x); bottom: -4px;
+  width: 8px; height: 8px; margin-left: -4px; rotate: 45deg; border-radius: 1px; background: inherit;
+}
+.tip[data-side="below"]::after { bottom: auto; top: -4px; }
+```
+
+```js
+function placeTip(tip, button, gap = 8, edge = 8) {
+  const b = button.getBoundingClientRect();
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  const below = b.top - gap - h < edge;                              // no room above: flip
+  const middle = b.left + b.width / 2;
+  const left = Math.max(edge, Math.min(middle - w / 2, innerWidth - edge - w));
+  tip.dataset.side = below ? 'below' : 'above';
+  tip.style.left = left + 'px';
+  tip.style.top = (below ? b.bottom + gap : b.top - gap - h) + 'px';
+  tip.style.setProperty('--x', Math.max(12, Math.min(middle - left, w - 12)) + 'px');   // the arrow follows the button
+}
+```
+
+```jsx
+// Radix: the same four rules as props
+<Tooltip.Content sideOffset={8} collisionPadding={8} className="tip">
+  Duplicate <kbd>⌘D</kbd>
+  <Tooltip.Arrow />
+</Tooltip.Content>
+// Floating UI: middleware: [offset(8), flip(), shift({ padding: 8 }), arrow({ element: arrowRef })]
+```
+
+CSS can do the gap and the flip with no JS, in browsers that have anchor positioning:
+
+```css
+@supports (position-area: top) {
+  .bar button[data-current] { anchor-name: --tip-for; }
+  .tip { position-anchor: --tip-for; position-area: top; margin: 8px; position-try-fallbacks: flip-block; }
+}
+```
+
+- Put the tooltip at the end of `<body>`, or in a portal. Inside a panel with `overflow: hidden` it gets cut off, and a parent with a `transform` moves it.
+- Measure after the text is in, because a long name changes the size.
+- Close it when the page scrolls. A label that trails behind its button looks broken.
+- People who zoom in need to move the pointer onto the tooltip to read it. Use `stay` and `leave` from the group's timers on the tooltip, and its 100 ms is enough to cross the gap.
 
 ## Toast in and out
 

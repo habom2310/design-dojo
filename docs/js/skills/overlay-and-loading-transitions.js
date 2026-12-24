@@ -11,6 +11,50 @@ const openKey = mac ? '⌘K' : 'Ctrl K';
 const commands = [['New task', 'N'], ['Set priority', 'P'], ['Assign to me', 'I'], ['Filter the list', 'F'], ['Mark as done', 'D']];
 const cpRows = ['Fix the focus ring', 'Move billing emails', 'Empty state for archives', 'Export the member list', 'Quieter calendar colours', 'Search forgets the filter'];
 
+// Tooltips: one set of timers for a group of buttons. The first waits 500 ms, the next is instant,
+// and it closes 100 ms after the pointer leaves. On a phone (hold) it takes a long press instead.
+const tipGroup = (buttons, show, hide, hold = false) => {
+  let on = null, opening, closing, closedAt = -Infinity;
+  const shut = () => { clearTimeout(opening); clearTimeout(closing); if (on) { hide(on); on = null; closedAt = performance.now(); } };
+  const enter = (b, now) => {
+    clearTimeout(opening); clearTimeout(closing);
+    if (on === b) return;
+    const instant = !!on || performance.now() - closedAt < 300;
+    const go = () => { if (on) hide(on); on = b; show(b, instant); };
+    if (instant || now) go(); else opening = setTimeout(go, 500);
+  };
+  const leave = ms => { clearTimeout(opening); clearTimeout(closing); closing = setTimeout(shut, ms); };
+  buttons.forEach(b => {
+    const press = e => hold || e.pointerType === 'touch';
+    b.addEventListener('pointerdown', e => { if (press(e)) enter(b); });
+    b.addEventListener('pointerenter', e => { if (!press(e)) enter(b); });
+    b.addEventListener('pointerleave', e => leave(press(e) ? 1500 : 100));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible') || !DD.fine()) enter(b, true); });
+    b.addEventListener('blur', () => { if (on === b) shut(); });
+    b.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+  });
+  return { shut };
+};
+// 8px from the button and 8px from the edge of its box: above, or below when there is no room
+const placeTip = (tip, b, box) => {
+  const w = tip.offsetWidth, h = tip.offsetHeight, mid = b.offsetLeft + b.offsetWidth / 2;
+  const below = b.offsetTop - 8 - h < 8, left = Math.max(8, Math.min(mid - w / 2, box.clientWidth - 8 - w));
+  tip.dataset.side = below ? 'below' : 'above';
+  tip.style.left = left + 'px';
+  tip.style.top = (below ? b.offsetTop + b.offsetHeight + 8 : b.offsetTop - 8 - h) + 'px';
+  tip.style.setProperty('--tt-x', Math.max(12, Math.min(mid - left, w - 12)) + 'px');
+  return tip.dataset.side;
+};
+const glyph = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const modKey = mac ? '⌘' : 'Ctrl ';
+const ttTools = [
+  ['Cut', 'X', 'Takes the selected layer off the board and keeps it ready, so you can paste it somewhere else.', glyph('<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>')],
+  ['Duplicate', 'D', 'Makes a copy of the selected layer and puts it right on top of the first one.', icon.copy],
+  ['Group', 'G', 'Ties the selected layers together, so they move, scale and hide as if they were one.', glyph('<path d="M12 3.5L21 8.5L12 13.5L3 8.5z"/><path d="M3 13.5l9 5l9-5"/>')],
+];
+const ttSpots = [['All boards', 'is-top', glyph('<path d="M19 12H5M11 6l-6 6l6 6"/>')], ['Duplicate', 'is-mid', icon.copy], ['Notify followers', 'is-end', icon.bell]];
+
 DD.skill({
   slug: 'overlay-and-loading-transitions',
   name: 'Overlay and loading transitions',
@@ -68,13 +112,50 @@ DD.skill({
   .ov-tools { display: flex; gap: 4px; background: var(--surface); padding: 6px; border-radius: 14px; position: relative; margin-top: 40px; }
   .ov-tools button { position: relative; width: 44px; height: 44px; border: 0; background: none; border-radius: 10px; cursor: pointer; display: grid; place-items: center; color: var(--ink); }
   :root[data-view=phone] .ov-tools { margin-top: 0; }
-  :root[data-view=phone] .ov-tools button { width: 60px; height: 56px; align-content: center; gap: 4px; }
-  :root[data-view=phone] .ov-tools .tip { position: static; opacity: 1; transform: none; translate: none; scale: none; background: none; color: var(--ink-2); padding: 0; box-shadow: none; font-size: 11px; filter: none; }
+  :root[data-view=phone] .ov-tools button { width: 60px; height: 56px; grid-template-rows: 24px 16px; align-content: center; gap: 4px; }
+  :root[data-view=phone] .ov-tools .tip { position: static; opacity: 1; transform: none; translate: none; scale: none; background: none; color: var(--ink-2); padding: 0; box-shadow: none; font-size: 11px; line-height: 16px; filter: none; }
   .ov-tools button:hover { background: var(--surface-2); }
   .tip { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; white-space: nowrap; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 8px; pointer-events: none;
     opacity: 0; transform: scale(0.97); transform-origin: bottom center; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
   .tip[data-open] { opacity: 1; transform: none; }
   .tip[data-instant] { transition: none; }
+  .tt-tip { position: absolute; z-index: 2; top: 0; left: 0; width: max-content; max-width: 240px; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 13px; line-height: 18px; font-weight: 500; text-align: left; pointer-events: none;
+    opacity: 0; transform: scale(0.97); transform-origin: var(--tt-x, 50%) 100%; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+  .tt-tip[data-side=below] { transform-origin: var(--tt-x, 50%) 0; }
+  .tt-tip::after { content: ""; position: absolute; left: var(--tt-x, 50%); bottom: -4px; width: 8px; height: 8px; margin-left: -4px; rotate: 45deg; border-radius: 1px; background: inherit; }
+  .tt-tip[data-side=below]::after { bottom: auto; top: -4px; }
+  .tt-tip[data-side=over]::after { display: none; }
+  .tt-tip[data-open] { opacity: 1; transform: none; }
+  .tt-tip[data-instant] { transition: none; }
+  .tt-tip kbd { margin-left: 6px; font: 500 12px/18px "Geist Mono", ui-monospace, monospace; color: color-mix(in oklab, var(--bg), var(--ink) 25%); }
+  .tt-app, .tt-win { position: relative; width: 100%; max-width: 440px; height: 240px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); text-align: left; }
+  .tt-app { height: 264px; display: grid; justify-items: center; align-items: end; }
+  .tt-layer { position: absolute; top: 28px; left: 50%; width: 120px; height: 72px; translate: -50% 0; }
+  .tt-layer i { position: absolute; inset: 0; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+  .tt-layer i + i { inset: 10px -12px -10px 12px; background: var(--accent-soft); }
+  .tt-bar { margin-bottom: 16px; display: flex; gap: 4px; padding: 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .tt-bar button, .tt-win > button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--ink); cursor: pointer; padding: 0; }
+  .tt-bar button:hover { background: color-mix(in oklab, var(--surface), var(--ink) 8%); }
+  .tt-name { display: none; }
+  .tt-help { color: var(--ink-2) !important; font-weight: 600; }
+  .tt-pop { position: absolute; z-index: 3; right: 16px; bottom: 82px; width: min(240px, calc(100% - 32px)); padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-3); box-shadow: var(--shadow-3); font-size: 14px; line-height: 20px; outline: none;
+    opacity: 0; visibility: hidden; transform: scale(0.95); transform-origin: 80% 100%; transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s 160ms; }
+  .tt-pop[data-open] { opacity: 1; visibility: visible; transform: none; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s; }
+  .tt-pop p { margin: 4px 0 12px; color: var(--ink-2); }
+  .tt-say { margin: 0; min-height: 1.6em; font-size: 13px; color: var(--ink-2); text-align: center; }
+  .tt-win > button { position: absolute; background: var(--surface); border: 1px solid var(--line); touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  .tt-win > button:hover { background: color-mix(in oklab, var(--surface), var(--ink) 8%); }
+  .tt-win .is-top { top: 12px; left: 12px; }
+  .tt-win .is-mid { top: 50%; left: 50%; margin: -22px 0 0 -22px; }
+  .tt-win .is-end { right: 12px; bottom: 12px; }
+  :root[data-view=phone] .tt-app { height: 340px; }
+  :root[data-view=phone] .tt-bar { width: calc(100% - 16px); margin-bottom: 8px; flex-direction: column; }
+  :root[data-view=phone] .tt-app[data-mode=short] .tt-bar button { width: 100%; height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 12px; font-size: 16px; font-weight: 500; }
+  :root[data-view=phone] .tt-app[data-mode=short] .tt-name { display: inline; }
+  :root[data-view=phone] .tt-app[data-mode=short] .tt-help > span:first-child { width: 20px; text-align: center; }
+  :root[data-view=phone] .tt-app[data-mode=long] .tt-bar { flex-direction: row; justify-content: space-around; }
+  :root[data-view=phone] .tt-app .tt-layer { top: 20px; }
+  :root[data-view=phone] .tt-pop { left: 16px; right: 16px; width: auto; bottom: 16px; }
   .island-stage { position: relative; width: 100%; max-width: 300px; height: 200px; border-radius: 30px; background: var(--surface); overflow: hidden; }
   .island { position: absolute; top: 12px; left: 50%; translate: -50% 0; width: 110px; height: 32px; border-radius: 16px; background: #000; color: #fff; overflow: hidden; display: grid; place-items: center;
     transition: width 450ms var(--ease-spring), height 450ms var(--ease-spring), border-radius 450ms var(--ease-spring); }
@@ -224,18 +305,79 @@ DD.skill({
     {
       key: 'tooltip-delay', f: 'overlays',
       t: 'Toolbar tooltips: only the first waits',
-      n: 'The first tooltip waits 500 ms and fades in. Slide along to the next icon within 300 ms and it shows <b>instantly with no animation</b>, because you are already reading tooltips. A phone has no hover, so there the icons <b>carry their labels</b>.',
-      h: `<div class="ov-tools">${[['Bold', 'B'], ['Italic', 'I'], ['Link', '🔗'], ['Search', null], ['More', null]].map(([t, g]) => `<button type="button" aria-label="${t}">${g === 'B' ? '<b>B</b>' : g === 'I' ? '<i style="font-family:serif;font-size:18px">I</i>' : t === 'Search' ? icon.search : t === 'More' ? icon.more : icon.arrow}<span class="tip" role="tooltip">${t}</span></button>`).join('')}</div>`,
+      n: 'The first tooltip waits 500 ms and fades in. Slide along to the next icon and it shows <b>instantly with no animation</b>, because you are already reading tooltips. It closes 100 ms after you leave. A phone has no hover, so there the icons <b>carry their labels</b>.',
+      h: `<div class="ov-tools">${[['Bold', 'B'], ['Italic', 'I'], ['Link', '🔗'], ['Search', null], ['More', null]].map(([t, g]) => `<button type="button" aria-label="${t}">${g === 'B' ? '<b>B</b>' : g === 'I' ? '<i style="font-family:serif;font-size:18px">I</i>' : t === 'Search' ? icon.search : t === 'More' ? icon.more : icon.arrow}<span class="tip" aria-hidden="true">${t}</span></button>`).join('')}</div>`,
       i(el) {
-        let lastClosed = 0;
-        const show = tip => { const instant = $(el, '.tip[data-open]') || performance.now() - lastClosed < 300; tip.toggleAttribute('data-instant', !!instant); clearTimeout(tip._t); tip._t = setTimeout(() => tip.setAttribute('data-open', ''), instant ? 0 : 500); };
-        const hide = tip => { clearTimeout(tip._t); if (tip.hasAttribute('data-open')) lastClosed = performance.now(); tip.removeAttribute('data-open'); };
-        $$(el, '.ov-tools button').forEach(b => {
-          const tip = $(b, '.tip');
-          b.addEventListener('pointerenter', () => show(tip)); b.addEventListener('pointerleave', () => hide(tip));
-          b.addEventListener('focus', () => show(tip)); b.addEventListener('blur', () => hide(tip));
-          b.addEventListener('contextmenu', e => e.preventDefault());
-        });
+        const buttons = $$(el, '.ov-tools button');
+        tipGroup(buttons,
+          (b, instant) => { const tip = $(b, '.tip'); tip.toggleAttribute('data-instant', instant); tip.setAttribute('data-open', ''); },
+          b => $(b, '.tip').removeAttribute('data-open'));
+      },
+    },
+    {
+      key: 'tooltip-name-and-key', f: 'overlays',
+      t: 'Tooltip: a name and a key, nothing more',
+      n: 'On the web, rest on an icon, then switch to <b>A sentence</b> and try to read it in passing. The <b>?</b> opens the sentence where it belongs. On a phone, switch to <b>Icons only</b> and guess which button makes a copy.',
+      h: `<div class="stack-v"><div class="tt-app"><div class="tt-layer" aria-hidden="true"><i></i><i></i></div><div class="tt-bar">${ttTools.map(([t, k, , g]) => `<button type="button" aria-label="${t}" aria-keyshortcuts="Meta+${k} Control+${k}">${g}<span class="tt-name">${t}</span></button>`).join('')}<button type="button" class="tt-help" aria-label="About duplicating" aria-expanded="false"><span aria-hidden="true">?</span><span class="tt-name">About duplicating</span></button></div><div class="tt-tip" aria-hidden="true"></div><div class="tt-pop" role="dialog" aria-label="Duplicate" tabindex="-1"><b>Duplicate</b><p>${ttTools[1][2]}</p><button type="button" class="btn small quiet">Got it</button></div></div><span class="seg-slot"></span><p class="tt-say" role="status"></p></div>`,
+      i(el) {
+        const app = $(el, '.tt-app'), tip = $(el, '.tt-tip'), pop = $(el, '.tt-pop'), help = $(el, '.tt-help'), say = $(el, '.tt-say');
+        const phone = DD.view === 'phone', buttons = $$(el, '.tt-bar button:not(.tt-help)');
+        let mode = 'short', pinned = buttons[1];
+        const show = (b, instant) => {
+          const [name, key, sentence] = ttTools[buttons.indexOf(b)];
+          pinned = null;
+          tip.innerHTML = mode === 'short' ? `${name} <kbd>${modKey + key}</kbd>` : sentence;
+          tip.toggleAttribute('data-instant', instant);
+          placeTip(tip, b, app); tip.setAttribute('data-open', '');
+        };
+        const tips = phone ? null : tipGroup(buttons, show, () => tip.removeAttribute('data-open'));
+        const setPop = open => { if (open) { tips?.shut(); tip.removeAttribute('data-open'); } pop.toggleAttribute('data-open', open); help.setAttribute('aria-expanded', open); if (open) pop.focus({ preventScroll: true }); };
+        help.onclick = () => setPop(!pop.hasAttribute('data-open'));
+        $(pop, '.btn').onclick = () => { setPop(false); help.focus({ preventScroll: true }); };
+        app.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.hasAttribute('data-open')) { setPop(false); help.focus({ preventScroll: true }); } });
+        buttons.forEach((b, i) => b.addEventListener('click', () => { say.textContent = `${ttTools[i][0]}: done`; }));
+        const words = () => {
+          app.dataset.mode = mode;
+          say.textContent = phone ? (mode === 'short' ? 'Every name is there before the tap.' : 'Nothing to hover, so it takes a guess.')
+            : mode === 'short' ? 'Read before you know it.' : 'Three lines to say one word.';
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg(phone ? [['short', 'With names'], ['long', 'Icons only']] : [['short', 'Name and key'], ['long', 'A sentence']], 'short', v => {
+          mode = v; setPop(false); words();
+          if (!phone) { tips.shut(); show(buttons[1], true); pinned = buttons[1]; }
+        }, 'Tooltip'));
+        words();
+        if (!phone) { show(buttons[1], true); pinned = buttons[1]; }      // one is open from the start, until the pointer takes over
+        buttons.forEach(b => b.addEventListener('pointerenter', () => { if (pinned && pinned !== b) { tip.removeAttribute('data-open'); pinned = null; } }));
+      },
+    },
+    {
+      key: 'tooltip-placement', f: 'overlays',
+      t: 'Tooltip that keeps clear of its button',
+      n: 'On the web, rest on each button: the tooltip <b>flips below</b> at the top and slides in at the sides, and the arrow stays on the button. On a phone, <b>press and hold</b> one. Then switch to <b>In the way</b>.',
+      h: `<div class="stack-v"><div class="tt-win">${ttSpots.map(([t, c, g]) => `<button type="button" class="${c}" aria-label="${t}">${g}</button>`).join('')}<div class="tt-tip" aria-hidden="true"></div></div><span class="seg-slot"></span><p class="tt-say" role="status"></p></div>`,
+      i(el) {
+        const win = $(el, '.tt-win'), tip = $(el, '.tt-tip'), say = $(el, '.tt-say'), buttons = $$(win, 'button');
+        let clear = true, last = buttons[1];
+        const show = (b, instant) => {
+          last = b;
+          tip.textContent = b.getAttribute('aria-label');
+          tip.toggleAttribute('data-instant', instant);
+          if (clear) {
+            const side = placeTip(tip, b, win);
+            say.textContent = side === 'below' ? 'No room above, so it opens below.' : b === buttons[2] ? 'Slid in from the edge. The arrow stayed.' : '8px above the button.';
+          } else {
+            tip.dataset.side = 'over';
+            tip.style.left = b.offsetLeft + b.offsetWidth / 2 - tip.offsetWidth / 2 + 'px';
+            tip.style.top = b.offsetTop + b.offsetHeight / 2 - tip.offsetHeight / 2 + 'px';
+            say.textContent = b === buttons[1] ? 'Which icon was that?' : 'Covered, and cut off at the edge.';
+          }
+          tip.setAttribute('data-open', '');
+        };
+        const tips = tipGroup(buttons, show, () => tip.removeAttribute('data-open'), DD.view === 'phone');
+        $(el, '.seg-slot').replaceWith(DD.seg([['clear', 'Keeps clear'], ['way', 'In the way']], 'clear', v => { clear = v === 'clear'; const b = last; tips.shut(); show(b, true); }, 'Placement'));
+        show(buttons[1], true);
+        const unpin = e => { const b = e.target.closest?.('button'); if (b && b !== last && e.pointerType !== 'touch') tip.removeAttribute('data-open'); };
+        win.addEventListener('pointerover', unpin);
       },
     },
     {

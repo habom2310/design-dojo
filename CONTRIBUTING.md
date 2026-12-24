@@ -87,7 +87,7 @@ Group by what a developer would be doing when they need it, not by where it came
 | Animating text or numbers | `text-and-number-motion` |
 | Hover, pointer, depth, glow (and their touch replacements) | `hover-depth-effects` |
 | Touch gestures: pull to refresh, drag to reorder, swipe, long-press | `gesture-and-drag-motion` |
-| Card-to-detail expands, menus, command palettes, popovers, sheets, toasts, dialogs, loading states | `overlay-and-loading-transitions` |
+| Card-to-detail expands, menus, command palettes, popovers, tooltips, sheets, toasts, dialogs, loading states | `overlay-and-loading-transitions` |
 | Colour, palettes, accents, 60-30-10, shade ramps, greys, gradients, scrims, shadows | `color-and-palettes` |
 | Dark mode surfaces and elevation, light and dark tokens, theme switching, system bars | `dark-mode-and-theming` |
 | Small layout, alignment and type details: tracking, line breaks, weights, icons | `visual-polish-details` |

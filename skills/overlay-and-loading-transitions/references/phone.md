@@ -102,6 +102,76 @@ void openActions() => showModalBottomSheet(
 );
 ```
 
+## Tooltip: a name and a key, nothing more
+
+Show the name. `Label` and its cousins keep the icon and the word together, and screen readers get the name for free.
+
+```swift
+// SwiftUI: rows with an icon and a name; the key only matters with a keyboard attached
+VStack(alignment: .leading) {
+  Button("Duplicate", systemImage: "plus.square.on.square", action: duplicate)
+    .keyboardShortcut("d", modifiers: .command)      // iPad lists it when ⌘ is held
+  Button("Cut", systemImage: "scissors", action: cut)
+}
+.labelStyle(.titleAndIcon)
+
+// The sentence: a popover on a tap, also on iPhone (iOS 16.4+)
+Button("About duplicating", systemImage: "questionmark.circle") { showHelp = true }
+  .labelStyle(.iconOnly)
+  .popover(isPresented: $showHelp) {
+    Text("Makes a copy of the selected layer and puts it right on top of the first one.")
+      .frame(width: 240).padding()
+      .presentationCompactAdaptation(.popover)
+  }
+```
+
+```kotlin
+// Jetpack Compose: name every row
+ListItem(
+  leadingContent = { Icon(Icons.Default.ContentCopy, contentDescription = null) },   // the text names it
+  headlineContent = { Text("Duplicate") },
+  modifier = Modifier.clickable(onClick = onDuplicate),
+)
+```
+
+```dart
+// Flutter
+ListTile(leading: const Icon(Icons.copy), title: const Text('Duplicate'), onTap: duplicate);
+```
+
+## Tooltip that keeps clear of its button
+
+The system tooltip handles the edges. Set the gap, ask for above, and keep the text to the name.
+
+```swift
+// SwiftUI: iPad pointer and Mac. The system places it
+Button("Duplicate", systemImage: "plus.square.on.square", action: duplicate)
+  .labelStyle(.iconOnly)
+  .help("Duplicate")
+```
+
+```kotlin
+// Jetpack Compose: opens on a long press, or under a mouse
+TooltipBox(
+  positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(spacingBetweenTooltipAndAnchor = 8.dp),
+  tooltip = { PlainTooltip { Text("Duplicate") } },
+  state = rememberTooltipState(),
+) {
+  IconButton(onClick = onDuplicate) { Icon(Icons.Default.ContentCopy, contentDescription = "Duplicate") }
+}
+```
+
+```dart
+// Flutter: verticalOffset counts from the middle of the button, so half of 48 plus the 8 gap
+Tooltip(
+  message: 'Duplicate',
+  preferBelow: false,
+  verticalOffset: 32,
+  waitDuration: const Duration(milliseconds: 500),   // under a mouse
+  child: IconButton(icon: const Icon(Icons.copy), onPressed: duplicate),
+);
+```
+
 ## Alert that grows out of a pill
 
 Native apps:
@@ -165,6 +235,6 @@ Column(Modifier.clip(RoundedCornerShape(16.dp)).drawWithContent {
 - **Platform conventions:** Android has the Snackbar (bottom, optional single action). iOS has no system toast; use a small banner from the top or an inline confirmation. Toasts should be swipeable to dismiss on touch.
 - **Pill alerts:** place the pill below the top safe area, never over the notch or Dynamic Island. On iPad and large screens, a pill at the top centre of the window still works; keep it to the width of its message rather than the window.
 - **Card expand on tablets:** in a two-pane layout (list beside detail), don't zoom the card full-screen; highlight the selected card and cross-fade the detail pane instead.
-- **Tooltips don't exist on touch.** Label icon buttons with visible text or an accessibility label; a long press can show the name (SwiftUI `.help()` shows on iPad pointer hover; Compose `TooltipBox` opens on long press). On iPad with a trackpad, the same first-waits, next-is-instant rule applies.
+- **Tooltips don't exist on touch.** Give icon buttons a visible name, and an accessibility label where there's really no room. A long press can show the name as an extra: Compose `TooltipBox` and Flutter `Tooltip` do that, SwiftUI `.help()` only shows under a pointer. On a tablet with a trackpad, the same first-waits, next-is-instant rule applies.
 - **Skeletons on phones and tablets:** fill the first screen and no more (three or four feed cards on a phone), with the same columns the tablet layout will have. Keep the header and tab bar real and usable while the content loads.
 - **List cascade:** count the 6 to 8 row cap from the rows that fit on screen, which is fewer on a phone. Rows that load later while scrolling just fade in, without the stagger. Native lists can stagger with a per-row delay (SwiftUI `.animation(.easeOut.delay(Double(index) * 0.07), value: loaded)`).

@@ -1,6 +1,6 @@
 ---
 name: overlay-and-loading-transitions
-description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view, menus and popovers that grow from their trigger, a command palette (Cmd+K) with keyboard shortcut hints, alerts that grow out of a pill, tooltips where only the first waits, bottom sheets, toasts/snackbars, skeleton screens instead of spinners (left-to-right shimmer, no layout shift, cross-fade into content), list rows that cascade in. Use when building card-to-detail transitions, menus, sheets, tooltips, toasts, status pills, loading states, spinners, placeholders or staggered lists. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
+description: Things that open, close or load on web and in iOS, Android and Flutter apps - a card that expands into its detail view, menus and popovers that grow from their trigger, a command palette (Cmd+K) with keyboard shortcut hints, alerts that grow out of a pill, tooltips (delay, shortcut, placement), bottom sheets, toasts/snackbars, skeleton screens instead of spinners (shimmer, no layout shift), list rows that cascade in. Use when building card-to-detail transitions, menus, sheets, tooltips, toasts, status pills, loading states, spinners, placeholders or staggered lists. Not for loading text labels (see text-and-number-motion) or drag gestures (see gesture-and-drag-motion).
 ---
 
 # Overlay and loading transitions
@@ -100,21 +100,72 @@ Which loader for which wait:
 
 - The first tooltip waits **400 to 600 ms** and fades in over about 150 ms.
 - While one is open, or within **300 ms** of closing, the next one shows **at once with no animation**.
-- That turns a toolbar into something you can scan.
+- It closes about **100 ms** after the pointer leaves, so a small slip off the edge doesn't make it blink.
+- A pointer that is only passing through opens nothing, and a toolbar becomes something you can scan.
 
 **Do**
 
-- Show the tooltip on keyboard focus without a delay.
+- Show the tooltip on keyboard focus without a delay, and close it with Escape.
 - Style only the delayed state when your library marks both.
 
 **Don't**
 
-- Put information in a tooltip that people can't find elsewhere.
 - Replay the fade on every button.
+- Open at 0 ms. Every trip across the screen then sets off a row of labels.
 
 **Web:** one shared timer for the group. Radix has it built in.
 
 **Phone:** there's no hover, so give icons visible labels. A long press can show the name.
+
+## Tooltip: a name and a key, nothing more
+
+> A tooltip gets one glance. Give it a name and a key, not a paragraph.
+
+**Key insights**
+
+- Its whole job is to **name an icon** and show its **shortcut**, like "Duplicate ⌘D". People read that without stopping.
+- A full sentence is a **popover**: it opens on a click and stays until people are done with it.
+- **Touch has no hover.** Whatever people need before they tap has to be on the screen already.
+- If a screen only makes sense with its tooltips open, the labels are missing.
+
+**Do**
+
+- Use the same word as the menu and the command palette, and take the key from the same list.
+- Put a "?" or "Learn more" beside things that need explaining, and open the sentence from there.
+
+**Don't**
+
+- Repeat a label that is already visible.
+- Hide a price, a limit, a warning or the reason a button is off in a tooltip.
+
+**Web:** the button's own `aria-label` carries the name. The tooltip is the same word for people who see it.
+
+**Phone:** turn the icon bar into rows or tabs with an icon and a name. A long press can show the name as an extra, never as the only way.
+
+## Tooltip that keeps clear of its button
+
+> A tooltip that covers the button hides the very thing it explains.
+
+**Key insights**
+
+- Leave a gap of **6 to 8px**, with a small arrow that ties it to the button.
+- It opens above and **flips below** when there is no room. Near a side edge it slides in, and the arrow keeps pointing at the button.
+- **240px** wide at most and **13px** text, so even a long name stays a glance.
+- Strong contrast: the text colour as the background, the page colour as the text.
+
+**Do**
+
+- Keep 8px between the tooltip and the edge of the window.
+- Draw it above everything else, so a panel that hides its overflow can't cut it off.
+
+**Don't**
+
+- Place it at the pointer. It moves around and ends up on top of the icon.
+- Let it take clicks meant for the button next door.
+
+**Web:** Floating UI or Radix does the gap, the flip and the arrow. CSS anchor positioning does the gap and the flip on its own.
+
+**Phone:** always above, because the finger covers what's below. The system's own tooltips already flip and stay on the screen.
 
 ## Toast in and out
 
