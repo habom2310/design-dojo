@@ -297,3 +297,126 @@ grep -rnoE "(padding|spacing|spacedBy|SizedBox|EdgeInsets[.a-zA-Z]*)\([^)]*[0-9]
 ```
 
 On iOS and Android the grid is in points and dp, not physical pixels; the system turns 8 pt into 16 or 24 pixels on high-density screens.
+
+## Key message in the first two lines
+
+**Looks like:** a help page titled "Can I change my delivery day?". In the weak version it opens with how the delivery routes are planned, and "Yes, until 8 pm the day before" is the last sentence. In the strong version that sentence comes first, a little larger, and the reasons follow.
+
+**Rule of thumb:** write the page, find the sentence people came for, and move it to the top. Then cut whatever the new opening made unnecessary.
+
+```html
+<article class="answer">
+  <h1>Can I change my delivery day?</h1>
+  <p class="lede"><strong>Yes, until 8 pm the day before.</strong> Open Deliveries and pick a new day.</p>
+  <p>Changes after 8 pm move to the week after, because the van is already packed.</p>
+</article>
+```
+
+```css
+.answer h1    { margin-block: 0 var(--space-3); }
+.answer .lede { font-size: 1.25em; line-height: 1.45; max-width: 45ch; margin-block: 0 var(--space-6); }
+```
+
+- **What counts as the message:** on a help page the answer, on an incident page whether it's fixed, on a product page what it does and for whom, in an email what you need and by when.
+- **Nothing between the title and the message.** Author, date, share buttons and a banner push it down. Put them under it.
+- **Bold the few words that carry it**, not the sentence around them. Three bold sentences in a row are a wall again.
+- **It's also the preview.** Search results, link previews and inbox rows usually take the first words, so the same edit fixes those.
+
+## Lead with the two most telling words
+
+**Looks like:** five help results that read "How to pause…", "How to refund…", "How to change…". Cover all but the first two words and they're identical. As "Pause deliveries", "Refund missing items" and "Change address", each one stands out from its first word.
+
+**Rule of thumb:** the first two words of every heading, link and row should be enough to pick the right one.
+
+| Before | After |
+| --- | --- |
+| How to pause your deliveries | Pause deliveries for a week |
+| Information about your refund | Refund: 3 to 5 days |
+| Click here to see the size guide | Size guide |
+| Your account: billing settings | Billing |
+
+Paste this in the browser console. It groups headings, links and list rows that sit together and start with the same two words:
+
+```js
+(() => {
+  const root = document.querySelector('main') || document.body;
+  const words = (el) => el.textContent.trim().split(/\s+/).filter(Boolean);
+  const items = [...root.querySelectorAll('h2, h3, h4, li > a, nav a, [role="menuitem"], th[scope="row"]')]
+    .filter((el) => el.getClientRects().length && words(el).length > 2);
+  const groups = new Map();
+  for (const el of items) {
+    const list = el.closest('ul, ol, nav, table, [role="menu"]') || root;
+    if (!groups.has(list)) groups.set(list, {});
+    const start = words(el).slice(0, 2).join(' ').toLowerCase();
+    (groups.get(list)[start] ??= []).push(el.textContent.trim().slice(0, 60));
+  }
+  const repeats = [...groups.values()].flatMap(Object.entries).filter(([, rows]) => rows.length > 1)
+    .map(([start, rows]) => ({ start, times: rows.length, example: rows[0] }));
+  console.table(repeats);
+  console.log(repeats.length ? 'Move the shared words to the end, or into a heading above.' : 'Every row starts differently.');
+})();
+```
+
+- **Shared words go above the list.** Five rows about deliveries sit under one "Deliveries" heading, and the rows drop the word.
+- **Keep links meaningful alone.** Screen reader users often pull up a list of only the links or only the headings. The same edit helps them.
+- **Numbers count as telling words:** "3 failed payments" beats "There are 3 failed payments".
+
+## Main content left, extras right
+
+**Looks like:** an app page with four small tiles (rating, rank, age, version) down the left and the reason to install it on the right. Swap them and the first look lands on the reason.
+
+**Rule of thumb:** name the one block the page is for. On a wide screen its left edge starts in the left half, and everything that only supports it sits after it, on the right.
+
+```html
+<div class="page-split">
+  <main>…the thing the page is for…</main>
+  <aside aria-label="Details">…rating, hours, related links…</aside>
+</div>
+```
+
+```css
+.page-split { display: grid; gap: var(--space-6); }          /* narrow: main, then extras */
+@media (min-width: 900px) {
+  .page-split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-12); }
+}
+```
+
+- **The HTML order is the order.** Main first in the markup gives the right order on a phone, for the keyboard and for screen readers. Don't fix it with `order` or `row-reverse`: the eye and the Tab key would disagree.
+- **Mirroring is free.** Grid and flex columns flip under `dir="rtl"`. Use `margin-inline-start`, `padding-inline` and `text-align: start` so the details flip too.
+- **Side menus are fine on the left.** The first tenth of the width gets only a few percent of the looking, so a menu there takes nothing away from the content next to it.
+- **On very wide screens** centre the pair with a `max-width`, so "left" isn't the edge of a 2560px monitor.
+- **The right rail reads like an ad slot** (`ux-laws`, "Banner blindness"). Anything people must see goes in the main column.
+
+## A break every three or four paragraphs
+
+**Looks like:** nine even paragraphs. The eye crosses the first lines, then slides down the edge and out. Put a heading after the third and a picture after the sixth, and it crosses again at each one.
+
+**Rule of thumb:** no more than 3 or 4 paragraphs in a row without a heading, a picture, a list, a quote or a table.
+
+```css
+/* The heading belongs to what follows: more room above than below. */
+.prose h2          { font-size: 1.5em; line-height: 1.25; margin-block: var(--space-12) var(--space-3); }
+.prose h3          { font-size: 1.2em; line-height: 1.3;  margin-block: var(--space-8) var(--space-2); }
+.prose figure      { margin-block: var(--space-8); }
+.prose p + p       { margin-top: 1em; }
+.prose :is(h2, h3) { scroll-margin-top: var(--space-16); }   /* clears a sticky header when linked to */
+```
+
+Paste this in the browser console to find the longest run:
+
+```js
+(() => {
+  const root = document.querySelector('article, main') || document.body;
+  let run = [], worst = [];
+  for (const el of root.querySelectorAll('p, h1, h2, h3, h4, figure, img, video, ul, ol, table, blockquote')) {
+    if (el.tagName !== 'P') run = [];
+    else if (el.textContent.trim().length > 80) run = [...run, el];   // skip captions and one-liners
+    if (run.length > worst.length) worst = run;
+  }
+  console.log(`Longest run without a break: ${worst.length} paragraphs (aim for 4 or fewer)`, worst[0]);
+})();
+```
+
+- **Headings that say something** ("Refunds take 3 to 5 days") let people read the page from the headings alone. "Overview" and "More information" don't.
+- **Add the breaks last.** First cut the text: a shorter page needs fewer of them.
+- **Order the levels:** `h2`, then `h3` inside it. Screen reader users jump by heading, so a skipped level feels like a missing section.

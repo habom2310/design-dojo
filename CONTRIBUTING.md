@@ -96,7 +96,7 @@ Group by what a developer would be doing when they need it, not by where it came
 | Named UX laws and psychology applied to screens: carousels, dialogs, forms, flows, choices, grouping by spacing, crowded toolbars (Hick's law) | `ux-laws` |
 | One text field: labels, size, focus ring, border contrast, validation timing, keyboard type; the search box: its look, shortcut, live results and Escape | `form-input-fields` |
 | Hero sections, landing page and marketing page sections, app welcome, onboarding and paywall screens | `landing-page-sections` |
-| White space, spacing scale, screen margins, line length, page and screen layouts, two-pane tablet layouts | `layout-and-spacing` |
+| White space, spacing scale, screen margins, line length, page and screen layouts, two-pane tablet layouts, how people scan text (F pattern, first words, breaks) | `layout-and-spacing` |
 | Tables and data grids: alignment, row lines and heights, pinned headers and columns, missing values, cut-off text, status and priority in rows | `data-tables` |
 | Dashboards, admin home and report screens as a whole: which figure leads, KPI cards, plain charts, flat cards | `dashboard-screens` |
 | Billing, subscription and plan pages: next charge, expiring cards, invoice lists, the cost of a plan change, cancelling | `billing-screens` |

@@ -1,11 +1,11 @@
 ---
 name: layout-and-spacing
-description: White space and layout spacing for web and iOS, Android and Flutter apps - leave 30 to 50% of a screen empty, a spacing scale where two steps up doubles the gap, give the most important element the most room (2x any other gap), keep text lines 45 to 75 characters by narrowing the column (readable width on tablets), remove an element before shrinking the gaps when space runs out, about three spacing values per screen (tight, item, section), padding that follows the font size (em, ScaledMetric, sp), and an 8px grid check that flags one-off gaps like 13, 15 or 19px. Use when designing or reviewing page layouts, app screens, dashboards, articles, settings, cards or toolbars that feel crowded, cramped, stretched too wide or "cheap" for no clear reason. Not for grouping by proximity (see ux-laws), font sizes and line height (see typography) or hero section fixes (see landing-page-sections).
+description: White space and page layout for web and iOS, Android and Flutter apps - 30 to 50% of a screen empty, one spacing scale on an 8px grid, about three gap sizes per screen, most room for the main element, lines of 45 to 75 characters, padding that follows the type, and pages laid out for the F pattern of reading (key message in the first two lines, telling words first, main content left, a break every 3 or 4 paragraphs). Use when a page, app screen, article, help page, settings or list feels cramped, stretched, cheap or gets skimmed past. Not for grouping by proximity (see ux-laws), font sizes and line height (see typography) or heroes (see landing-page-sections).
 ---
 
 # Layout and spacing
 
-White space isn't left-over room. It tells people where to look first, what belongs together and where a line ends.
+White space isn't left-over room. It tells people where to look first, what belongs together and where a line ends. Where things sit on the page does the same job for text: people scan before they read, and the last four patterns put the words that matter on the path their eyes already take.
 
 | Pattern | Number to aim for |
 | --- | --- |
@@ -16,6 +16,10 @@ White space isn't left-over room. It tells people where to look first, what belo
 | Gap sizes on one screen | about 3 |
 | Padding inside buttons and chips | about 0.5em by 1em |
 | Every margin, padding and gap | a multiple of 8, or 4 for small steps |
+| Key message | in the first 2 lines |
+| Headings, links and list rows | tell apart by their first 2 words |
+| Main content on a wide screen | the left half, extras on the right |
+| Long text | a heading or picture every 3 to 4 paragraphs |
 
 This skill owns the spacing scale (`--space-N` is N × 4px), and the other skills use the same tokens.
 
@@ -212,3 +216,101 @@ This skill owns the spacing scale (`--space-N` is N × 4px), and the other skill
 **Web:** a console check lists every value off the grid and where it should go.
 
 **Phone:** the grid is in points and dp. The system turns it into pixels.
+
+## Key message in the first two lines
+
+> Put the answer where the eyes already go.
+
+**Key insights**
+
+- On a page of plain text, eyes make **two sweeps across the top, then one slide down the left edge**. The path looks like an F.
+- The second sweep is **already shorter** than the first, so line three gets far less than line one.
+- An answer on line 14 gets a glance at its first word, if that. Many people leave **without it**.
+- The F is what people do when nothing helps them. It's a habit to **plan for**, not a shape to copy.
+
+**Do**
+
+- Answer first, then explain. Say yes, no, the date or the price in the opening line.
+- Read only the first two lines at phone width. They should make sense alone.
+
+**Don't**
+
+- Open with a welcome, a history or "In this article".
+- Hold the conclusion back for the last paragraph.
+
+**Web:** an opening paragraph one step larger than the body, straight under the title.
+
+**Phone:** lines are half as long, so two lines hold about 12 words. Notifications and list previews show even less.
+
+## Lead with the two most telling words
+
+> Five rows that start with "How to" look like one row.
+
+**Key insights**
+
+- Lower down a page only the **left edge** gets read: a word or two of each heading, link and row.
+- When every row opens the same way, people **skip the shared words** and have to dig for the difference.
+- "How to pause your deliveries" becomes "**Pause deliveries** for a week".
+
+**Do**
+
+- Start with the thing or the action: "Refund missing items", "Address changes".
+- Cover everything after the second word. If you can still pick the right row, it works.
+
+**Don't**
+
+- Repeat the product, the section or "Your" at the start of each row.
+- Swap a plain word for a clever one just to make it different.
+
+**Web:** headings, links, menu items, search results and table row names. A console check in the code file lists the repeats.
+
+**Phone:** rows cut off at the end, so the first words are often the only ones on screen.
+
+## Main content left, extras right
+
+> The left half gets most of the looking.
+
+**Key insights**
+
+- People spend about **70 to 80%** of their viewing time on the left half of a wide page.
+- The far left strip gets little, so a menu there is fine. The prime spot is **just right of it, up to the middle**.
+- Ratings, version numbers and related links are extras. On the left they push the main thing into the quiet half.
+- In Arabic, Hebrew and other right-to-left languages it's the **mirror image**.
+
+**Do**
+
+- Give the main column about two thirds of the width, and put it first in the HTML.
+- Use start and end instead of left and right in code, so the layout mirrors by itself.
+
+**Don't**
+
+- Put a deadline, an error or the main button only in the right rail.
+- Move the main column to the right for variety.
+
+**Web:** a two-column grid, `2fr 1fr`, with the extras in an `aside`.
+
+**Phone:** there's no left half, there's an order. Main thing first, extras under it. On a tablet, two panes with the extras at the end side.
+
+## A break every three or four paragraphs
+
+> A heading makes the eyes start across again.
+
+**Key insights**
+
+- In nine paragraphs without a break, the scan runs down the edge and **never comes back into the text**.
+- Every heading or picture **restarts a sweep across**, so more of the page gets seen.
+- With good headings people scan from heading to heading, then read the part they came for. That's the scan you want.
+
+**Do**
+
+- Add a heading, a picture, a list or a quote after every **3 or 4 paragraphs**.
+- Leave more space above a heading than below it, and make it clearly bigger or bolder than the text.
+
+**Don't**
+
+- Use a decorative stock photo as the break. It gets skipped.
+- Fake a heading with bold text. Screen readers can't jump to it.
+
+**Web:** real `h2` and `h3` elements. A console check finds the longest run without a break.
+
+**Phone:** three paragraphs already fill the screen, so aim for one break in view at all times.

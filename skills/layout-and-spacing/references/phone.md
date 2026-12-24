@@ -212,6 +212,131 @@ FilledButton(
 )
 ```
 
+## Key message in the first two lines
+
+```swift
+// SwiftUI: the answer straight under the title, one step larger than the body
+VStack(alignment: .leading, spacing: 12) {
+    Text("Can I change my delivery day?").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+    Text("**Yes, until 8 pm the day before.** Open Deliveries and pick a new day.").font(.title3)
+    Text("Changes after 8 pm move to the week after.").font(.body).foregroundStyle(.secondary)
+}
+```
+
+```kotlin
+// Jetpack Compose
+Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Text("Can I change my delivery day?", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+    Text("Yes, until 8 pm the day before.", style = MaterialTheme.typography.titleMedium)
+    Text("Changes after 8 pm move to the week after.", style = MaterialTheme.typography.bodyLarge)
+}
+```
+
+```dart
+// Flutter
+Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Semantics(header: true, child: Text('Can I change my delivery day?', style: text.headlineSmall)),
+  const SizedBox(height: 12),
+  Text('Yes, until 8 pm the day before.', style: text.titleMedium),
+  const SizedBox(height: 12),
+  Text('Changes after 8 pm move to the week after.', style: text.bodyLarge),
+])
+```
+
+In a notification the title and the first few words are all most people see: "Delivery moved to Friday", not "An update about your order".
+
+## Lead with the two most telling words
+
+Rows cut off at the end, so put the shared part in the section header and the difference first:
+
+```swift
+// SwiftUI
+Section("Deliveries") {
+    ForEach(topics) { Text($0.title).lineLimit(2) }   // "Pause for a week", "Change address"
+}
+Text(fileName).lineLimit(1).truncationMode(.middle)   // names that differ only at the end
+```
+
+```kotlin
+// Jetpack Compose
+item { Text("Deliveries", style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() }) }
+items(topics) { Text(it.title, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+```
+
+```dart
+// Flutter
+ListTile(title: Text(topic.title, maxLines: 2, overflow: TextOverflow.ellipsis))
+```
+
+## Main content left, extras right
+
+Order on a phone, two panes on a tablet. Rows start at the leading edge, so they mirror by themselves in right-to-left languages:
+
+```swift
+// SwiftUI
+@Environment(\.horizontalSizeClass) private var width
+
+var body: some View {
+    ScrollView {
+        if width == .regular {
+            HStack(alignment: .top, spacing: 32) {
+                MainContent().frame(maxWidth: .infinity)
+                Extras().frame(width: 280)
+            }
+        } else {
+            VStack(spacing: 32) { MainContent(); Extras() }
+        }
+    }
+}
+```
+
+```kotlin
+// Jetpack Compose
+BoxWithConstraints {
+    if (maxWidth >= 840.dp) Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        MainContent(Modifier.weight(2f))
+        Extras(Modifier.weight(1f))
+    } else Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+        MainContent()
+        Extras()
+    }
+}
+```
+
+```dart
+// Flutter
+LayoutBuilder(builder: (context, c) => c.maxWidth >= 840
+  ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+      Expanded(flex: 2, child: MainContent()), SizedBox(width: 32), Expanded(child: Extras()),
+    ])
+  : const Column(children: [MainContent(), SizedBox(height: 32), Extras()]))
+```
+
+## A break every three or four paragraphs
+
+Mark the headings as headings, so VoiceOver and TalkBack users can jump between them:
+
+```swift
+// SwiftUI
+Text("Refunds take 3 to 5 days").font(.title3.bold())
+    .padding(.top, 32).padding(.bottom, 8)
+    .accessibilityAddTraits(.isHeader)
+```
+
+```kotlin
+// Jetpack Compose
+Text("Refunds take 3 to 5 days", style = MaterialTheme.typography.titleLarge,
+    modifier = Modifier.padding(top = 32.dp, bottom = 8.dp).semantics { heading() })
+```
+
+```dart
+// Flutter
+Padding(
+  padding: const EdgeInsets.only(top: 32, bottom: 8),
+  child: Semantics(header: true, child: Text('Refunds take 3 to 5 days', style: text.titleLarge)),
+)
+```
+
 ## Touch and tablet notes
 
 - **Phone margins:** 16 pt or dp at the screen edges is the usual minimum (iOS uses 16 or 20 pt depending on the phone, Material uses 16 dp on compact screens), inside the safe area. Backgrounds can run to the edge; content stays inside.
@@ -222,3 +347,5 @@ FilledButton(
 - **Three values on a phone:** 8 / 16 / 32 (tight, item, section) covers most phone screens; tablets and desktop usually step the item and section values up (24 / 48) and keep tight at 8.
 - **Padding that follows the type** matters most at large text sizes: tie control padding to the label's text style (`@ScaledMetric(relativeTo:)`, the label's `sp` size in dp, Flutter's `TextScaler`), and let gaps between sections stay fixed.
 - **Touch targets:** removing gaps never shrinks a target; each tappable item stays at least 44×44 pt (iOS) or 48×48 dp (Android), and adjacent targets keep at least 8 apart.
+- **Scanning on a phone** keeps the same habit in a narrow column: the top lines get read, then the start of each row. There's no quiet right half, so what counts is how far down something sits.
+- **Large text settings** turn two lines into four. Keep the key message to one short sentence, so it still fits above the fold at the largest size.

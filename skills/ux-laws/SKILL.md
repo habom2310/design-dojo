@@ -81,7 +81,7 @@ Each law is a habit of how people see and decide, turned into a rule for screens
 **Do**
 
 - Keep real promotions looking different from system messages.
-- Say the news in the first few words.
+- Say the news in the first few words (`layout-and-spacing`, "Lead with the two most telling words").
 
 **Don't**
 

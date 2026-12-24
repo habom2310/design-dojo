@@ -61,7 +61,7 @@ You don't have to pick a skill. Claude reads each skill's short description and 
 
 | Skill | What it's for | Try asking | |
 | --- | --- | --- | --- |
-| [layout-and-spacing](skills/layout-and-spacing/SKILL.md) | White space, a spacing scale, line length, three gap sizes, an 8px grid check | "My layout looks cheap but I can't say why, audit the spacing" | [Demos](https://habom2310.github.io/design-dojo/#layout-and-spacing) |
+| [layout-and-spacing](skills/layout-and-spacing/SKILL.md) | White space, a spacing scale, line length, three gap sizes, an 8px grid check, text laid out for how people scan (the F pattern) | "My layout looks cheap but I can't say why, audit the spacing" | [Demos](https://habom2310.github.io/design-dojo/#layout-and-spacing) |
 | [data-tables](skills/data-tables/SKILL.md) | Alignment, row lines and heights, pinned headers and columns, missing values, long names, status shapes | "This invoices table is hard to scan, clean it up" | [Demos](https://habom2310.github.io/design-dojo/#data-tables) |
 | [small-screen-layouts](skills/small-screen-layouts/SKILL.md) | Tables, big numbers, tap targets, bottom bars and picking several rows at phone width | "Make this admin table usable on a phone" | [Demos](https://habom2310.github.io/design-dojo/#small-screen-layouts) |
 | [visual-polish-details](skills/visual-polish-details/SKILL.md) | Nested corners, optical centring, frosted bars, hit areas, last words, font weights | "Make my tab bar and clock look as polished as iOS" | [Demos](https://habom2310.github.io/design-dojo/#visual-polish-details) |
