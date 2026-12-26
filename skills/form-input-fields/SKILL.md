@@ -1,11 +1,11 @@
 ---
 name: form-input-fields
-description: Text field and search box rules for web and iOS, Android and Flutter apps - visible label above the field (not placeholder-only), 44px tall with 16px text (stops iOS zoom), a real focus ring, a 3:1 border, errors after blur (not while typing), the right type, inputmode and autocomplete, and a search bar that looks like search, opens with ⌘K or /, shows results as you type (debounce, highlighted matches) and clears on the first Escape. Use when building or reviewing text fields, sign-in, sign-up, search bars, autocomplete or form validation. Not for prefilling whole flows (see ux-laws), command palettes (see overlay-and-loading-transitions) or the error shake (see icon-and-button-feedback).
+description: Text field, search box and AI prompt box rules for web and iOS, Android and Flutter apps - visible label (not placeholder-only), 44px tall with 16px text (no iOS zoom), a real focus ring, 3:1 border, errors after blur, right type and autocomplete; a search bar with ⌘K or /, live results and a first Escape that clears; a chat or prompt box (composer) that grows with the text, wakes Send, uploads attachments in place and turns Send into Stop. Use when building or reviewing text fields, sign-in, sign-up, search, autocomplete, chat inputs or validation. Not for prefilling whole flows (see ux-laws), command palettes (see overlay-and-loading-transitions) or the error shake (see icon-and-button-feedback).
 ---
 
 # Form input fields
 
-The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it, and four more make a search box easy to find and quick to use. Colours use the tokens from `color-and-palettes`; there's no motion here beyond the ring appearing.
+The text field is the control people touch most and the one that most often looks cheap. A few rules with numbers fix most of it. After them come the search box, then the prompt box people type into when they talk to an AI or to each other. Colours use the tokens from `color-and-palettes` and timings come from `motion-principles`; there's little motion here, because people use these all day.
 
 **How to use it:** find the pattern below and follow its do and don't. Then open the code for the screen you're building: [web](references/web.md) for sites and web apps, [phone](references/phone.md) for iPhone, iPad and Android apps. Both files use the same headings as this one.
 
@@ -68,6 +68,7 @@ The text field is the control people touch most and the one that most often look
 - A border that only darkens a shade is easy to miss. A **2px ring with a 2px gap** isn't.
 - The ring needs **3:1 contrast** against the page behind it.
 - Text fields match `:focus-visible` for mouse, touch and keyboard alike, so one rule covers everyone.
+- When the text shares its box with buttons, the ring goes round **the whole box**, and the border keeps its colour. The box is what people see as the field.
 
 **Do**
 
@@ -78,6 +79,7 @@ The text field is the control people touch most and the one that most often look
 
 - Remove the outline without putting something stronger in its place.
 - Signal focus with a slightly darker border alone.
+- Show two rings at once. When a button inside the box has focus, only the button gets one.
 
 **Web:** style `:focus-visible` once for inputs, selects and textareas.
 
@@ -253,3 +255,109 @@ The text field is the control people touch most and the one that most often look
 **Web:** handle Escape yourself, because browsers disagree: some clear a search field, others do nothing.
 
 **Phone:** two controls instead of two presses: × inside the box clears, Cancel beside it closes. On Android, Back closes the keyboard first and then the search.
+
+## Prompt box that grows, toolbar that stays
+
+> People should be able to read back what they're about to send.
+
+**Key insights**
+
+- Start at **one line**. Each new line makes the box one line taller, and after about **six lines** it stops and the text scrolls inside.
+- The bottom edge is fixed, so the box grows **upwards**. The row of buttons under the text never moves, and neither does the thumb over Send.
+- The buttons sit in **their own row below the text**. Beside it, they take away width and drift as the text grows.
+- The height changes **at once, with no animation**. It happens in the middle of typing, where any movement is a distraction.
+
+**Do**
+
+- Shrink back to one line after sending.
+- On a computer, let Enter send and Shift + Enter start a new line.
+- Put the cursor in the text when someone clicks any empty part of the box.
+
+**Don't**
+
+- Keep a long question in a single line that scrolls sideways or shows one row at a time.
+- Send on Enter while someone is still choosing a character, as in Japanese or Chinese.
+- Let the box push the conversation off the screen.
+
+**Web:** `field-sizing: content` with a `max-height`, and three lines of JS for browsers without it.
+
+**Phone:** native fields take a range of lines, one to six. The box sits on top of the keyboard, and Return starts a new line because Send is right there.
+
+## Send wakes up with the first letter
+
+> A bright button on an empty box promises something it can't do.
+
+**Key insights**
+
+- Empty box: Send is a **quiet grey**. First letter: it fills with the **accent colour in 150 ms**. That's how people learn they can go.
+- It's **visible from the start and in the same place**. A button that pops up later moves things around and has to be found.
+- **Spaces don't count** as text. An attached file does, if your product can work with a file alone.
+- Pasting, dictating and tapping a starter all have to wake it, so watch **the value and not the keys**.
+
+**Do**
+
+- Let a starter like "Write a reply" fill the box and stop there, so people can finish the sentence.
+- Keep the arrow readable while it's quiet: 3:1 against its circle.
+
+**Don't**
+
+- Give another button in the box the accent colour. Only Send has it.
+- Show an error for pressing Send on an empty box. Do nothing.
+
+**Web:** `aria-disabled` and a check in the submit handler. The `disabled` attribute drops keyboard focus each time the box empties.
+
+**Phone:** a filled round button with a clear disabled look, and a 44 pt or 48 dp target around it.
+
+## Files upload inside the box
+
+> A dialog stops people in the middle of a sentence.
+
+**Key insights**
+
+- Each file becomes a **chip above the text** the moment it's picked, with its name and a **ring that fills** round its icon.
+- **Typing goes on** during the upload. Most uploads are done before the question is.
+- When it's done, the ring goes and "Uploading 68%" turns into **the size**. The chip never changes width by much, so nothing jumps.
+- A failed file keeps its chip and gets **Retry inside it**. The text and the other files are untouched.
+
+**Do**
+
+- Take files from the + button, from a paste and from a drop anywhere on the box.
+- Give every chip an × with a 44px target, also during the upload.
+- Keep Send quiet until the last file is ready, or send by itself when it is.
+
+**Don't**
+
+- Cover the box with a progress window.
+- Show a spinner when you know the percentage.
+- Clear the text when an upload fails.
+
+**Web:** `fetch` doesn't report upload progress. Use `XMLHttpRequest` and its `upload.onprogress`.
+
+**Phone:** one row of chips that scrolls sideways, so the box stays small above the keyboard. Photos show as a small picture with no name.
+
+## Send turns into Stop
+
+> If you can start it, you can stop it, from the same place.
+
+**Key insights**
+
+- While the answer is being written, Send becomes **a square in the same circle**, with a thin ring turning round it. The finger is already there.
+- One button does both, because sending and stopping are **never both possible**.
+- Stopping **keeps what was written**. Stop before the first word and the question goes **back into the box**, ready to fix.
+- A double-click would send and stop at once, so ignore the second press for about **half a second**.
+
+**Do**
+
+- Stop the work on the server too, and not only the words on the screen.
+- Let people type their next question while the answer is still coming.
+- Change the spoken name from "Send" to "Stop" together with the icon.
+
+**Don't**
+
+- Put Stop somewhere else, like a pill floating over the answer.
+- Swap Send for a spinner that can't be pressed.
+- Remove a half-written answer.
+
+**Web:** an `AbortController` on the request, and Escape as a second way to stop. The icons change like in "Blurred icon swap" (`icon-and-button-feedback`).
+
+**Phone:** put the keyboard away on Send, so the answer has the screen, and leave the box with its Stop button in view.

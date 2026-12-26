@@ -4,9 +4,9 @@ HTML, CSS and JS for each pattern in [SKILL.md](../SKILL.md), under the same hea
 
 ## Shared setup
 
-The text field is the control people touch most and the one that most often looks cheap. Six rules with numbers fix most of it: a label that stays, a size that fits fingers and stops zoom, a focus ring you can't miss, a border you can see, errors at the right moment, and the right keyboard. The search box has four patterns of its own at the end. Colours use the tokens from `color-and-palettes`; there's no motion here beyond the ring appearing.
+The text field is the control people touch most and the one that most often looks cheap. Most of it comes down to a label that stays, a size that fits fingers and stops zoom, a focus ring you can't miss, a border you can see, errors at the right moment, and the right keyboard. The search box and the prompt box have patterns of their own further down. Colours use the tokens from `color-and-palettes`, timings the ones from `motion-principles`.
 
-One field with all six rules:
+One field with all of these:
 
 ```html
 <div class="field">
@@ -87,6 +87,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 ```
 
 If you style the ring with `box-shadow` instead (for rounded corners in old browsers), keep a transparent `outline` too, so Windows High Contrast mode still shows something: `outline: 2px solid transparent`.
+
+When the text shares a box with buttons (a prompt box, a tag field, an amount with a currency menu), ring the box and take the ring off the text. `:focus-within` would also match when a button inside has focus, and then two rings show; `:has()` doesn't.
+
+```css
+.prompt:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }   /* the border keeps its colour */
+.prompt textarea:focus-visible { outline: none; }
+```
 
 The ring colour needs 3:1 against the page background. The teal above on a near-black page (`#0b0b0f`) is about 7.9:1.
 
@@ -356,3 +363,253 @@ document.querySelector('.search-clear').addEventListener('click', clearSearch);
 ```
 
 If the box shows recent searches when it's empty, they appear after the first press, and the search someone just cleared can be the top one, so nothing is lost.
+
+## Prompt box that grows, toolbar that stays
+
+**Looks like:** a rounded box at the bottom of a chat. Type past the end of the line and the box gets one line taller at the top, while +, "Search the web" and Send stay exactly where they were. At the seventh line the box stops and the text scrolls.
+
+**Rule of thumb:** one line to start, six at most, buttons in a row of their own. The same form carries the next three patterns.
+
+```html
+<form class="prompt">
+  <ul class="prompt-files" aria-label="Attached files" hidden></ul>
+  <textarea rows="1" aria-label="Ask about your invoices" placeholder="Ask about your invoices"></textarea>
+  <div class="prompt-bar">
+    <button type="button" class="prompt-tool" aria-label="Add a file">+</button>
+    <button type="button" class="prompt-tool" aria-pressed="false">Search the web</button>
+    <button type="submit" class="prompt-send" aria-label="Send" aria-disabled="true">
+      <svg class="up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"
+           stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      <svg class="square" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>
+      <svg class="turning" aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20.75" pathLength="100"/></svg>
+    </button>
+  </div>
+</form>
+```
+
+```css
+.chat { display: flex; flex-direction: column; height: 100dvh; }
+.chat-messages { flex: 1; min-height: 0; overflow-y: auto; }    /* gives up the space the box takes */
+
+.prompt { padding: 6px; border: 1px solid var(--field-border); border-radius: 24px; cursor: text; }
+.prompt textarea {
+  display: block; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 0; background: none;
+  font: inherit; font-size: max(16px, 1rem); line-height: 1.5; resize: none;
+  field-sizing: content;                                        /* grows by itself */
+  max-height: calc(6lh + 16px); overflow-y: auto;               /* six lines plus the padding */
+}
+.prompt-bar { display: flex; align-items: center; gap: 4px; }
+.prompt-send { margin-left: auto; }
+```
+
+```js
+const form = document.querySelector('.prompt');
+const text = form.querySelector('textarea');
+
+function fitHeight() {
+  if (CSS.supports('field-sizing', 'content')) return;
+  text.style.height = 'auto';                                   // so it can shrink too
+  text.style.height = text.scrollHeight + 'px';
+}
+text.addEventListener('input', fitHeight);
+
+const touchFirst = matchMedia('(hover: none) and (pointer: coarse)');
+text.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing || touchFirst.matches) return;
+  e.preventDefault();
+  if (!form.classList.contains('is-busy')) form.requestSubmit();   // Enter never stops an answer
+});
+
+// A click on the box's empty parts lands in the text
+form.addEventListener('pointerdown', e => {
+  if (e.target !== form && !e.target.matches('.prompt-bar')) return;
+  e.preventDefault(); text.focus();
+});
+```
+
+Setting `text.value` from code doesn't fire `input`, so call `fitHeight()` and `wake()` (below) after you clear or fill the box.
+
+## Send wakes up with the first letter
+
+**Looks like:** the arrow sits in a pale grey circle. Type "H" and the circle turns the accent colour; delete it and it goes grey again. It never moves.
+
+**Rule of thumb:** one function decides, and everything that can change the answer calls it.
+
+```js
+const send = form.querySelector('.prompt-send');
+let ready = 0, waiting = 0;                   // attached files: uploaded, and not there yet (or failed)
+
+const canSend = () => (text.value.trim() !== '' || ready > 0) && waiting === 0;
+function wake() { if (!form.classList.contains('is-busy')) send.setAttribute('aria-disabled', String(!canSend())); }
+text.addEventListener('input', wake);        // typing, pasting, dictation and undo all arrive here
+
+function fillBox(words) { text.value = words; fitHeight(); wake(); }
+document.querySelectorAll('.starter').forEach(b =>
+  b.addEventListener('click', () => { fillBox(b.dataset.text); text.focus(); }));      // fills, doesn't send
+```
+
+```css
+.prompt-send {
+  position: relative; isolation: isolate; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--on-accent);
+}
+.prompt-send::before {                       /* a 36px circle in a 44px target */
+  content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: 50%;
+  background: var(--accent); transition: background-color 150ms var(--ease-out);
+}
+.prompt-send[aria-disabled="true"] { color: var(--ink-2); }
+.prompt-send[aria-disabled="true"]::before { background: color-mix(in oklab, var(--surface-2), var(--ink) 8%); }
+```
+
+```jsx
+// React
+const canSend = (value.trim() !== '' || files.length > 0) && files.every(f => f.done);
+<button type="submit" aria-label={busy ? 'Stop' : 'Send'} aria-disabled={!busy && !canSend}>…</button>
+```
+
+## Files upload inside the box
+
+**Looks like:** you press + and pick two quotes. Two chips appear over your half-written question, each with a ring filling round "PDF" and "Uploading 40%". You go on typing. The rings disappear, "2.1 MB" takes their place and Send wakes up.
+
+**Rule of thumb:** the chip is there before the upload starts, and it's the only place that shows how the upload is going.
+
+```js
+const files = form.querySelector('.prompt-files');
+
+function addFile(file) {
+  const li = document.createElement('li');
+  li.innerHTML = `
+    <span class="ring"><svg viewBox="0 0 36 36" aria-hidden="true">
+      <circle class="rail" cx="18" cy="18" r="16"/><circle class="part" cx="18" cy="18" r="16" pathLength="100"/></svg></span>
+    <span><b></b><small></small></span>
+    <button type="button" class="retry" hidden>Retry</button>
+    <button type="button" class="remove">×</button>`;
+  li.querySelector('b').textContent = file.name;                       // never innerHTML: the name comes from outside
+  li.querySelector('.remove').setAttribute('aria-label', `Remove ${file.name}`);
+  li.querySelector('.retry').setAttribute('aria-label', `Retry ${file.name}`);
+  const note = li.querySelector('small'), retry = li.querySelector('.retry');
+  let request, state = '';
+
+  const to = next => {                                                 // '', 'uploading', 'done' or 'failed'
+    const waits = s => s === 'uploading' || s === 'failed';
+    waiting += waits(next) - waits(state);
+    ready += (next === 'done') - (state === 'done');
+    state = next; li.dataset.state = next; retry.hidden = next !== 'failed'; wake();
+  };
+  const upload = () => {
+    to('uploading'); note.textContent = 'Uploading 0%';
+    request = new XMLHttpRequest();                                    // fetch has no upload progress
+    request.upload.onprogress = e => {
+      if (!e.lengthComputable) return;
+      const p = Math.round(e.loaded / e.total * 100);
+      li.style.setProperty('--p', p); note.textContent = `Uploading ${p}%`;
+    };
+    request.onload = () => {
+      if (request.status >= 400) return request.onerror();
+      to('done'); note.textContent = `${(file.size / 1e6).toFixed(1)} MB`;
+    };
+    request.onerror = () => { to('failed'); note.textContent = "Didn't upload"; };
+    request.open('POST', '/api/files');
+    const body = new FormData(); body.append('file', file);
+    request.send(body);
+  };
+  retry.onclick = upload;
+  li.querySelector('.remove').onclick = () => {
+    request.abort(); to(''); li.remove(); files.hidden = !files.children.length; text.focus();
+  };
+  files.append(li); files.hidden = false;
+  upload();
+}
+
+// On Send the chips leave the box; if nothing comes of it, they come back
+function takeFiles() { const sent = [...files.children]; files.replaceChildren(); files.hidden = true; ready = 0; return sent; }
+function putFiles(sent) { files.prepend(...sent); ready += sent.length; files.hidden = !files.children.length; }
+
+// + opens a hidden <input type="file" multiple>; paste and drop go the same way
+form.addEventListener('paste', e => {
+  if (!e.clipboardData.files.length) return;                           // plain text pastes as usual
+  e.preventDefault(); [...e.clipboardData.files].forEach(addFile);
+});
+form.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+form.addEventListener('drop', e => {
+  if (!e.dataTransfer.files.length) return;
+  e.preventDefault(); [...e.dataTransfer.files].forEach(addFile);
+});
+```
+
+```css
+.prompt-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 4px 4px 2px; list-style: none; }
+.prompt-files li { display: flex; align-items: center; gap: 8px; height: 48px; padding-left: 6px; border-radius: 14px; }
+.prompt-files b, .prompt-files small { display: block; }
+.prompt-files small { font-variant-numeric: tabular-nums; }            /* the percentage doesn't wobble */
+.prompt-files button { min-width: 44px; min-height: 44px; }
+.ring svg { width: 36px; height: 36px; rotate: -90deg; fill: none; stroke-width: 2.5; }
+.ring .rail { stroke: var(--line); }
+.ring .part { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0)); }
+[data-state="done"] .ring svg { opacity: 0; transition: opacity 300ms var(--ease-out); }
+@media (max-width: 600px) { .prompt-files { flex-wrap: nowrap; overflow-x: auto; } .prompt-files li { flex: none; } }
+```
+
+Announce only the ends ("Quote June.pdf is ready", "didn't upload") in a `role="status"` line. A live percentage would talk over everything else. Check size and type before the upload, and say in the chip what's wrong.
+
+## Send turns into Stop
+
+**Looks like:** you press the arrow. It shrinks into a square inside the same circle and a thin arc starts turning round the edge while the answer appears above. Press again: the words stop where they are and the arrow comes back.
+
+**Rule of thumb:** same element, same place, two names. The class on the form drives the icon, the ring and the label.
+
+```js
+let request = null, startedAt = 0;
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (request) { if (performance.now() - startedAt > 500) request.abort(); return; }   // a double-click doesn't stop it
+  if (send.getAttribute('aria-disabled') === 'true') return;
+  ask(text.value.trim());
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing) request?.abort(); });
+
+function busy(on) {
+  form.classList.toggle('is-busy', on);
+  send.setAttribute('aria-label', on ? 'Stop' : 'Send');
+  if (on) send.setAttribute('aria-disabled', 'false'); else wake();
+}
+
+async function ask(question) {
+  request = new AbortController(); startedAt = performance.now();
+  const answer = addMessage(question);                 // your own: draws the question, returns the empty answer
+  const sent = takeFiles();                            // send their ids along with the question
+  let wrote = false;
+  fillBox(''); busy(true);
+  try {
+    const res = await fetch('/api/ask', { method: 'POST', body: JSON.stringify({ question }),
+      headers: { 'content-type': 'application/json' }, signal: request.signal });
+    if (!res.ok) throw new Error(res.status);
+    for await (const words of readWords(res.body)) { answer.append(words); wrote = true; }
+  } catch (err) {
+    if (wrote) answer.after(note(err.name === 'AbortError' ? 'Stopped' : 'The answer was cut off'));
+    else { removeLastMessage(); putFiles(sent); if (!text.value) fillBox(question); }     // nothing came: give it all back
+  } finally { request = null; busy(false); }
+}
+
+async function* readWords(body) {
+  const reader = body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let r; !(r = await reader.read()).done;) yield r.value;
+}
+```
+
+```css
+.prompt-send > svg { grid-area: 1 / 1; width: 20px; height: 20px; transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out), filter 200ms var(--ease-out); }
+.square, .is-busy .up { opacity: 0; scale: 0.5; filter: blur(4px); }
+.is-busy .square { opacity: 1; scale: 1; filter: none; }
+.prompt-send > .turning { width: 44px; height: 44px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 28 72; opacity: 0; }
+.is-busy .turning { opacity: 1; animation: turn 1s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .is-busy .turning { animation: none; stroke-dasharray: none; }          /* a still, closed ring */
+  .prompt-send > svg { transition: opacity 150ms; scale: 1; filter: none; }
+}
+```
+
+- On the server, stop the model's work when the connection closes. Otherwise it goes on writing, and costing, for nobody.
+- If a dialog or menu is open, let Escape close that first.

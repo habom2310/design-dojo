@@ -4,7 +4,7 @@ SwiftUI, Jetpack Compose and Flutter for the patterns in [SKILL.md](../SKILL.md)
 
 ## Shared setup
 
-The same six rules with the platform's own text field. The search box is further down.
+The same rules with the platform's own text field. The search box and the prompt box are further down.
 
 ```swift
 // SwiftUI
@@ -250,6 +250,280 @@ Row(children: [
 
 With a keyboard attached, give Escape the same two steps as on the web.
 
+## Prompt box that grows, toolbar that stays
+
+The range of lines is built in. Fix the box to the bottom of the screen and let it ride on the keyboard. The next three patterns use the same box.
+
+```swift
+// SwiftUI
+struct PromptBox: View {
+  @Binding var text: String
+  var answering: Bool
+  var canSend: Bool
+  var onPress: () -> Void
+  @FocusState private var typing: Bool
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      TextField("Ask about your invoices", text: $text, axis: .vertical)
+        .lineLimit(1...6)                                   // then it scrolls
+        .focused($typing)
+        .padding(.horizontal, 10).padding(.vertical, 8)
+      HStack(spacing: 4) {
+        Button("Add a file", systemImage: "plus") { }
+          .labelStyle(.iconOnly).frame(width: 44, height: 44)
+        Spacer()
+        SendButton(answering: answering, canSend: canSend) { if !answering { typing = false }; onPress() }
+      }
+    }
+    .padding(6)
+    .background(.background, in: .rect(cornerRadius: 24))
+    .overlay(RoundedRectangle(cornerRadius: 24).stroke(.secondary))
+    .overlay(RoundedRectangle(cornerRadius: 27).stroke(.tint, lineWidth: 2).padding(-3).opacity(typing ? 1 : 0))
+    .contentShape(.rect(cornerRadius: 24))
+    .onTapGesture { typing = true }
+  }
+}
+
+// On the chat screen:
+messages.safeAreaInset(edge: .bottom) { PromptBox(/* … */).padding(12) }
+```
+
+```kotlin
+// Jetpack Compose
+var focused by remember { mutableStateOf(false) }
+Column(
+  Modifier
+    .imePadding()                                            // sits on the keyboard
+    .padding(12.dp)
+    .border(if (focused) 2.dp else 1.dp, if (focused) colorScheme.primary else colorScheme.outline, RoundedCornerShape(24.dp))
+    .padding(6.dp)
+) {
+  BasicTextField(
+    value = text, onValueChange = onText,
+    minLines = 1, maxLines = 6,
+    textStyle = typography.bodyLarge.copy(color = colorScheme.onSurface),
+    cursorBrush = SolidColor(colorScheme.primary),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp).onFocusChanged { focused = it.isFocused },
+    decorationBox = { field ->
+      Box { if (text.isEmpty()) Text("Ask about your invoices", color = colorScheme.onSurfaceVariant); field() }
+    },
+  )
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    IconButton(onClick = onAdd) { Icon(Icons.Default.Add, contentDescription = "Add a file") }
+    Spacer(Modifier.weight(1f))
+    SendButton(answering, canSend, onPress)
+  }
+}
+```
+
+`colorScheme` and `typography` stand for `MaterialTheme.colorScheme` and `MaterialTheme.typography`.
+
+```dart
+// Flutter: a Scaffold already lifts its body above the keyboard
+Column(children: [
+  Expanded(child: messages),
+  SafeArea(
+    child: Container(
+      margin: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(width: focus.hasFocus ? 2 : 1, color: focus.hasFocus ? colors.primary : colors.outline),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(
+          controller: controller, focusNode: focus,
+          minLines: 1, maxLines: 6,
+          textInputAction: TextInputAction.newline,
+          decoration: const InputDecoration.collapsed(hintText: 'Ask about your invoices'),
+        ),
+        Row(children: [
+          IconButton(icon: const Icon(Icons.add), tooltip: 'Add a file', onPressed: addFile),
+          const Spacer(),
+          SendButton(answering: answering, canSend: canSend, onPressed: press),
+        ]),
+      ]),
+    ),
+  ),
+])
+```
+
+In Compose and Flutter the outline itself gets thicker on focus, as Material's own fields do. The text inside has no outline of its own.
+
+## Send wakes up with the first letter
+
+```swift
+var canSend: Bool {
+  let hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  return (hasText || !files.isEmpty) && files.allSatisfy(\.done)
+}
+```
+
+```kotlin
+val canSend = (text.isNotBlank() || files.isNotEmpty()) && files.all { it.done }
+```
+
+```dart
+bool get canSend => (controller.text.trim().isNotEmpty || files.isNotEmpty) && files.every((f) => f.done);
+// controller.addListener(() => setState(() {})) in initState, so the button hears every change
+```
+
+Pass it to the button under "Send turns into Stop". Material's filled button has its own quiet look when it's disabled; the SwiftUI one draws it.
+
+## Files upload inside the box
+
+The ring is a circle drawn up to the progress. Put the chips in a row that scrolls sideways, above the text.
+
+```swift
+// SwiftUI: the ring round the file's icon
+ZStack {
+  Circle().stroke(.quaternary, lineWidth: 2.5)
+  Circle().trim(from: 0, to: file.progress)
+    .stroke(.tint, style: .init(lineWidth: 2.5, lineCap: .round))
+    .rotationEffect(.degrees(-90))
+  Text(file.kind).font(.caption2.weight(.semibold))
+}
+.frame(width: 36, height: 36)
+.accessibilityElement()
+.accessibilityLabel(file.name)
+.accessibilityValue(file.done ? file.size : "Uploading \(Int(file.progress * 100)) percent")
+```
+
+```kotlin
+// Jetpack Compose
+LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+  items(files, key = { it.id }) { file ->
+    Row(
+      Modifier.height(48.dp).background(colorScheme.surfaceContainerHigh, RoundedCornerShape(14.dp)).padding(start = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Box(contentAlignment = Alignment.Center) {
+        if (!file.done) CircularProgressIndicator(progress = { file.progress }, Modifier.size(36.dp), strokeWidth = 2.5.dp)
+        Text(file.kind, style = typography.labelSmall)
+      }
+      Column(Modifier.padding(start = 8.dp)) {
+        Text(file.name, style = typography.labelLarge, maxLines = 1)
+        Text(file.note, style = typography.bodySmall)        // "Uploading 68%", "2.1 MB" or "Didn't upload"
+      }
+      if (file.failed) TextButton(onClick = { onRetry(file) }) { Text("Retry") }
+      IconButton(onClick = { onRemove(file) }) { Icon(Icons.Default.Close, contentDescription = "Remove ${file.name}") }
+    }
+  }
+}
+```
+
+```dart
+// Flutter: the ring round the file's icon
+SizedBox.square(
+  dimension: 36,
+  child: Stack(alignment: Alignment.center, children: [
+    if (!file.done)
+      Positioned.fill(child: CircularProgressIndicator(value: file.progress, strokeWidth: 2.5)),
+    Text(file.kind, style: Theme.of(context).textTheme.labelSmall),
+  ]),
+)
+```
+
+For the picker itself use the system's: `PhotosPicker` and `.fileImporter` in SwiftUI, `ActivityResultContracts.PickVisualMedia` and `OpenMultipleDocuments` on Android. They need no permission to the whole library.
+
+## Send turns into Stop
+
+```swift
+// SwiftUI
+struct SendButton: View {
+  var answering: Bool, canSend: Bool
+  var action: () -> Void
+  @State private var turning = false
+  private var awake: Bool { answering || canSend }
+  @Environment(\.accessibilityReduceMotion) private var calm
+
+  var body: some View {
+    Button(action: action) {
+      Image(systemName: answering ? "stop.fill" : "arrow.up")
+        .font(.system(size: 16, weight: .bold))
+        .contentTransition(.symbolEffect(.replace))
+        .foregroundStyle(awake ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+        .frame(width: 36, height: 36)
+        .background(awake ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary), in: .circle)
+        .frame(width: 44, height: 44).contentShape(.circle)       // the target
+        .animation(.easeOut(duration: 0.15), value: awake)
+    }
+    .buttonStyle(.plain)
+    .disabled(!awake)
+    .overlay {
+      if answering {
+        Circle().trim(from: 0, to: calm ? 1 : 0.28)
+          .stroke(.tint, style: .init(lineWidth: 2, lineCap: .round))
+          .rotationEffect(.degrees(turning && !calm ? 360 : 0))
+          .animation(calm ? nil : .linear(duration: 1).repeatForever(autoreverses: false), value: turning)
+          .onAppear { turning = true }.onDisappear { turning = false }
+          .allowsHitTesting(false)
+      }
+    }
+    .accessibilityLabel(answering ? "Stop" : "Send")
+  }
+}
+
+// Stopping cancels the task that reads the answer:
+answerTask = Task { for try await words in api.ask(question) { answer += words } }
+answerTask?.cancel()
+```
+
+```kotlin
+// Jetpack Compose
+@Composable
+fun SendButton(answering: Boolean, canSend: Boolean, onPress: () -> Unit) {
+  Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+    if (answering) CircularProgressIndicator(Modifier.size(44.dp), strokeWidth = 2.dp)
+    FilledIconButton(onClick = onPress, enabled = answering || canSend, modifier = Modifier.size(36.dp)) {
+      Crossfade(answering, label = "send") { on ->
+        Icon(
+          if (on) Icons.Default.Stop else Icons.Default.ArrowUpward,
+          contentDescription = if (on) "Stop" else "Send",
+        )
+      }
+    }
+  }
+}
+
+// Stopping cancels the job that reads the answer:
+job = scope.launch { api.ask(question).collect { answer += it } }
+job?.cancel()
+```
+
+```dart
+// Flutter
+class SendButton extends StatelessWidget {
+  const SendButton({super.key, required this.answering, required this.canSend, required this.onPressed});
+  final bool answering, canSend;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 48,
+    child: Stack(alignment: Alignment.center, children: [
+      if (answering) const Positioned.fill(child: Padding(
+        padding: EdgeInsets.all(1), child: CircularProgressIndicator(strokeWidth: 2))),
+      IconButton.filled(
+        tooltip: answering ? 'Stop' : 'Send',
+        onPressed: answering || canSend ? onPressed : null,
+        icon: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: Icon(answering ? Icons.stop : Icons.arrow_upward, key: ValueKey(answering)),
+        ),
+      ),
+    ]),
+  );
+}
+
+// Stopping cancels the subscription that reads the answer:
+answer = api.ask(question).listen((words) => setState(() => reply += words));
+answer?.cancel();
+```
+
+In all three, ignore a press that comes less than half a second after Send, and close the connection when you cancel, so the server can stop too.
+
 ## Touch and tablet notes
 
 - **Zoom:** the 16px rule is about iOS Safari and web views on iPhone and iPad. Native text fields don't zoom, but keep body-size text (17 pt iOS, 16 sp Android) so fields stay readable.
@@ -260,3 +534,5 @@ With a keyboard attached, give Escape the same two steps as on the web.
 - **Errors for screen readers:** VoiceOver and TalkBack read the label, value and the described-by error; make sure the error appears in the accessibility tree (Compose `supportingText` and Flutter `errorText` do this).
 - **Tablets:** in landscape, keep fields at a readable width (about 360 to 480 px) rather than stretching them across the screen; two short fields (first and last name) can sit side by side.
 - **Search on a phone:** keep it in one place on every screen. If there's only room for an icon, tapping it should open the box with the keyboard already up.
+- **Prompt box on a phone:** leave room for at least two lines of the conversation above the box while the keyboard is up. If there isn't any, as in landscape, stop growing at three lines.
+- **Prompt box on a tablet:** keep it about 640 to 720 px wide and centred under the conversation. With a keyboard attached, Return sends, as on a computer.

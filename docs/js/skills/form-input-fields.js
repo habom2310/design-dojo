@@ -1,5 +1,6 @@
 /* form-input-fields: label outside, 44/16, focus ring, 3:1 border, errors after blur, input types,
-   and the search box: its look, its shortcut, results while typing, Escape */
+   the search box: its look, its shortcut, results while typing, Escape,
+   and the prompt box for AI and chat: growing, Send, files, Stop */
 {
 const { $, $$, icon } = DD;
 
@@ -83,12 +84,38 @@ function wireSearch(root, { wait = 180, onEscape, onPick } = {}) {
   return api;
 }
 
+/* The prompt box, shared by its demos. The page never opens a file or sends anything. */
+const sendIcon = `<svg class="pb-up" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
+const stopIcon = '<svg class="pb-sq" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
+const spinRing = '<svg class="pb-spin" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.75" pathLength="100"/></svg>';
+const promptBox = ({ value = '', files = false, hint = 'Ask about your invoices' } = {}) => `<form class="pb">${files ? '<ul class="pb-files" aria-label="Attached files" hidden></ul>' : ''}<textarea rows="1" aria-label="${hint}" placeholder="${hint}" autocomplete="off">${value}</textarea><div class="pb-bar"><button type="button" class="pb-tool pb-add" aria-label="Add a file">${icon.plus}</button><button type="button" class="pb-tool pb-web" aria-pressed="false">Search the web</button><button type="submit" class="pb-send" aria-label="Send">${sendIcon}${stopIcon}${spinRing}</button></div></form>`;
+
+function wirePrompt(root, { onSend, ready } = {}) {
+  const form = $(root, '.pb'), text = $(form, 'textarea'), send = $(form, '.pb-send'), web = $(form, '.pb-web');
+  const canSend = ready || (() => !!text.value.trim());
+  const api = { form, text, send, sync, fill };
+  function sync() {
+    if (!CSS.supports('field-sizing', 'content')) { text.style.height = 'auto'; text.style.height = text.scrollHeight + 'px'; }
+    if (!form.classList.contains('is-busy')) send.setAttribute('aria-disabled', String(!canSend()));
+  }
+  function fill(value) { text.value = value; sync(); }
+  text.addEventListener('input', sync);
+  text.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && DD.view !== 'phone') { e.preventDefault(); if (!form.classList.contains('is-busy')) form.requestSubmit(); }
+  });
+  web.addEventListener('click', () => web.setAttribute('aria-pressed', String(web.getAttribute('aria-pressed') !== 'true')));
+  form.addEventListener('submit', e => { e.preventDefault(); if (send.getAttribute('aria-disabled') !== 'true') onSend?.(text.value.trim()); });
+  form.addEventListener('pointerdown', e => { if (e.target === form || e.target.classList.contains('pb-bar')) { e.preventDefault(); text.focus({ preventScroll: true }); } });
+  sync();
+  return api;
+}
+
 DD.skill({
   slug: 'form-input-fields',
   name: 'Form input fields',
   group: 'Forms',
   tagline: 'The control people touch most.',
-  blurb: 'A visible label above the field, 44 px tall with 16 px text so iOS doesn\'t zoom, a 2 px focus ring, a border with 3:1 contrast, errors shown after you leave the field, and the right input type for the right keyboard. Then the search box: easy to spot, one key away, results while you type and an Escape that clears first. Nothing you type here is sent anywhere.',
+  blurb: 'A visible label above the field, 44 px tall with 16 px text so iOS doesn\'t zoom, a 2 px focus ring, a border with 3:1 contrast, errors shown after you leave the field, and the right input type for the right keyboard. Then the search box: easy to spot, one key away, results while you type and an Escape that clears first. And the prompt box for AI and chat: it grows with the text, takes files in place, and turns Send into Stop. Nothing you type here is sent anywhere.',
   css: `
   .ff { display: grid; gap: 6px; width: 100%; max-width: 280px; text-align: left; }
   .ff label { font-weight: 500; font-size: 14px; }
@@ -151,6 +178,61 @@ DD.skill({
   .sb-cancel { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--ink); font-weight: 500; cursor: pointer; }
   :root[data-view=phone] .sb-key, :root:not([data-view=phone]) .sb-cancel { display: none; }
   :root[data-view=phone] .sb-tabs button { min-height: 44px; }
+
+  /* the prompt box */
+  .pb { display: block; width: 100%; margin: 0; padding: 6px; border: 1px solid var(--field-border); border-radius: 24px; background: var(--surface-2); text-align: left; cursor: text; }
+  .pb:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .pb textarea { display: block; width: 100%; min-height: 40px; max-height: 160px; margin: 0; padding: 8px 10px; border: 0; background: none; color: var(--ink); font: 400 max(16px, 1rem)/24px var(--font); resize: none; field-sizing: content; overflow-y: auto; }
+  .pb textarea:focus-visible { outline: none; }
+  .pb textarea::placeholder { color: var(--ink-2); opacity: 1; }
+  .pb.is-fixed textarea { field-sizing: fixed; height: 40px !important; }
+  .pb-bar { display: flex; align-items: center; gap: 4px; }
+  .pb-tool, .pb-send { position: relative; isolation: isolate; flex: none; height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  .pb-tool::before, .pb-send::before { content: ""; position: absolute; z-index: -1; inset: 4px; border-radius: 999px; background: color-mix(in oklab, var(--surface-2), var(--ink) 8%); transition: background-color var(--dur-xs) var(--ease-out); }
+  .pb-tool { display: grid; place-items: center; border-radius: 999px; }
+  .pb-web { padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+  .pb-web::before { inset: 4px 0; }
+  .pb-web[aria-pressed=true] { color: var(--ink); }
+  .pb-web[aria-pressed=true]::before { background: color-mix(in oklab, var(--surface-2), var(--focus) 30%); }
+  .pb-send { display: grid; place-items: center; margin-left: auto; border-radius: 50%; color: var(--on-accent); transition: color var(--dur-xs) var(--ease-out); }
+  .pb-send::before { background: var(--accent); }
+  .pb-send > svg { grid-area: 1 / 1; }
+  .pb-send[aria-disabled=true] { color: var(--ink-2); cursor: default; }
+  .pb-send[aria-disabled=true]::before { background: color-mix(in oklab, var(--surface-2), var(--ink) 8%); }
+  .pb-up, .pb-sq { transition: opacity var(--dur-s) var(--ease-out), scale var(--dur-s) var(--ease-out), filter var(--dur-s) var(--ease-out); }
+  .pb-sq, .is-busy .pb-up { opacity: 0; scale: 0.5; filter: blur(4px); }
+  .is-busy .pb-sq { opacity: 1; scale: 1; filter: none; }
+  .pb-spin { width: 44px; height: 44px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 28 72; opacity: 0; transition: opacity var(--dur-s) var(--ease-out); }
+  .is-busy .pb-spin { opacity: 1; animation: pb-turn 1s linear infinite; }
+  @keyframes pb-turn { to { rotate: 360deg; } }
+  @media (prefers-reduced-motion: reduce) { .is-busy .pb-spin { animation: none; stroke-dasharray: none; } .pb-up, .pb-sq { transition: opacity var(--dur-xs); scale: 1 !important; filter: none !important; } }
+  .pb-area { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; width: 100%; max-width: 460px; height: 252px; }
+  .pb-say { margin: 0; min-height: 1.5em; font-size: 13px; line-height: 1.5; color: var(--ink-2); text-align: center; }
+  .pb-tries { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .pb-tries button { min-height: 44px; padding: 0 16px; border: 1px solid var(--field-border); border-radius: 999px; background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; }
+  .pb-files { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 4px 4px 2px; }
+  .pb-files li { position: relative; display: flex; align-items: center; gap: 8px; max-width: 100%; height: 48px; padding: 0 36px 0 6px; border-radius: 14px; background: color-mix(in oklab, var(--surface-2), var(--ink) 6%); cursor: default; }
+  :root[data-view=phone] .pb-files { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } :root[data-view=phone] .pb-files li { flex: none; }
+  .pb-files b, .pb-files small { display: block; max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.35; }
+  .pb-files b { font-size: 13px; font-weight: 500; }
+  .pb-files small { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .pb-kind { position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px; font: 600 10px/1 var(--mono); color: var(--ink-2); }
+  .pb-kind svg { position: absolute; inset: 0; width: 36px; height: 36px; rotate: -90deg; fill: none; stroke-width: 2.5; }
+  .pb-kind .rail { stroke: color-mix(in oklab, var(--surface-2), var(--ink) 16%); } .pb-kind .part { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0)); transition: stroke-dashoffset 120ms linear; }
+  .pb-files .is-done .pb-kind svg { opacity: 0; transition: opacity var(--dur-m) var(--ease-out); }
+  .pb-files .is-done .pb-kind { border-radius: 10px; background: color-mix(in oklab, var(--surface-2), var(--ink) 12%); color: var(--ink); }
+  .pb-files .is-failed small { color: light-dark(oklch(50% 0.19 28), oklch(74% 0.14 28)); } .pb-files .is-failed .part { stroke: var(--danger); }
+  .pb-x { position: absolute; right: -4px; top: 2px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); cursor: pointer; }
+  .pb-x svg { width: 16px; height: 16px; }
+  .pb-retry { min-height: 44px; margin: 0 -2px; padding: 0 4px; border: 0; background: none; color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .pb-modal { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 24px; background: rgb(0 0 0 / 0.5); }
+  .pb-modal div { display: grid; gap: 10px; width: min(260px, 86%); padding: 20px; border-radius: 18px; background: var(--surface-3); color: var(--ink); font-size: 14px; text-align: left; }
+  .pb-modal progress { width: 100%; height: 6px; accent-color: var(--accent); }
+  .pb-talk { display: grid; align-content: end; gap: 10px; flex: 1; min-height: 0; overflow: hidden; font-size: 14px; line-height: 1.5; text-align: left; }
+  .pb-talk p { margin: 0; } .pb-talk .you { justify-self: end; max-width: 85%; padding: 8px 14px; border-radius: 18px; background: color-mix(in oklab, var(--bg), var(--ink) 8%); }
+  .pb-talk small { color: var(--ink-2); font-size: 13px; }
+  .ff-pair .pb-whole { grid-column: 1 / -1; }
+  .peek .pb-whole { display: none; }
   `,
   demos: [
     {
@@ -170,9 +252,9 @@ DD.skill({
     {
       key: 'focus-ring', f: 'inputs',
       t: 'A real focus ring',
-      n: 'Tap or tab into each field. A border that darkens a shade is easy to miss; a <b>2 px ring, 2 px outside</b> the border, is not.',
-      h: `<div class="ff-pair"><div class="ff bad-ring"><small>Border shade only</small><label for="ff-f1">City</label><input id="ff-f1" type="text" autocomplete="off"></div><div class="ff"><small>2 px focus ring</small><label for="ff-f2">City</label><input id="ff-f2" type="text" autocomplete="off"></div></div>`,
-      i() {},
+      n: 'Tap or tab into each field. A border that darkens a shade is easy to miss; a <b>2 px ring, 2 px outside</b> the border, is not. In the last one the text shares its box with buttons, so the ring goes round <b>the whole box</b>; tab on and each button gets its own.',
+      h: `<div class="ff-pair"><div class="ff bad-ring"><small>Border shade only</small><label for="ff-f1">City</label><input id="ff-f1" type="text" autocomplete="off"></div><div class="ff"><small>2 px focus ring</small><label for="ff-f2">City</label><input id="ff-f2" type="text" autocomplete="off"></div><div class="pb-whole"><small>One ring for the whole box</small>${promptBox()}</div></div>`,
+      i(el) { wirePrompt(el); },
     },
     {
       key: 'field-border', f: 'inputs',
@@ -276,6 +358,138 @@ DD.skill({
         if (DD.view === 'phone') { press.hidden = true; $(el, '.seg-slot').remove(); }      // no Escape key there
         else $(el, '.seg-slot').replaceWith(DD.seg([['two', 'Clear, then close'], ['one', 'Close at once']], 'two', v => { mode = v; start(); }, 'Escape'));
         start();
+      },
+    },
+    {
+      key: 'prompt-grows', f: 'inputs',
+      t: 'Prompt box that grows, toolbar that stays',
+      n: 'Type a long question, or press <b>Add a line</b>. The box grows <b>upwards</b> and the buttons don\'t move. After six lines it stops growing and the text scrolls. Then try <b>One line only</b> and see how little of your own question is left.',
+      h: `<div class="stack-v"><div class="pb-area">${promptBox({ value: 'Compare these two quotes and write a friendly reply to Harbour Cycles' })}</div><div class="pb-tries"><button type="button" data-do="add">Add a line</button><button type="button" data-do="clear">Clear</button></div><span class="seg-slot"></span></div>`,
+      i(el) {
+        const box = wirePrompt(el), more = ['Keep it under 100 words', 'Mention the May delivery', 'Ask who signs the contract', 'Leave the discount out', 'Sign it from Ines'];
+        let n = 0;
+        $(el, '.pb-tries').onclick = e => {
+          const what = e.target.dataset?.do;
+          if (!what) return;
+          if (what === 'clear') { n = 0; box.fill(''); return; }
+          box.fill((box.text.value ? box.text.value + '\n' : '') + more[n++ % more.length]);
+          box.text.scrollTop = box.text.scrollHeight;
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg([['grow', 'Grows'], ['fixed', 'One line only']], 'grow', v => { box.form.classList.toggle('is-fixed', v === 'fixed'); box.sync(); }, 'Box height'));
+      },
+    },
+    {
+      key: 'prompt-send-wakes', f: 'inputs',
+      t: 'Send wakes up with the first letter',
+      n: 'Type one letter and Send <b>fills with colour</b>. Delete it and Send goes quiet, in the same place. Spaces alone don\'t count. The two starters <b>fill the box without sending</b>, so you can still change the words. With <b>Always bright</b>, press Send on an empty box.',
+      h: `<div class="stack-v"><div class="pb-tries"><button type="button">Write a reply</button><button type="button">Sum up a file</button></div>${promptBox()}<p class="pb-say" role="status"></p><span class="seg-slot"></span></div>`,
+      i(el) {
+        const say = $(el, '.pb-say'), form = $(el, '.pb'), text = $(form, 'textarea');
+        let bright = false;
+        form.style.maxWidth = '460px';
+        const box = wirePrompt(el, {
+          ready: () => bright || !!text.value.trim(),
+          onSend: v => { if (!v) { say.textContent = 'Nothing to send. The button promised something it couldn\'t do.'; return; } box.fill(''); say.textContent = 'Sent, and Send is quiet again'; },
+        });
+        text.addEventListener('input', () => { say.textContent = ''; });
+        $$(el, '.pb-tries button').forEach((b, k) => { b.onclick = () => { box.fill(k ? 'Sum up the attached file in five lines' : 'Write a short reply to '); say.textContent = 'Filled in, not sent'; if (DD.view === 'web') { text.focus({ preventScroll: true }); text.setSelectionRange(text.value.length, text.value.length); } }; });
+        $(el, '.seg-slot').replaceWith(DD.seg([['wakes', 'Wakes up'], ['always', 'Always bright']], 'wakes', v => { bright = v === 'always'; say.textContent = ''; box.sync(); }, 'Send button'));
+      },
+    },
+    {
+      key: 'prompt-files', f: 'inputs',
+      t: 'Files upload inside the box',
+      n: 'The second file is still on its way: <b>its ring fills</b> while you keep typing, and Send waits for it. Press <b>+</b> and a third one fails and offers <b>Retry</b> right there. Then switch to <b>In a dialog</b>, press <b>+</b> and try to type. The files are made up and nothing leaves your device.',
+      h: `<div class="stack-v"><div class="pb-area">${promptBox({ files: true, value: 'What changed between these two quotes?' })}</div><p class="pb-say" role="status"></p><span class="seg-slot"></span></div>`,
+      i(el) {
+        const list = $(el, '.pb-files'), say = $(el, '.pb-say'), area = $(el, '.pb-area');
+        const set = [['PDF', 'Quote May.pdf', '1.8 MB'], ['PDF', 'Quote June.pdf', '2.1 MB'], ['ZIP', 'Photos.zip', '24 MB', true]];
+        const busy = () => !!$(list, 'li:not(.is-done)');
+        let n = 0, inBox = true, dialog = null, run = 0;
+        const text = $(el, 'textarea');
+        const box = wirePrompt(el, { ready: () => !!(text.value.trim() || list.children.length) && !busy(), onSend: () => { list.innerHTML = ''; list.hidden = true; n = 0; box.fill(''); say.textContent = 'Sent with its files'; } });
+        function chip([kind, name, size, fails], from = 0) {
+          const li = document.createElement('li');
+          li.innerHTML = `<span class="pb-kind"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="rail" cx="18" cy="18" r="16"/><circle class="part" cx="18" cy="18" r="16" pathLength="100"/></svg>${kind}</span><span><b>${name}</b><small></small></span><button type="button" class="pb-x" aria-label="Remove ${name}">${icon.x}</button>`;
+          const note = $(li, 'small');
+          const show = p => { li.style.setProperty('--p', p); note.textContent = `Uploading ${Math.round(p)}%`; };
+          const done = () => { li.classList.add('is-done'); note.textContent = size; box.sync(); say.textContent = `${name} is ready`; };
+          const go = (p, stopAt) => {
+            show(p);
+            const mine = run, tick = setInterval(() => {
+              if (!li.isConnected || mine !== run) return clearInterval(tick);
+              p = Math.min(100, p + 4);
+              if (p >= stopAt) {
+                clearInterval(tick);
+                li.classList.add('is-failed'); note.textContent = 'Didn\'t upload';
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'pb-retry'; b.textContent = 'Retry'; b.setAttribute('aria-label', `Retry ${name}`);
+                b.onclick = () => { b.remove(); li.classList.remove('is-failed'); $(li, '.pb-x').focus({ preventScroll: true }); go(p, Infinity); };
+                li.insertBefore(b, $(li, '.pb-x')); list.scrollLeft = list.scrollWidth; say.textContent = `${name} didn't upload. Your text is safe.`;
+              } else if (p >= 100) { clearInterval(tick); done(); } else show(p);
+            }, 100);
+          };
+          $(li, '.pb-x').onclick = () => { li.remove(); list.hidden = !list.children.length; n = list.children.length ? n : 0; box.sync(); say.textContent = `${name} removed`; if (DD.view === 'web') box.text.focus({ preventScroll: true }); };
+          list.hidden = false; list.append(li); list.scrollLeft = list.scrollWidth;
+          if (from >= 100) { li.style.setProperty('--p', 100); li.classList.add('is-done'); note.textContent = size; } else go(from, fails ? 60 : Infinity);
+          box.sync();
+        }
+        function modal(f) {
+          dialog = document.createElement('div'); dialog.className = 'pb-modal';
+          dialog.innerHTML = `<div role="status"><b>Uploading ${f[1]}</b><progress max="100" value="0"></progress><span>Please wait</span></div>`;
+          area.append(dialog); box.form.inert = true;
+          const bar = $(dialog, 'progress'), mine = run, tick = setInterval(() => {
+            if (mine !== run || !dialog.isConnected) return clearInterval(tick);
+            bar.value += 4;
+            if (bar.value >= 100) { clearInterval(tick); shut(); chip(f, 100); say.textContent = 'Now you can type again'; }
+          }, 100);
+        }
+        function shut() { dialog?.remove(); dialog = null; box.form.inert = false; }
+        $(el, '.pb-add').onclick = () => {
+          if (n >= set.length) { say.textContent = 'Three made-up files is all there is. Remove one or send.'; return; }
+          say.textContent = '';
+          const f = set[n++]; inBox ? chip(f) : modal(f);
+        };
+        $(el, '.seg-slot').replaceWith(DD.seg([['box', 'In the box'], ['dialog', 'In a dialog']], 'box', v => { run++; shut(); inBox = v === 'box'; list.innerHTML = ''; list.hidden = true; n = 0; say.textContent = ''; box.sync(); }, 'Uploads'));
+        chip(set[0], 100); chip(set[1], 12); n = 2;
+      },
+    },
+    {
+      key: 'prompt-stop', f: 'inputs',
+      t: 'Send turns into Stop',
+      n: 'Press <b>Send</b>. The same button, in the same place, becomes a square with a ring turning round it. Press it, or Escape, and the answer <b>stops where it is</b> and stays on screen. Stop before the first word and your question <b>comes back into the box</b>.',
+      h: `<div class="stack-v"><div class="pb-area"><div class="pb-talk"></div>${promptBox({ value: 'Which invoices are late?' })}</div><p class="pb-say" role="status"></p></div>`,
+      i(el) {
+        const talk = $(el, '.pb-talk'), say = $(el, '.pb-say');
+        const words = 'Three invoices are late. Harbour Cycles owes $480.00 and is nine days over. Bluebird Cafe owes $1,250.00 and is four days over. North Pier Print owes $96.50, due yesterday. I would write to Bluebird Cafe first, since it is the largest, and send the other two the usual reminder.'.split(' ');
+        let timer = 0, asked = '', out = null, k = 0, since = 0;
+        const busy = on => {
+          box.form.classList.toggle('is-busy', on);
+          box.send.setAttribute('aria-label', on ? 'Stop' : 'Send');
+          if (on) box.send.setAttribute('aria-disabled', 'false'); else box.sync();
+        };
+        function start(q) {
+          asked = q; k = 0; since = performance.now(); say.textContent = '';
+          talk.innerHTML = '<p class="you"></p><p class="it"><small>Reading your invoices</small></p>';
+          $(talk, '.you').textContent = q; out = $(talk, '.it');
+          box.fill(''); busy(true);
+          if (DD.view === 'phone') box.text.blur();
+          timer = setTimeout(function next() {
+            if (!el.isConnected) return;
+            if (k >= words.length) { busy(false); say.textContent = 'Finished. Send is back.'; return; }
+            out.textContent = words.slice(0, ++k).join(' ');
+            timer = setTimeout(next, 75);
+          }, 1400);
+        }
+        function stop() {
+          clearTimeout(timer);
+          if (k) { const s = document.createElement('small'); s.textContent = ' Stopped'; out.append(s); say.textContent = 'What was written stays'; }
+          else { talk.innerHTML = ''; if (!box.text.value) box.fill(asked); say.textContent = 'Stopped before the first word, so your question is back'; }
+          busy(false);
+        }
+        const box = wirePrompt(el, { onSend: q => { if (!box.form.classList.contains('is-busy')) start(q); else if (performance.now() - since > 500) stop(); } });
+        if (DD.view) talk.innerHTML = '<p class="you">How many invoices did I send in May?</p><p>You sent 42, for 18 clients.</p>';
+        else { start('Which invoices are late?'); clearTimeout(timer); out.textContent = words.slice(0, 12).join(' '); }      // a still picture on the small cards
+        el.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing && box.form.classList.contains('is-busy')) { e.preventDefault(); stop(); } });
       },
     },
   ],
